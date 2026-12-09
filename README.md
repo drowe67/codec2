@@ -118,7 +118,7 @@ The Codec 2 reference implementation in this repository is licensed under the LG
 
 ## Documentation
 
-An algorithm description can be found in `doc/codec2.pdf`.
+An algorithm description can be found in `doc/codec2.pdf`. The algorithm description is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0); the source code is licensed under the LGPL 2.1.
 
 ## Programs
 
