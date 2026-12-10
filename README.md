@@ -42,7 +42,7 @@ We have standardized on C99 and develop and test using gcc on a Linux platform. 
 
 ## Third Party Implementations
 
-The Codec 2 reference implementation in this repository is licensed under the LGPL 2.1. Developers of third party implementations of Codec 2, including AI assisted implementations, are responsible for the licensing and legal status of their own work. No advice on, or endorsement of, any particular approach is given.
+The Codec 2 reference implementation in this repository is licensed under the LGPL 2.1. Developers of third party implementations of Codec 2, including AI assisted implementations, are responsible for the licensing and legal status of their own work. No advice on, or endorsement of, any particular approach is given. Claims that a third party implementation is compatible with Codec 2 are also the responsibility of its developers. Verifying the interoperability of a speech codec is not straightforward, and no such claims have been reviewed or endorsed.
 
 ## Quickstart
 
