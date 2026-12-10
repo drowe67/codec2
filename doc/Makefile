@@ -19,7 +19,7 @@ PATH := $(PATH):$(CODEC2_BINARY)/src
 
 PLOT_FILES := hts2a_37_sn.tex hts2a_37_sw.tex hts2a_37_lpc_lsp.tex hts2a_37_lpc_pf.tex
 
-$(DOCNAME).pdf: $(PLOT_FILES) $(DOCNAME).tex $(DOCNAME)_refs.bib
+$(DOCNAME).pdf: $(PLOT_FILES) codebook_tables.tex $(DOCNAME).tex $(DOCNAME)_refs.bib
 	pdflatex -shell-escape -file-line-error -jobname=$(JOBNAME) $(DOCNAME).tex 
 	bibtex   $(JOBNAME).aux
 	pdflatex -shell-escape -file-line-error -jobname=$(JOBNAME) $(DOCNAME).tex
@@ -30,6 +30,10 @@ $(PLOT_FILES):
 	c2sim $(CODEC2_SRC)/raw/hts2a.raw --dump hts2a --lpc 10 --lsp --lpcpf
 	DISPLAY=""; printf "plamp('hts2a',f=37,epslatex=1)\nq\n" | octave-cli -qf -p $(CODEC2_SRC)/octave
 
+# quantiser table appendix, generated from the codebook files in the source
+codebook_tables.tex: codebook_tables.sh $(wildcard $(CODEC2_SRC)/src/codebook/*.txt)
+	./codebook_tables.sh $(CODEC2_SRC)/src/codebook > $@
+
 .PHONY: clean
 clean:
-	rm -f *.blg *.bbl *.aux *.log *.out hts2a*
+	rm -f *.blg *.bbl *.aux *.log *.out hts2a* codebook_tables.tex

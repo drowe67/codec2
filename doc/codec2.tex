@@ -8,6 +8,7 @@
 \usepackage{xstring}
 \usepackage{catchfile}
 \usepackage{siunitx}
+\usepackage{embedfile}
 
 \newcommand{\gitrevision}{%
   \immediate\write18{git log -n1 --oneline | awk '{print $1;}' > gitrevision.txt}
@@ -1085,6 +1086,14 @@ This section contains ideas for expanding the documentation of Codec 2.  Please 
 \end{enumerate}
 
 \addcontentsline{toc}{chapter}{References}
+\appendix
+\section{Quantiser Tables}
+\label{sect:quantiser_tables}
+
+This appendix lists the quantiser tables for the Codec 2 3200 and 700C modes. It is generated from the codebook files in \emph{src/codebook} when this document is built.
+
+\input{codebook_tables.tex}
+
 \bibliographystyle{plain}
 \bibliography{codec2_refs}
 \end{document}
