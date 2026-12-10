@@ -42,7 +42,7 @@ We have standardized on C99 and develop and test using gcc on a Linux platform. 
 
 ## Third Party Implementations
 
-The Codec 2 reference implementation in this repository is licensed under the LGPL 2.1. Developers of third party implementations of Codec 2, including AI assisted implementations, are responsible for the licensing and legal status of their own work. The Codec 2 project gives no advice on, or endorsement of, any particular approach.
+The Codec 2 reference implementation in this repository is licensed under the LGPL 2.1. Developers of third party implementations of Codec 2, including AI assisted implementations, are responsible for the licensing and legal status of their own work. No advice on, or endorsement of, any particular approach is given.
 
 ## Quickstart
 
