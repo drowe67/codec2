@@ -986,6 +986,7 @@ File & Description \\
 \hline
 c2dec & Sample decoder application \\
 c2enc & Sample encoder application \\
+c2file.h & Header used by \emph{c2enc} and \emph{c2dec} for \emph{.c2} files \\
 c2sim & Simulation and development application \\
 codebook & Directory containing quantiser tables \\
 codec2.c & Quantised encoder and decoder functions that implement each mode \\
@@ -1002,6 +1003,8 @@ quantise.c & Quantisation, in particular for LPC/LSP modes \\
 \end{tabular}
 \caption{Codec 2 Source Files}
 \end{table}
+
+\emph{c2enc} and \emph{c2dec} optionally add a 7 byte header (\emph{c2file.h}) to files with a \emph{.c2} extension; it is not part of the bitstream.
 
 \section{Glossary}
 \label{sect:glossary}
