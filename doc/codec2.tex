@@ -8,6 +8,7 @@
 \usepackage{xstring}
 \usepackage{catchfile}
 \usepackage{siunitx}
+\usepackage{embedfile}
 
 \newcommand{\gitrevision}{%
   \immediate\write18{git log -n1 --oneline | awk '{print $1;}' > gitrevision.txt}
@@ -21,7 +22,7 @@
 
 \title{Codec 2 Algorithm Description}
 
-\author{David Rowe\\ \\ Revision: {\gitrevision} on branch: {\branch}}
+\author{David Rowe\thanks{Supported by a grant from Amateur Radio Digital Communications.}\\ \\ Revision: {\gitrevision} on branch: {\branch}}
 
 \begin{document}
 
@@ -56,24 +57,30 @@ pinstyle/.style = {pin edge={to-,thin,black}}
 
 \maketitle
 
+\begin{center}
+\small Copyright \copyright\ 2023--2026 David Rowe. This document is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0), \url{https://creativecommons.org/licenses/by/4.0/}. The Codec 2 source code is licensed separately, under the LGPL 2.1.
+\end{center}
+
 \section{Introduction}
 
 Codec 2 is an open source speech codec designed for communications quality speech between 700 and 3200 bit/s. The main application is low bandwidth HF/VHF digital radio. It fills a gap in open source voice codecs beneath 5000 bit/s and is released under the GNU Lesser General Public License (LGPL).
 
 Key feature includes:
 \begin{enumerate}
-\item A range of modes supporting different bit rates, currently (Nov 2023): 3200, 2400, 1600, 1400, 1300, 1200, 700C.  The number is the bit rate, and the supplementary letter the version (700C replaced the earlier 700, 700A, 700B versions). These are referred to as ``Codec 2 3200", ``Codec 2 700C" etc.
+\item A range of modes supporting different bit rates: 3200, 2400, 1600, 1400, 1300, 1200, 700C.  The number is the bit rate, and the supplementary letter the version (700C replaced the earlier 700, 700A, 700B versions). These are referred to as ``Codec 2 3200", ``Codec 2 700C" etc.
 \item Modest CPU (a few 10s of MIPs) and memory (a few 10s of kbytes of RAM) requirements such that it can run on stm32 class microcontrollers with hardware FPU.
 \item Codec 2 has been designed for digital voice over radio applications, and retains intelligible speech at a few percent bit error rate.
 \item An open source reference implementation in the C language for C99/gcc compilers, and a \emph{cmake} build and test framework that runs on Linux.  Also included is a cross compiled stm32 reference implementation.
 \item Ports to non-C99 compilers (e.g. MSVC, some microcontrollers, native builds on Windows) are left to third party developers - we recommend the tests also be ported and pass before considering the port successful.
 \end{enumerate}
 
+The Codec 2 reference implementation is licensed under the LGPL 2.1. Developers of third party implementations of Codec 2, including AI assisted implementations, are responsible for the licensing and legal status of their own work. No advice on, or endorsement of, any particular approach is given. Claims that a third party implementation is compatible with Codec 2 are also the responsibility of its developers. Verifying the interoperability of a speech codec is not straightforward, and no such claims have been reviewed or endorsed.
+
 The Codec 2 project was started in 2009 in response to the problem of closed source, patented, proprietary voice codecs in the sub-5 kbit/s range, in particular for use in the Amateur Radio service.
 
-This document describes Codec 2 at two levels.  Section \ref{sect:overview} is a high level description aimed at the Radio Amateur, while Section \ref{sect:details} contains a more detailed description using math and signal processing theory.  Combined with the C source code, it is intended to give the reader enough information to understand the operation of Codec 2 in detail and embark on source code level projects, such as improvements, ports to other languages, student or academic research projects.  Issues with the current algorithms and topics for further work are also included.  Section {\ref{sect:codec2_modes} provides a summary of the Codec 2 modes, and Section \ref{sect:source_files} a guide to the C source files.  A glossary of terms and symbols is provided in Section \ref{sect:glossary}, and Section \ref{sect:further_work} has suggestions for further documentation work.
+This document describes Codec 2 at two levels.  Section \ref{sect:overview} is a high level description aimed at the Radio Amateur, while Section \ref{sect:details} contains a more detailed description using math and signal processing theory.  Combined with the C source code, it is intended to give the reader enough information to understand the operation of Codec 2 in detail and embark on source code level projects, such as improvements, ports to other languages, student or academic research projects.  Issues with the current algorithms and topics for further work are also included.  Section {\ref{sect:codec2_modes} provides a summary of the Codec 2 modes, and Section \ref{sect:source_files} a guide to the C source files.  A glossary of terms and symbols is provided in Section \ref{sect:glossary}, and Appendix \ref{sect:quantiser_tables} describes the quantisation and bit packing of the 3200 and 700C modes.
 
-This production of this document was kindly supported by an ARDC grant \cite{ardc2023}.  As an open source project, many people have contributed to Codec 2 over the years - we deeply appreciate all of your support.
+The production of this document was supported by an ARDC grant \cite{ardc2023}.  As an open source project, many people have contributed to Codec 2 over the years - we deeply appreciate all of your support.
 
 \section{Codec 2 for the Radio Amateur}
 \label{sect:overview}
@@ -85,8 +92,6 @@ A speech codec takes speech samples from an A/D converter (e.g. 16 bit samples a
 As such low bit rates we use a speech production ``model".  The input speech is analysed, and we extract model parameters, which are then sent over the channel.  An example of a model based parameter is the pitch of the person speaking.  We estimate the pitch of the speaker, quantise it to a 7 bit number, and send that over the channel every 20ms.
 
 The model based approach used by Codec 2 allows high compression, with some trade offs such as noticeable artefacts in the decoded speech.  Higher bit rate codecs (above 5000 bit/s), such as those use for mobile telephony or voice on the Internet, tend to pay more attention to preserving the speech waveform, or use a hybrid approach of waveform and model based techniques.  They sound better but require a higher bit rate.
-
-Recently, machine learning has been applied to speech coding.  This technology promises high quality, artefact free speech quality at low bit rates, but currently (2023) requires significantly more memory and CPU resources than traditional speech coding technology such as Codec 2.  However the field is progressing rapidly, and as the cost of CPU and memory decreases (Moore's law) will soon be a viable technology for many low bit rate speech applications.
 
 \subsection{Speech in Time and Frequency}
 
@@ -481,7 +486,7 @@ E(\omega_0)=\sum_{m=1}^L|S_w(\lfloor r m \rceil)|^2
 \end{equation}
 where $r=\omega_0 N_{dft}/2 \pi$ maps the harmonic number $m$ to a DFT bin. This function will be maximised when $m \omega_0$ aligns with the peak of each harmonic, corresponding with an accurate pitch estimate.   It is evaluated in a small range about the coarse $F_0$ estimate.
 
-There is nothing particularly unique about this pitch estimator or it's performance. There are occasional artefacts in the synthesised speech that can be traced to ``gross" and ``fine" pitch estimator errors.  In the real world no pitch estimator is perfect, partially because the model assumptions around pitch break down (e.g. in transition regions or unvoiced speech).  The NLP algorithm could benefit from additional review, tuning and better pitch tracking.  However it appears sufficient for the use case of a communications quality speech codec, and is a minor source of artefacts in the synthesised speech. Other pitch estimators could also be used, provided they have practical, real world implementations that offer comparable performance and CPU/memory requirements.
+There is nothing particularly unique about this pitch estimator or its performance. There are occasional artefacts in the synthesised speech that can be traced to ``gross" and ``fine" pitch estimator errors.  In the real world no pitch estimator is perfect, partially because the model assumptions around pitch break down (e.g. in transition regions or unvoiced speech).  The NLP algorithm could benefit from additional review, tuning and better pitch tracking.  However it appears sufficient for the use case of a communications quality speech codec, and is a minor source of artefacts in the synthesised speech. Other pitch estimators could also be used, provided they have practical, real world implementations that offer comparable performance and CPU/memory requirements.
 
 \subsection{Voicing Estimation}
 
@@ -585,7 +590,7 @@ The second phase component is provided by sampling the phase of $H(z)$ at the ha
 
 The zero phase model tends to make speech with background noise sound "clicky".  With high levels of background noise the low level inter-formant parts of the spectrum will contain noise rather than speech harmonics, so modelling them as voiced (i.e. a continuous, non-random phase track) is inaccurate. Some codecs (like MBE) have a mixed voicing model that breaks the spectrum into voiced and unvoiced regions.  However (5-12) bits/frame (5-12) are required to transmit the frequency selective voicing information.  Mixed excitation also requires accurate voicing estimation (parameter estimators always break occasionally under exceptional conditions).
 
-In our case we use a post processing approach which requires no additional bits to be transmitted.  The decoder measures the average level of the background noise during unvoiced frames.  If a harmonic is less than this level it is made unvoiced by randomising it's phases.  See the C source code for implementation details.
+In our case we use a post processing approach which requires no additional bits to be transmitted.  The decoder measures the average level of the background noise during unvoiced frames.  If a harmonic is less than this level it is made unvoiced by randomising its phases.  See the C source code for implementation details.
 
 Comparing to speech synthesised using original phases $\{\theta_m\}$ the following observations have been made:
 \begin{enumerate}
@@ -594,7 +599,6 @@ Comparing to speech synthesised using original phases $\{\theta_m\}$ the followi
 \item When combined with amplitude modelling or quantisation, such that $H(z)$ is derived from $\{\hat{A}_m\}$ there is an additional drop in quality.
 \item This synthesis model (e.g. a pulse train exciting a LPC filter) is effectively the same as a simple LPC-10 vocoders, and yet (especially when $arg[H(z)]$ is derived from unquantised $\{A_m\}$) sounds much better.  Conventional wisdom (AMBE, MELP) says mixed voicing is required for high quality speech.
 \item If $H(z)$ is changing rapidly between frames, its phase contribution may also change rapidly. This approach could cause some discontinuities in the phase at the edge of synthesis frames, as no attempt is made to make sure that the phase tracks are continuous (the excitation phases are continuous, but not the final phases after filtering by $H(z)$).
-\item The recent crop of neural vocoders produce high quality speech using a similar parameters set, and notably without transmitting phase information.  Although many of these vocoders operate in the time domain, this approach can be interpreted as implementing a function $\{ \hat{\theta}_m\} = F(\omega_0, \{Am\},v)$.  This validates the general approach used here, and as future work Codec 2 may benefit from being augmented by machine learning.
 \end{enumerate}
 
 \subsection{LPC/LSP based modes}
@@ -736,7 +740,7 @@ R_w(^{j\omega}) &= A(e^{j \omega/ \gamma})/A(e^{j \omega})
 \end{equation}
 where $g$ is chosen to normalise the gain of the post filter, and $\beta=0.2$, $\gamma=0.5$ are experimentally derived constants.  The post filter raises the spectral peaks (formants), and lowers the inter-formant energy.  The $\gamma$ term compensates for spectral tilt, providing equal emphasis at low and high frequencies.  The authors suggest the post filter reduces the noise level between formants, an explanation commonly given to post filters used for CELP codecs where significant inter-formant noise exists from the noisy excitation source.  However, in harmonic sinusoidal codecs, there is no excitation noise between formants in $E(z)$.  Our theory is the post filter also acts to reduce the bandwidth of spectral peaks, modifying the energy distribution across the time domain pitch cycle which improves speech quality, especially for low pitched speakers.
 
-A disadvantage of the post filter is the need for experimentally derived constants.  It performs a non-linear operation on the speech spectrum, and if mis-applied can worsen speech quality.  As it's operation is not completely understood, it represents a source of future quality improvement.
+A disadvantage of the post filter is the need for experimentally derived constants.  It performs a non-linear operation on the speech spectrum, and if mis-applied can worsen speech quality.  As its operation is not completely understood, it represents a source of future quality improvement.
 
 \subsection{Codec 2 700C}
 \label{sect:mode_newamp1}
@@ -933,10 +937,8 @@ Figure \ref{fig:decoder_newamp1} is the block diagram of the decoder signal proc
 Some notes on the Codec 2 700C \emph{newamp1} algorithms:
 \begin{enumerate}
 \item The amplitudes and Vector Quantiser (VQ) entries are in dB, which matches the ear's logarithmic amplitude response. 
-\item The mode is capable of communications quality speech and is in common use with FreeDV, but is close to the lower limits of intelligibility, and doesn't do well in some languages (problems have been reported with German and Japanese).
+\item The mode is capable of communications quality speech, but is close to the lower limits of intelligibility, and doesn't do well in some languages (problems have been reported with German and Japanese).
 \item The VQ was trained on just 120 seconds of data - way too short.
-\item The parameter set (pitch, voicing, log spectral magnitudes) is very similar to that used for the latest neural vocoders.
-\item The Rate K algorithms were recently revisited, and several improvements were proposed and prototyped \cite{rowe2023ratek}.
 \end{enumerate}
 
 \section{Summary of Codec 2 Modes}
@@ -979,6 +981,7 @@ File & Description \\
 \hline
 c2dec & Sample decoder application \\
 c2enc & Sample encoder application \\
+c2file.h & Header used by \emph{c2enc} and \emph{c2dec} for \emph{.c2} files \\
 c2sim & Simulation and development application \\
 codebook & Directory containing quantiser tables \\
 codec2.c & Quantised encoder and decoder functions that implement each mode \\
@@ -995,6 +998,8 @@ quantise.c & Quantisation, in particular for LPC/LSP modes \\
 \end{tabular}
 \caption{Codec 2 Source Files}
 \end{table}
+
+\emph{c2enc} and \emph{c2dec} optionally add a 7 byte header (\emph{c2file.h}) to files with a \emph{.c2} extension; it is not part of the bitstream.
 
 \section{Glossary}
 \label{sect:glossary}
@@ -1068,15 +1073,78 @@ $v$ & Voicing decision for the current frame \\
 \caption{Glossary of Symbols}
 \end{table}
 
-\section{Further Documentation Work}
-\label{sect:further_work}
+\appendix
+\section{Quantisation and Bit Packing}
+\label{sect:quantiser_tables}
 
-This section contains ideas for expanding the documentation of Codec 2.  Please contact the authors if you are interested in this material or would like to help develop it.
+This appendix describes the quantisation and bit packing of the Codec 2 3200 and 700C modes. The quantiser tables are generated from the codebook files in \emph{src/codebook} when this document is built.
 
-\begin{enumerate}
-\item The \emph{c2sim} utility is presently undocumented. We could add some worked examples aimed at the experimenter - e.g. using c2sim to extract and plot model parameters.  Demonstrate how to listen to various stages of quantisation.
-\item Several GNU Octave scripts exist that were used to develop Codec 2. We could add information describing how to use the Octave tools to single step through the codec operation.
-\end{enumerate}
+Several parameters use a $b$ bit uniform scalar quantiser of a value $x$ over the range $[x_{min},x_{max}]$. The index $i$ and quantised value $\hat{x}$ are:
+\begin{equation}
+\label{eq:uniform_quantiser}
+\begin{split}
+i &= \min\left(\max\left(\left\lfloor 2^b\frac{x-x_{min}}{x_{max}-x_{min}} + 0.5\right\rfloor, 0\right), 2^b-1\right) \\
+\hat{x} &= x_{min} + i\,\frac{x_{max}-x_{min}}{2^b}
+\end{split}
+\end{equation}
+Table based scalar quantisers select the index of the nearest table entry. Fields are packed most significant bit first, in the order listed for each mode, and bytes are filled most significant bit first.
+
+\subsection{Codec 2 3200}
+
+Each 20~ms frame of 64 bits covers two 10~ms sub-frames (Table \ref{tab:bits_3200}). Voicing is sent for both sub-frames, and pitch, energy and the LSPs are those of the second sub-frame. Each field is Gray coded before packing, $g = i \oplus \lfloor i/2 \rfloor$.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l c l}
+\hline
+Field & Bits & Quantiser \\
+\hline
+Voicing, sub-frame 1 & 1 & 1 for voiced \\
+Voicing, sub-frame 2 & 1 & 1 for voiced \\
+Pitch $\omega_0$ & 7 & (\ref{eq:uniform_quantiser}), $x=\omega_0$, $\omega_{0,min}=2\pi/160$, $\omega_{0,max}=2\pi/20$ \\
+Energy $E$ & 5 & (\ref{eq:uniform_quantiser}), $x=10\log_{10}E$, $x_{min}=-10$, $x_{max}=40$ dB \\
+LSP differences $d_1,\ldots,d_{10}$ & $10 \times 5$ & tables \texttt{dlsp1} to \texttt{dlsp10} \\
+\hline
+\end{tabular}
+\caption{Codec 2 3200 bit allocation, in packing order.}
+\label{tab:bits_3200}
+\end{table}
+
+The pitch range corresponds to $F_0$ from 50 to 400~Hz at $F_s=8$~kHz, and the decoded energy is $\hat{E}=10^{\hat{x}/10}$. The $p=10$ LSP frequencies $\omega_i$ are converted to Hz, $f_i=4000\,\omega_i/\pi$, and the differences between adjacent LSPs are quantised, using the previously quantised LSP so that quantisation errors do not accumulate:
+\begin{equation}
+d_i = \begin{cases} f_1, & i=1 \\ f_i - \hat{f}_{i-1}, & i=2,\ldots,10 \end{cases}
+\qquad
+\hat{f}_i = \hat{f}_{i-1} + \hat{d}_i, \quad \hat{f}_0 = 0
+\end{equation}
+Each $d_i$ is quantised to the nearest entry of table \texttt{dlsp}$i$:
+
+\input{codebook_3200.tex}
+
+\subsection{Codec 2 700C}
+
+Each 40~ms frame of 28 bits covers four 10~ms sub-frames, and the parameters are those of the fourth sub-frame (Table \ref{tab:bits_700c}). Fields are packed in natural binary (not Gray coded).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l c l}
+\hline
+Field & Bits & Quantiser \\
+\hline
+VQ stage 1 & 9 & table \texttt{train\_120\_1} \\
+VQ stage 2 & 9 & table \texttt{train\_120\_2} \\
+Energy (mean $\bar{\mathbf{c}}$) & 4 & table \texttt{newamp1\_energy\_q} (dB) \\
+Pitch $\omega_0$ & 6 & (\ref{eq:uniform_quantiser}), $x=\log_{10}\omega_0$, same $\omega_0$ range as 3200 \\
+\hline
+\end{tabular}
+\caption{Codec 2 700C bit allocation, in packing order.}
+\label{tab:bits_700c}
+\end{table}
+
+The two stage VQ of the mean removed rate $K=20$ vector, and the quantisation $Q(\bar{\mathbf{c}})$ of its mean, are described in Section \ref{sect:mode_newamp1}. The decoded pitch is $\hat{\omega}_0=10^{\hat{x}}$. Pitch index 0 signals an unvoiced frame; a voiced frame that quantises to index 0 is sent as index 1. The energy table is:
+
+\input{codebook_700c.tex}
+
+The VQ tables \texttt{train\_120\_1.txt} and \texttt{train\_120\_2.txt} each contain $m=512$ vectors of $k=20$ values (dB). They are too large to typeset, and are embedded in this PDF as file attachments, which can be found in the attachments panel of most PDF viewers, or extracted with \texttt{pdfdetach -saveall codec2.pdf}. The file format is a header line containing $k$ and $m$, followed by $m$ lines of $k$ values.
 
 \addcontentsline{toc}{chapter}{References}
 \bibliographystyle{plain}

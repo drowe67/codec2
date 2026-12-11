@@ -40,6 +40,10 @@ For Windows applications (built with MSVC or any compiler) we recommend linking 
 
 We have standardized on C99 and develop and test using gcc on a Linux platform.  Our focus needs to be on what’s unique about our project – the speech codec and modem waveforms, and we lack the resources to support multiple compilers.  If you want to build Codec 2 using a non-standard compiler like MSVC and certain embedded compilers you will need to maintain your own Codec 2 fork (a very large commitment).  If you decide to fork Codec 2 to a non C99 compiler - please ensure you port the ctests and that they all pass.  If the tests have not been ported or do not pass - it's not Codec 2.
 
+## Third Party Implementations
+
+The Codec 2 reference implementation in this repository is licensed under the LGPL 2.1. Developers of third party implementations of Codec 2, including AI assisted implementations, are responsible for the licensing and legal status of their own work. No advice on, or endorsement of, any particular approach is given. Claims that a third party implementation is compatible with Codec 2 are also the responsibility of its developers. Verifying the interoperability of a speech codec is not straightforward, and no such claims have been reviewed or endorsed.
+
 ## Quickstart
 
 1. Install packages (Debian/Ubuntu):
@@ -114,7 +118,7 @@ We have standardized on C99 and develop and test using gcc on a Linux platform. 
 
 ## Documentation
 
-An algorithm description can be found in `doc/codec2.pdf`.
+An algorithm description can be found in `doc/codec2.pdf`. The algorithm description is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0); the source code is licensed under the LGPL 2.1.
 
 ## Programs
 
