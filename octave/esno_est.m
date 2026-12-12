@@ -73,7 +73,7 @@ function [EsNo_est rx_symbols] = esno_est_curves(EsNodB=0:20, channel="awgn", pl
     
     if strcmp(channel,"mpp")
         % for fading we assume perfect phase recovery, so just multiply by mag
-        spread = doppler_spread(2.0, 50, length(tx_symbols));
+        spread = doppler_spread(2.0/sqrt(2), 50, length(tx_symbols)); % historical spread, codec2 Issue #76
         tx_symbols = tx_symbols .* abs(spread);
         % normalise power over the multipath channel run
         S = tx_symbols*tx_symbols';
