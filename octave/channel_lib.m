@@ -6,11 +6,13 @@
 
 function [spread1 spread2 path_delay_samples] = channel_multipath(channel, Fs, Nsam)
     % Winlink multipath definitions
-    if strcmp(channel, 'mpg')     dopplerSpreadHz = 0.1; path_delay_ms = 0.5;
-    elseif strcmp(channel, 'mpm') dopplerSpreadHz = 0.5; path_delay_ms = 1.0;
-    elseif strcmp(channel, 'mpp') dopplerSpreadHz = 1.0; path_delay_ms = 2.0;
-    elseif strcmp(channel, 'mpd') dopplerSpreadHz = 2.0; path_delay_ms = 4.0;
-    elseif strcmp(channel, 'mpf') dopplerSpreadHz = 4.0; path_delay_ms = 4.0;
+    % Doppler spreads are the values these channels have historically realised,
+    % i.e. 1/sqrt(2) of the nominal 0.1, 0.5, 1, 2, 4 Hz (codec2 Issue #76)
+    if strcmp(channel, 'mpg')     dopplerSpreadHz = 0.1/sqrt(2); path_delay_ms = 0.5;
+    elseif strcmp(channel, 'mpm') dopplerSpreadHz = 0.5/sqrt(2); path_delay_ms = 1.0;
+    elseif strcmp(channel, 'mpp') dopplerSpreadHz = 1.0/sqrt(2); path_delay_ms = 2.0;
+    elseif strcmp(channel, 'mpd') dopplerSpreadHz = 2.0/sqrt(2); path_delay_ms = 4.0;
+    elseif strcmp(channel, 'mpf') dopplerSpreadHz = 4.0/sqrt(2); path_delay_ms = 4.0;
     elseif strcmp(channel, 'notch') dopplerSpreadHz = 0.0; path_delay_ms = 2.0;
     elseif printf("Unknown multipath channel\n"); assert(0); end
 

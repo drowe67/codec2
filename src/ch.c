@@ -112,9 +112,9 @@ int main(int argc, char *argv[]) {
         "'unittest')\n"
         "[--Fs SampleRateHz]    Sample rate of simulation (default 8000 Hz)\n"
         "[--gain G]             Linear gain (default 1.0)\n"
-        "[--mpg]                Multipath good 0.1Hz Doppler, 0.5ms delay\n"
-        "[--mpp]                Multipath poor 1.0Hz Doppler, 2.0ms delay\n"
-        "[--mpd]                Multipath disturbed 2.0Hz Doppler, 4.0ms "
+        "[--mpg]                Multipath good 0.07Hz Doppler, 0.5ms delay\n"
+        "[--mpp]                Multipath poor 0.71Hz Doppler, 2.0ms delay\n"
+        "[--mpd]                Multipath disturbed 1.41Hz Doppler, 4.0ms "
         "delay\n"
         "[--ssbfilt 0|1]        SSB bandwidth filter (default 1 on)\n"
         "[--mulipath_delay ms]  Optionally adjust multipath delay\n"
@@ -261,13 +261,13 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "octave:24> time_secs=60\n");
         fprintf(stderr,
                 "octave:25> ch_fading(\"faster_fading_samples.float\", 8000, "
-                "2.0, 8000*time_secs)\n");
+                "2.0/sqrt(2), 8000*time_secs)\n");
         fprintf(stderr,
                 "octave:26> ch_fading(\"fast_fading_samples.float\", 8000, "
-                "1.0, 8000*time_secs)\n");
+                "1.0/sqrt(2), 8000*time_secs)\n");
         fprintf(stderr,
                 "octave:27> ch_fading(\"slow_fading_samples.float\", 8000, "
-                "0.1, 8000*time_secs)\n");
+                "0.1/sqrt(2), 8000*time_secs)\n");
         fprintf(stderr,
                 "-----------------------------------------------------\n");
         exit(1);
