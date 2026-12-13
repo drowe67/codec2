@@ -508,6 +508,12 @@ endif()
                             echo \"tofdm_acq; quit\" | PATH_TO_UNITTEST=${CMAKE_CURRENT_BINARY_DIR}/unittest DISPLAY=\"\" octave-cli")
              set_tests_properties(test_OFDM_modem_burst_acq_port PROPERTIES PASS_REGULAR_EXPRESSION "PASS")
 
+    # Realised Doppler spread of the fading channel model matches the requested spread
+    add_test(NAME test_doppler_spread
+             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
+                            DISPLAY=\"\" octave-cli -qf --eval doppler_spread_test")
+             set_tests_properties(test_doppler_spread PROPERTIES PASS_REGULAR_EXPRESSION "PASS")
+
     # Give uncoded Octave burst data modem a workout on a poor channel (0dB SNR MPP)
     add_test(NAME test_OFDM_modem_octave_datac0_mpp
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;

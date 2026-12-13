@@ -151,7 +151,7 @@ These modes use an OFDM modem with powerful LDPC codes and are designed for send
 Notes:
 1. 16 bits (2 bytes) per frame are reserved for a 16 bit CRC, e.g. for `datac3` we have 128 byte frames, and 128-2=126 bytes/frame of payload data.
 1. SNR is the target operating point SNR for each mode.
-1. "MPP test" is the number of packets received/transmitted on a simulated MultiPath Poor channel (1Hz Doppler spread, 2ms delay) at the operating point SNR.
+1. "MPP test" is the number of packets received/transmitted on a simulated MultiPath Poor channel (0.7 Hz Doppler spread, 2ms delay; see Issue #76) at the operating point SNR.
 
 From the callers point of view, the frame format of each burst is:
 ```
