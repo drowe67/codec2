@@ -27,7 +27,7 @@ input bits/rf and spits out modulated/demoduladed samples and a dump of internal
   along with this program; if not, see <http://www.gnu.org/licenses/>.
 */
 
-//#define MODEMPROBE_ENABLE
+// #define MODEMPROBE_ENABLE
 
 #include <stdio.h>
 
