@@ -209,8 +209,65 @@ void init_c_v_nodes(struct c_node *c_nodes, int shift, int NumberParityBits,
     assert(c_subs_pool);
     int c_subs_used = 0;
 
-  if (H1) {
-    if (shift == 0) {
+    if (H1) {
+      if (shift == 0) {
+        for (i = 0; i < NumberParityBits; i++) {
+          // Slice this node's sub nodes out of the one shared pool above
+          // instead of a separate CALLOC() per node.
+          c_nodes[i].subs = &c_subs_pool[c_subs_used];
+          c_subs_used += c_nodes[i].degree;
+
+          // Populate sub nodes
+          for (j = 0; j < c_nodes[i].degree - 2; j++) {
+            c_nodes[i].subs[j].index = (H_rows[i + j * NumberParityBits] - 1);
+          }
+          j = c_nodes[i].degree - 2;
+
+          if (i == 0) {
+            c_nodes[i].subs[j].index = (H_rows[i + j * NumberParityBits] - 1);
+          } else {
+            c_nodes[i].subs[j].index = (CodeLength - NumberParityBits) + i - 1;
+          }
+
+          j = c_nodes[i].degree - 1;
+          c_nodes[i].subs[j].index = (CodeLength - NumberParityBits) + i;
+        }
+      }
+      if (shift > 0) {
+        cnt = 0;
+        for (i = 0; i < (NumberParityBits / shift); i++) {
+          for (k = 0; k < shift; k++) {
+            // Slice this node's sub nodes out of the one shared pool above
+            // instead of a separate CALLOC() per node.
+            c_nodes[cnt].subs = &c_subs_pool[c_subs_used];
+            c_subs_used += c_nodes[cnt].degree;
+
+            // Populate sub nodes
+            for (j = 0; j < c_nodes[cnt].degree - 2; j++) {
+              c_nodes[cnt].subs[j].index =
+                  (H_rows[cnt + j * NumberParityBits] - 1);
+            }
+            j = c_nodes[cnt].degree - 2;
+            if ((i == 0) || (i == (NumberParityBits / shift - 1))) {
+              c_nodes[cnt].subs[j].index =
+                  (H_rows[cnt + j * NumberParityBits] - 1);
+            } else {
+              c_nodes[cnt].subs[j].index =
+                  (CodeLength - NumberParityBits) + k + shift * (i);
+            }
+            j = c_nodes[cnt].degree - 1;
+            c_nodes[cnt].subs[j].index =
+                (CodeLength - NumberParityBits) + k + shift * (i + 1);
+            if (i == (NumberParityBits / shift - 1)) {
+              c_nodes[cnt].subs[j].index =
+                  (CodeLength - NumberParityBits) + k + shift * (i);
+            }
+            cnt++;
+          }
+        }
+      }
+
+    } else {
       for (i = 0; i < NumberParityBits; i++) {
         // Slice this node's sub nodes out of the one shared pool above
         // instead of a separate CALLOC() per node.
@@ -218,68 +275,11 @@ void init_c_v_nodes(struct c_node *c_nodes, int shift, int NumberParityBits,
         c_subs_used += c_nodes[i].degree;
 
         // Populate sub nodes
-        for (j = 0; j < c_nodes[i].degree - 2; j++) {
+        for (j = 0; j < c_nodes[i].degree; j++) {
           c_nodes[i].subs[j].index = (H_rows[i + j * NumberParityBits] - 1);
         }
-        j = c_nodes[i].degree - 2;
-
-        if (i == 0) {
-          c_nodes[i].subs[j].index = (H_rows[i + j * NumberParityBits] - 1);
-        } else {
-          c_nodes[i].subs[j].index = (CodeLength - NumberParityBits) + i - 1;
-        }
-
-        j = c_nodes[i].degree - 1;
-        c_nodes[i].subs[j].index = (CodeLength - NumberParityBits) + i;
       }
     }
-    if (shift > 0) {
-      cnt = 0;
-      for (i = 0; i < (NumberParityBits / shift); i++) {
-        for (k = 0; k < shift; k++) {
-          // Slice this node's sub nodes out of the one shared pool above
-          // instead of a separate CALLOC() per node.
-          c_nodes[cnt].subs = &c_subs_pool[c_subs_used];
-          c_subs_used += c_nodes[cnt].degree;
-
-          // Populate sub nodes
-          for (j = 0; j < c_nodes[cnt].degree - 2; j++) {
-            c_nodes[cnt].subs[j].index =
-                (H_rows[cnt + j * NumberParityBits] - 1);
-          }
-          j = c_nodes[cnt].degree - 2;
-          if ((i == 0) || (i == (NumberParityBits / shift - 1))) {
-            c_nodes[cnt].subs[j].index =
-                (H_rows[cnt + j * NumberParityBits] - 1);
-          } else {
-            c_nodes[cnt].subs[j].index =
-                (CodeLength - NumberParityBits) + k + shift * (i);
-          }
-          j = c_nodes[cnt].degree - 1;
-          c_nodes[cnt].subs[j].index =
-              (CodeLength - NumberParityBits) + k + shift * (i + 1);
-          if (i == (NumberParityBits / shift - 1)) {
-            c_nodes[cnt].subs[j].index =
-                (CodeLength - NumberParityBits) + k + shift * (i);
-          }
-          cnt++;
-        }
-      }
-    }
-
-  } else {
-    for (i = 0; i < NumberParityBits; i++) {
-      // Slice this node's sub nodes out of the one shared pool above
-      // instead of a separate CALLOC() per node.
-      c_nodes[i].subs = &c_subs_pool[c_subs_used];
-      c_subs_used += c_nodes[i].degree;
-
-      // Populate sub nodes
-      for (j = 0; j < c_nodes[i].degree; j++) {
-        c_nodes[i].subs[j].index = (H_rows[i + j * NumberParityBits] - 1);
-      }
-    }
-  }
   }  // end shared c_subs_pool scope
 
   /* determine degree of each v-node */
