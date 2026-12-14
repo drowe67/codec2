@@ -14,16 +14,6 @@ Steve, David, Don, Richard
 
 1. This modem can be used for sending [raw data frames](README_data.md) over HF channels.
 
-1. [Towards FreeDV 700D](https://www.rowetel.com/?p=5573)
-
-1. [FreeDV 700D - First Over The Air Tests](https://www.rowetel.com/?p=5630)
-
-1. [Steve Ports an OFDM modem from Octave to C](https://www.rowetel.com/?p=5824)
-
-1. [Modems for HF Digital Voice Part 1](http://www.rowetel.com/wordpress/?p=5420)
-
-1. [Modems for HF Digital Voice Part 2](http://www.rowetel.com/wordpress/?p=5448)
-
 # Examples
 
 Built as part of codec2-dev, see [README](README.md) for build instructions.

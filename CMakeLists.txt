@@ -15,7 +15,7 @@ cmake_minimum_required(VERSION 3.13)
 project(CODEC2
   VERSION 1.2.0
   DESCRIPTION "Next-Generation Digital Voice for Two-Way Radio"
-  HOMEPAGE_URL "https://www.rowetel.com/codec2.html"
+  HOMEPAGE_URL "https://github.com/drowe67/codec2"
   LANGUAGES C
   )
 
@@ -268,7 +268,7 @@ if(WIN32)
     set(CPACK_PACKAGE_INSTALL_DIRECTORY "Codec2")
     set(CPACK_CREATE_DESKTOP_LINKS "")
     set(CPACK_NSIS_DISPLAY_NAME "${CPACK_PACKAGE_INSTALL_DIRECTORY}")
-    set(CPACK_NSIS_URL_INFO_ABOUT "http://rowetel.com/codec2.html")
+    set(CPACK_NSIS_URL_INFO_ABOUT "https://github.com/drowe67/codec2")
     set(CPACK_NSIS_MODIFY_PATH ON)
     include(CPack)
 elseif(UNIX AND NOT APPLE)

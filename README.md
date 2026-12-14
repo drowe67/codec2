@@ -1,6 +1,6 @@
 # Codec 2 README
 
-Codec 2 is an open source (LGPL 2.1) low bit rate speech codec: http://rowetel.com/codec2.html written in C99 standard C.
+Codec 2 is an open source (LGPL 2.1) low bit rate speech codec: https://github.com/drowe67/codec2 written in C99 standard C.
 
 Also included:
 
