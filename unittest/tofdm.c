@@ -382,7 +382,7 @@ int main(int argc, char *argv[]) {
   ofdm_set_foff_est_enable(ofdm, true);
   ofdm_set_phase_est_enable(ofdm, true);
 
-//#define TESTING_FILE
+// #define TESTING_FILE
 #ifdef TESTING_FILE
   FILE *fin = fopen("~/codec2-dev/octave/ofdm_test.raw", "rb");
   assert(fin != NULL);

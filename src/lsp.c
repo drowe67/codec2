@@ -177,6 +177,8 @@ int lpc_to_lsp(float *a, int order, float *freq, int nb, float delta)
   px = P; /* re-initialise ptrs 			*/
   qx = Q;
 
+  for (i = 0; i < order; i++) freq[i] = 0.0;
+
   /* Search for a zero in P'(z) polynomial first and then alternate to Q'(z).
   Keep alternating between the two polynomials as each zero is found 	*/
 

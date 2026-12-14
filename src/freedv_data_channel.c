@@ -135,6 +135,7 @@ void freedv_data_channel_rx_frame(struct freedv_data_channel *fdc,
   } else {
     copy_bits = size;
   }
+  if (copy_bits > (int)size) copy_bits = size;
 
   /* New packet? */
   if (fdc->packet_rx_cnt == 0) {

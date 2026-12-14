@@ -1424,9 +1424,7 @@ void freedv_set_frames_per_burst(struct freedv *freedv, int framesperburst) {
   }
 }
 
-struct FSK *freedv_get_fsk(struct freedv *f) {
-  return f->fsk;
-}
+struct FSK *freedv_get_fsk(struct freedv *f) { return f->fsk; }
 
 /*---------------------------------------------------------------------------*\
 
@@ -1477,9 +1475,7 @@ int freedv_get_total_packet_errors(struct freedv *f) {
   return f->total_packet_errors;
 }
 int freedv_get_sync(struct freedv *f) { return f->sync; }
-struct CODEC2 *freedv_get_codec2(struct freedv *f) {
-  return f->codec2;
-}
+struct CODEC2 *freedv_get_codec2(struct freedv *f) { return f->codec2; }
 int freedv_get_bits_per_codec_frame(struct freedv *f) {
   return f->bits_per_codec_frame;
 }
