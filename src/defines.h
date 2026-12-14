@@ -110,8 +110,6 @@ extern const struct lsp_codebook lsp_cbjmv[];
 extern const struct lsp_codebook ge_cb[];
 extern const struct lsp_codebook newamp1vq_cb[];
 extern const struct lsp_codebook newamp1_energy_cb[];
-extern const struct lsp_codebook newamp2vq_cb[];
-extern const struct lsp_codebook newamp2_energy_cb[];
 
 #ifdef _GNU_SOURCE
 #define POW10F(x) exp10f((x))
