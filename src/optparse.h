@@ -162,8 +162,7 @@ static void optparse_permute(struct optparse *options, int index) {
 static int optparse_argtype(const char *optstring, char c) {
   int count = OPTPARSE_NONE;
   if (c == ':') return -1;
-  for (; *optstring && c != *optstring; optstring++)
-    ;
+  for (; *optstring && c != *optstring; optstring++);
   if (!*optstring) return -1;
   if (optstring[1] == ':') count += optstring[2] == ':' ? 2 : 1;
   return count;
@@ -276,8 +275,7 @@ static int optparse_longopts_match(const char *longname, const char *option) {
 
 /* Return the part after "=", or NULL. */
 static char *optparse_longopts_arg(char *option) {
-  for (; *option && *option != '='; option++)
-    ;
+  for (; *option && *option != '='; option++);
   if (*option == '=')
     return option + 1;
   else

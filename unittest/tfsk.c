@@ -27,7 +27,7 @@
   along with this program; if not, see <http://www.gnu.org/licenses/>.
 */
 
-//#define MODEMPROBE_ENABLE
+// #define MODEMPROBE_ENABLE
 
 #include <stdio.h>
 
@@ -157,14 +157,10 @@ int main(int argc, char *argv[]) {
       i = 0;
       /* Read in some bits */
       bitbufp = bitbuf;
-      while (fread(bitbufp, sizeof(uint8_t), fsk->Nbits, fin) == fsk->Nbits) {
+      while ((i + 1) * fsk->Nbits <= bitbufsize &&
+             fread(bitbufp, sizeof(uint8_t), fsk->Nbits, fin) == fsk->Nbits) {
         i++;
         bitbufp += fsk->Nbits;
-        /* Make sure we don't break the buffer */
-        if (i * fsk->Nbits > bitbufsize) {
-          bitbuf = realloc(bitbuf, sizeof(uint8_t) * (bitbufsize + fsk->Nbits));
-          bitbufsize += fsk->Nbits;
-        }
       }
     }
     /* Allocate modulation buffer */
