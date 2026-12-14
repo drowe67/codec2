@@ -105,7 +105,7 @@ static const uint8_t B_blank[] = {
 
 /* Get a single bit out of an MSB-first packed byte array */
 #define UNPACK_BIT_MSBFIRST(bytes, bitidx) \
-  ((bytes)[(bitidx) >> 3] >> (7 - ((bitidx)&0x7))) & 0x1
+  ((bytes)[(bitidx) >> 3] >> (7 - ((bitidx) & 0x7))) & 0x1
 
 enum frame_payload_type {
   FRAME_PAYLOAD_TYPE_VOICE,
