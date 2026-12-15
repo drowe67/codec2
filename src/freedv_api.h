@@ -43,19 +43,8 @@
 extern "C" {
 #endif
 
-// available speech modes
-#define FREEDV_MODE_1600 0
-#define FREEDV_MODE_2400A 3
-#define FREEDV_MODE_2400B 4
-#define FREEDV_MODE_800XA 5
-#define FREEDV_MODE_700C 6
-#define FREEDV_MODE_700D 7
-#define FREEDV_MODE_700E 13
-#define FREEDV_MODE_2020 8
-#define FREEDV_MODE_2020B 16
-
-// available data modes
-#define FREEDV_MODE_FSK_LDPC 9
+// available data modes, mode numbers not listed here are reserved and
+// should not be reused
 #define FREEDV_MODE_DATAC1 10
 #define FREEDV_MODE_DATAC3 12
 #define FREEDV_MODE_DATAC0 14
@@ -66,7 +55,6 @@ extern "C" {
 
 // Sample rates used
 #define FREEDV_FS_8000 8000
-#define FREEDV_FS_16000 16000
 
 // peak (complex) sample value from Tx modulator
 #define FREEDV_PEAK 16384
@@ -87,44 +75,14 @@ extern "C" {
 // These macros allow us to disable unwanted modes at compile tine, for example
 // to save memory on embedded systems or the remove need to link other
 // libraries. By default we enable all modes.  Disable during compile time e.g
-// -DFREEDV_MODE_1600_EN=0 will enable all but FreeDV 1600.  Or the other way
-// round -DFREEDV_MODE_EN_DEFAULT=0 -DFREEDV_MODE_1600_EN=1 will enable only
-// FreeDV 1600
+// -DFREEDV_MODE_DATAC1_EN=0 will enable all but DATAC1.  Or the other way
+// round -DFREEDV_MODE_EN_DEFAULT=0 -DFREEDV_MODE_DATAC1_EN=1 will enable only
+// DATAC1
 
 #ifndef FREEDV_MODE_EN_DEFAULT
 #define FREEDV_MODE_EN_DEFAULT 1
 #endif
 
-#if !defined(FREEDV_MODE_1600_EN)
-#define FREEDV_MODE_1600_EN FREEDV_MODE_EN_DEFAULT
-#endif
-#if !defined(FREEDV_MODE_700C_EN)
-#define FREEDV_MODE_700C_EN FREEDV_MODE_EN_DEFAULT
-#endif
-#if !defined(FREEDV_MODE_700D_EN)
-#define FREEDV_MODE_700D_EN FREEDV_MODE_EN_DEFAULT
-#endif
-#if !defined(FREEDV_MODE_700E_EN)
-#define FREEDV_MODE_700E_EN FREEDV_MODE_EN_DEFAULT
-#endif
-#if !defined(FREEDV_MODE_2400A_EN)
-#define FREEDV_MODE_2400A_EN FREEDV_MODE_EN_DEFAULT
-#endif
-#if !defined(FREEDV_MODE_2400B_EN)
-#define FREEDV_MODE_2400B_EN FREEDV_MODE_EN_DEFAULT
-#endif
-#if !defined(FREEDV_MODE_800XA_EN)
-#define FREEDV_MODE_800XA_EN FREEDV_MODE_EN_DEFAULT
-#endif
-#if !defined(FREEDV_MODE_2020_EN)
-#define FREEDV_MODE_2020_EN FREEDV_MODE_EN_DEFAULT
-#endif
-#if !defined(FREEDV_MODE_2020B_EN)
-#define FREEDV_MODE_2020B_EN FREEDV_MODE_EN_DEFAULT
-#endif
-#if !defined(FREEDV_MODE_FSK_LDPC_EN)
-#define FREEDV_MODE_FSK_LDPC_EN FREEDV_MODE_EN_DEFAULT
-#endif
 #if !defined(FREEDV_MODE_DATAC0_EN)
 #define FREEDV_MODE_DATAC0_EN FREEDV_MODE_EN_DEFAULT
 #endif
@@ -153,20 +111,8 @@ extern "C" {
 // struct that hold state information for one freedv instance
 struct freedv;
 
-// Some modes allow extra configuration parameters
+// Extra configuration parameters for FREEDV_MODE_DATA_CUSTOM
 struct freedv_advanced {
-  int interleave_frames;  // now unused but remains to prevent breaking API for
-                          // legacy apps
-
-  // parameters for FREEDV_MODE_FSK_LDPC
-  int M;             // 2 or 4 FSK
-  int Rs;            // Symbol rate Hz
-  int Fs;            // Sample rate Hz
-  int first_tone;    // Freq of first tone Hz
-  int tone_spacing;  // Spacing between tones Hz
-  char *codename;    // LDPC codename, from codes listed in ldpc_codes.c
-
-  // parameters for FREEDV_MODE_DATA_CUSTOM
   void *config;  // ptr to struct OFDM_CONFIG
 };
 
