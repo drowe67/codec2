@@ -94,17 +94,6 @@ Built as part of codec2-dev, see [README](README.md) for build instructions.
    build_linux/src$ ./freedv_tx 700D ../../raw/ve9qrp.raw - | ./ch - - --No -26 -f -10 --mpp | ./freedv_rx 700D - - | aplay -f S16
    ```
 
-## FreeDV 2020 extensions
-
-1.  20.5ms symbol period, 31 carrier waveform, (504,396) code, but only 312 data bits used, so we don't send unused data bits.  This means we need less carriers (so more power per carrier), and code rate is increased slightly:
-    ```
-    build_linux/src$ ./ofdm_mod --in /dev/zero --testframes 300 --mode 2020 --ldpc 1 --verbose 1 | ./ch - - --No -22 -f 10 --ssbfilt 1 | ./ofdm_demod --out /dev/null --testframes --mode 2020 --verbose 1 --ldpc
-
-    SNR3k(dB):  2.21 C/No: 37.0 PAPR:  9.6
-    BER......: 0.0505 Tbits: 874020 Terrs: 44148
-    Coded BER: 0.0096 Tbits: 649272 Terrs:  6230
-    ```
-
 ## Acquisition tests
 
 1. Acquisition (getting sync) can be problematic in fading channels. Some special tests have been developed, that measure acquisition time on off air 700D samples at different time offsets:

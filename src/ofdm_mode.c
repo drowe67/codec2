@@ -73,33 +73,6 @@ void ofdm_init_mode(char mode[], struct OFDM_CONFIG *config) {
     config->clip_gain2 = 0.8;
     config->tx_bpf_proto = filtP900S1100;
     config->tx_bpf_proto_n = sizeof(filtP900S1100) / sizeof(float);
-  } else if ((strcmp(mode, "2020") == 0)) {
-    config->ts = 0.0205;
-    config->nc = 31;
-    config->codename = "HRAb_396_504";
-    config->amp_scale = 167E3;
-    config->clip_gain1 = 2.5;
-    config->clip_gain2 = 0.8;
-    config->tx_bpf_proto = filtP900S1100;
-    config->tx_bpf_proto_n = sizeof(filtP900S1100) / sizeof(float);
-  } else if (strcmp(mode, "2020B") == 0) {
-    config->ts = 0.014;
-    config->tcp = 0.004;
-    config->nc = 29;
-    config->ns = 5;
-    config->codename = "HRA_56_56";
-    config->txtbits = 4;
-    config->nuwbits = 8 * 2;
-    config->bad_uw_errors = 5;
-    config->amp_scale = 130E3;
-    config->clip_gain1 = 2.5;
-    config->clip_gain2 = 0.8;
-    config->edge_pilots = 0;
-    config->state_machine = "voice2";
-    config->ftwindowwidth = 64;
-    config->foff_limiter = true;
-    config->tx_bpf_proto = filtP1100S1300;
-    config->tx_bpf_proto_n = sizeof(filtP1100S1300) / sizeof(float);
   } else if (strcmp(mode, "qam16") == 0) {
     /* not in use yet */
     config->ns = 5;

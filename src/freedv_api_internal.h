@@ -37,12 +37,9 @@
 #include "codec2_cohpsk.h"
 #include "codec2_fdmdv.h"
 #include "fmfsk.h"
+#include "freedv_api.h"
 #include "fsk.h"
 #include "varicode.h"
-#ifdef __LPCNET__
-#include "lpcnet_freedv.h"
-#endif
-#include "freedv_api.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -53,7 +50,6 @@ extern "C" {
 
 // identifiers for non Codec 2 Speech codecs, make sure no overlap with
 // CODEC2_XXX modes
-#define CODEC_MODE_LPCNET_1733 100
 
 extern char
     *rx_sync_flags_to_text[];  // converts flags above to more meaningful text
@@ -71,9 +67,6 @@ struct freedv {
   struct LDPC *ldpc;
   struct MODEM_STATS stats;  // working memory for when we call xxx_stats
                              // function for each demod
-#ifdef __LPCNET__
-  struct LPCNetFreeDV *lpcnet;
-#endif
 
   struct freedv_vhf_deframer *deframer;  // Extracts frames from VHF stream
 
@@ -152,9 +145,8 @@ struct freedv {
   bool squelch_en;
   int nin, nin_prev;
   int verbose;
-  int ext_vco;             /* 2400A/800XA use external VCO flag */
-  float *passthrough_2020; /* 2020 interpolating filter */
-  float tx_amp;            /* amplitude of tx samples */
+  int ext_vco;  /* 2400A/800XA use external VCO flag */
+  float tx_amp; /* amplitude of tx samples */
   float passthrough_gain;
 
   /* useful constants for OFDM modes
@@ -216,7 +208,6 @@ struct freedv {
 void freedv_1600_open(struct freedv *f);
 void freedv_700c_open(struct freedv *f);
 void freedv_ofdm_voice_open(struct freedv *f, char *mode);
-void freedv_2020x_open(struct freedv *f);
 void freedv_2400a_open(struct freedv *f);
 void freedv_2400b_open(struct freedv *f);
 void freedv_800xa_open(struct freedv *f);
@@ -235,9 +226,6 @@ int freedv_comprx_700c(struct freedv *f, COMP demod_in_8kHz[]);
 void freedv_comptx_ofdm(struct freedv *f, COMP mod_out[]);
 int freedv_comp_short_rx_ofdm(struct freedv *f, void *demod_in_8kHz,
                               int demod_in_is_short, float gain);
-
-void freedv_comptx_2020(struct freedv *f, COMP mod_out[]);
-int freedv_comprx_2020(struct freedv *f, COMP demod_in[]);
 
 void freedv_comptx_fsk_voice(struct freedv *f, COMP mod_out[]);
 void freedv_tx_fsk_voice(struct freedv *f, short mod_out[]);

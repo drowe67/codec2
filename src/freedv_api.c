@@ -122,8 +122,6 @@ struct freedv *freedv_open_advanced(int mode, struct freedv_advanced *adv) {
        FDV_MODE_ACTIVE(FREEDV_MODE_2400A, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_2400B, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_800XA, mode) ||
-       FDV_MODE_ACTIVE(FREEDV_MODE_2020, mode) ||
-       FDV_MODE_ACTIVE(FREEDV_MODE_2020B, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_FSK_LDPC, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_DATAC1, mode) ||
@@ -146,11 +144,6 @@ struct freedv *freedv_open_advanced(int mode, struct freedv_advanced *adv) {
     freedv_ofdm_voice_open(f, "700D");
   if (FDV_MODE_ACTIVE(FREEDV_MODE_700E, mode))
     freedv_ofdm_voice_open(f, "700E");
-#ifdef __LPCNET__
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2020, mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2020B, mode))
-    freedv_2020x_open(f);
-#endif
   if (FDV_MODE_ACTIVE(FREEDV_MODE_2400A, mode)) freedv_2400a_open(f);
   if (FDV_MODE_ACTIVE(FREEDV_MODE_2400B, mode)) freedv_2400b_open(f);
   if (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, mode)) freedv_800xa_open(f);
@@ -211,18 +204,6 @@ void freedv_close(struct freedv *freedv) {
     ofdm_destroy(freedv->ofdm);
   }
 
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2020, freedv->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2020B, freedv->mode)) {
-    FREE(freedv->codeword_symbols);
-    FREE(freedv->codeword_amps);
-    FREE(freedv->ldpc);
-    FREE(freedv->passthrough_2020);
-    ofdm_destroy(freedv->ofdm);
-#ifdef __LPCNET__
-    lpcnet_freedv_destroy(freedv->lpcnet);
-#endif
-  }
-
   if (FDV_MODE_ACTIVE(FREEDV_MODE_2400A, freedv->mode) ||
       FDV_MODE_ACTIVE(FREEDV_MODE_800XA, freedv->mode)) {
     fsk_destroy(freedv->fsk);
@@ -271,9 +252,7 @@ static void codec2_encode_upacked(struct freedv *f, uint8_t unpacked_bits[],
 }
 
 static int is_ofdm_mode(struct freedv *f) {
-  return FDV_MODE_ACTIVE(FREEDV_MODE_2020, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_2020B, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
+  return FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
          FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode) ||
          FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, f->mode) ||
          FDV_MODE_ACTIVE(FREEDV_MODE_DATAC1, f->mode) ||
@@ -358,9 +337,7 @@ void freedv_comptx(struct freedv *f, COMP mod_out[], short speech_in[]) {
          FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode) ||
          FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode) ||
          FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_2020, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_2020B, f->mode));
+         FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode));
 
   if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode)) {
     codec2_encode_upacked(f, f->tx_payload_bits, speech_in);
@@ -391,21 +368,6 @@ void freedv_comptx(struct freedv *f, COMP mod_out[], short speech_in[]) {
 
     freedv_comptx_ofdm(f, mod_out);
   }
-
-#ifdef __LPCNET__
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2020, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2020B, f->mode)) {
-    /* buffer up bits until we get enough encoded bits for interleaver */
-
-    for (int j = 0; j < f->n_codec_frames; j++) {
-      int offset = j * f->bits_per_codec_frame;
-      lpcnet_enc(f->lpcnet, speech_in, (char *)f->tx_payload_bits + offset);
-      speech_in += lpcnet_samples_per_frame(f->lpcnet);
-    }
-
-    freedv_comptx_2020(f, mod_out);
-  }
-#endif
 
   /* 2400 A and B are handled by the real-mode TX */
   if (FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode) ||
@@ -775,9 +737,7 @@ int freedv_rx(struct freedv *f, short speech_out[], short demod_in[]) {
   }
 
   if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2020, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2020B, f->mode)) {
+      FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode)) {
     float gain = 1.0f;
 
     assert(nin <= f->n_max_modem_samples);
@@ -827,13 +787,6 @@ int freedv_comprx(struct freedv *f, short speech_out[], COMP demod_in[]) {
       FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode)) {
     rx_status =
         freedv_comp_short_rx_ofdm(f, (void *)demod_in, 0, 2.0f);  // was 1.0 ??
-  }
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2020, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2020B, f->mode)) {
-#ifdef __LPCNET__
-    rx_status = freedv_comprx_2020(f, demod_in);
-#endif
   }
 
   short demod_in_short[f->nin_prev];
@@ -917,24 +870,11 @@ int freedv_bits_to_speech(struct freedv *f, short speech_out[],
       /* pass through received samples so we can hear what's going on, e.g.
        * during tuning */
 
-      if ((f->mode == FREEDV_MODE_2020) || (f->mode == FREEDV_MODE_2020B)) {
-        /* 8kHz modem sample rate but 16 kHz speech sample
-           rate, so we need to resample */
-        nout = 2 * f->nin_prev;
-        assert(nout <= freedv_get_n_max_speech_samples(f));
-        float tmp[nout];
-        for (int i = 0; i < nout / 2; i++)
-          f->passthrough_2020[FDMDV_OS_TAPS_16K + i] = demod_in[i];
-        fdmdv_8_to_16(tmp, &f->passthrough_2020[FDMDV_OS_TAPS_16K], nout / 2);
-        for (int i = 0; i < nout; i++)
-          speech_out[i] = f->passthrough_gain * tmp[i];
-      } else {
-        /* Speech and modem rates might be different */
-        int rate_factor = f->modem_sample_rate / f->speech_sample_rate;
-        nout = f->nin_prev / rate_factor;
-        for (int i = 0; i < nout; i++)
-          speech_out[i] = f->passthrough_gain * demod_in[i * rate_factor];
-      }
+      /* Speech and modem rates might be different */
+      int rate_factor = f->modem_sample_rate / f->speech_sample_rate;
+      nout = f->nin_prev / rate_factor;
+      for (int i = 0; i < nout; i++)
+        speech_out[i] = f->passthrough_gain * demod_in[i * rate_factor];
     }
   }
 
@@ -962,63 +902,31 @@ int freedv_bits_to_speech(struct freedv *f, short speech_out[],
   }
 
   if (decode_speech) {
-    if (FDV_MODE_ACTIVE(FREEDV_MODE_2020, f->mode) ||
-        FDV_MODE_ACTIVE(FREEDV_MODE_2020B, f->mode)) {
-#ifdef __LPCNET__
-      /* LPCNet decoder */
+    /* codec 2 decoder */
 
-      int bits_per_codec_frame = lpcnet_bits_per_frame(f->lpcnet);
-      int data_bits_per_frame = f->ldpc->data_bits_per_frame;
-      int frames = data_bits_per_frame / bits_per_codec_frame;
+    if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
+        FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode)) {
+      nout = f->n_speech_samples;
+      for (int i = 0; i < f->n_codec_frames; i++) {
+        codec2_decode_upacked(f, speech_out,
+                              f->rx_payload_bits + i * f->bits_per_codec_frame);
+        speech_out += codec2_samples_per_frame(f->codec2);
+      }
+    } else {
+      /* non-interleaved Codec 2 modes */
 
       nout = f->n_speech_samples;
-      for (int i = 0; i < frames; i++) {
-        lpcnet_dec(f->lpcnet,
-                   (char *)f->rx_payload_bits + i * bits_per_codec_frame,
-                   speech_out);
-        /* ear protection: on frames with errors and clipping, reduce level by
-         * 12dB */
-        if (rx_status & FREEDV_RX_BIT_ERRORS) {
-          int max = 0.0;
-          for (int j = 0; j < lpcnet_samples_per_frame(f->lpcnet); j++)
-            if (abs(speech_out[j]) > max) max = abs(speech_out[j]);
-          if (max == 32767)
-            for (int j = 0; j < lpcnet_samples_per_frame(f->lpcnet); j++)
-              speech_out[j] *= 0.25;
-        }
-
-        speech_out += lpcnet_samples_per_frame(f->lpcnet);
-      }
-
-#endif
-    } else {
-      /* codec 2 decoder */
-
-      if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-          FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode)) {
-        nout = f->n_speech_samples;
+      if ((FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode)) ||
+          (FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode)))
+        codec2_decode(f->codec2, speech_out, f->rx_payload_bits);
+      else if (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode)) {
+        codec2_decode(f->codec2, &speech_out[0], &f->rx_payload_bits[0]);
+        codec2_decode(f->codec2, &speech_out[320], &f->rx_payload_bits[4]);
+      } else {
         for (int i = 0; i < f->n_codec_frames; i++) {
           codec2_decode_upacked(
               f, speech_out, f->rx_payload_bits + i * f->bits_per_codec_frame);
           speech_out += codec2_samples_per_frame(f->codec2);
-        }
-      } else {
-        /* non-interleaved Codec 2 modes */
-
-        nout = f->n_speech_samples;
-        if ((FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode)) ||
-            (FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode)))
-          codec2_decode(f->codec2, speech_out, f->rx_payload_bits);
-        else if (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode)) {
-          codec2_decode(f->codec2, &speech_out[0], &f->rx_payload_bits[0]);
-          codec2_decode(f->codec2, &speech_out[320], &f->rx_payload_bits[4]);
-        } else {
-          for (int i = 0; i < f->n_codec_frames; i++) {
-            codec2_decode_upacked(
-                f, speech_out,
-                f->rx_payload_bits + i * f->bits_per_codec_frame);
-            speech_out += codec2_samples_per_frame(f->codec2);
-          }
         }
       }
     }
@@ -1173,15 +1081,13 @@ void freedv_set_callback_txt(struct freedv *f, freedv_callback_rx rx,
   The function signature is:
     void receive_sym(void *callback_state, COMP sym, COMP amp);
 
-  Note: Active for OFDM modes only (700D/E, 2020).
+  Note: Active for OFDM modes only (700D/E).
 \*---------------------------------------------------------------------------*/
 
 void freedv_set_callback_txt_sym(struct freedv *f, freedv_callback_rx_sym rx,
                                  void *state) {
   if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2020, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2020B, f->mode)) {
+      FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode)) {
     f->freedv_put_next_rx_symbol = rx;
     f->callback_state_sym = state;
   }
@@ -1358,8 +1264,7 @@ void freedv_set_tx_bpf(struct freedv *f, int val) {
 }
 
 void freedv_set_phase_est_bandwidth_mode(struct freedv *f, int val) {
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2020, f->mode)) {
+  if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode)) {
     ofdm_set_phase_est_bandwidth_mode(f->ofdm, val);
   }
 }
@@ -1520,13 +1425,7 @@ int freedv_get_n_max_speech_samples(struct freedv *f) {
      timing variations.  So we may return
      freedv_get_n_max_modem_samples() via the speech_output[]
      array */
-  int max_output_passthrough_samples;
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2020, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2020B, f->mode))
-    // In 2020 we oversample the input modem samples from 8->16 kHz
-    max_output_passthrough_samples = 2 * freedv_get_n_max_modem_samples(f);
-  else
-    max_output_passthrough_samples = freedv_get_n_max_modem_samples(f);
+  int max_output_passthrough_samples = freedv_get_n_max_modem_samples(f);
 
   if (max_output_passthrough_samples > f->n_speech_samples)
     return max_output_passthrough_samples;

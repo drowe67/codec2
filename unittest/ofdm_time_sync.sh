@@ -13,10 +13,6 @@ do
         ofdm_demod --in ../wav/vk2tpm_004.wav --out /dev/null --verbose 2 --ldpc \
                    --start_secs $start_secs --len_secs 5 2>/dev/null > $onerun
     fi;
-    if [ "$1" = "2020" ]; then
-        ofdm_demod --mode 2020 --in ../wav/david4.wav --out /dev/null --verbose 2 --ldpc \
-                   --start_secs $start_secs  --len_secs 5 2>/dev/null > $onerun
-    fi;
     [ ! $? -eq 0 ] && { echo "error running ofdm_demod"; exit 1; }
     cat $onerun | sed -n "s/time_to_sync: \([0-9..]*\)/\1/p" >> $results
 done
