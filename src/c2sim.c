@@ -1157,7 +1157,7 @@ void print_help(const struct option *long_options, int num_opts, char *argv[]) {
 
   fprintf(stderr,
           "\nCodec2 - low bit rate speech codec - Simulation Program\n"
-          "\thttp://rowetel.com/codec2.html\n\n"
+          "\thttps://github.com/drowe67/codec2\n\n"
           "usage: %s [OPTIONS] <InputFile>\n\n"
           "Options:\n"
           "\t-o <OutputFile>\n",

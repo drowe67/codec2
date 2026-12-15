@@ -133,7 +133,6 @@ Some notes on this example:
 ## Reading Further
 
 1. Examples in the [ctests](CMakeLists.txt).
-1. [FSK_LDPC blog post](http://www.rowetel.com/?p=7467)
 
 # OFDM Raw Data modes for HF Radio
 
@@ -258,7 +257,6 @@ The following plots illustrate the SNR estimates versus actual channel SNR with 
 1. [freedv_data_raw_tx.c](src/freedv_data_raw_tx.c) and [freedv_data_raw_rx.c](src/freedv_data_raw_rx.c) are more full deatured example programs.  
 1. The modem waveforms designs are described in this [spreadsheet](doc/modem_codec_frame_design.ods).
 1. Examples in the [ctests](CMakeLists.txt) (look for "FreeDV API raw data")
-1. [Codec 2 HF Data Modes Part 1 blog post](http://www.rowetel.com/?p=7167)
 1. [HF Data Acquisition](https://github.com/drowe67/codec2/pull/171) GitHub Pull Request
 1. [datac4 & datac13](https://github.com/drowe67/codec2/pull/364) GitHub Pull Request
 1. [FreeDATA](https://freedata.app/) uses these modems
