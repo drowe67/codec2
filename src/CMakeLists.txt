@@ -78,7 +78,6 @@ else(CMAKE_CROSSCOMPILING)
         FILE ${CMAKE_BINARY_DIR}/ImportExecutables.cmake)
 endif(CMAKE_CROSSCOMPILING)
 
-
 # codebook.c
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/codebook.c
@@ -133,9 +132,7 @@ set(CODEC2_SRCS
     sine.c
     codec2.c
     codec2_fft.c
-    cohpsk.c
     codec2_fifo.c
-    fdmdv.c
     fm.c
     kiss_fft.c
     kiss_fftr.c
@@ -155,11 +152,8 @@ set(CODEC2_SRCS
     codebookge.c
     codebooknewamp1.c
     codebooknewamp1_energy.c
-    golay23.c
     freedv_api.c
-    freedv_1600.c
     freedv_700.c
-    varicode.c
     modem_stats.c
     ofdm.c
     mpdecode_core.c
@@ -181,20 +175,16 @@ set(CODEC2_SRCS
     H_212_158.c
     ldpc_codes.c
     lpcnet_freq.c
-    reliable_text.c
 )
 
 set(CODEC2_PUBLIC_HEADERS
     codec2.h
-    codec2_fdmdv.h
-    codec2_cohpsk.h
     codec2_fm.h
     codec2_ofdm.h
     codec2_fifo.h
     comp.h
     modem_stats.h
     freedv_api.h
-    reliable_text.h
     codec2_math.h
     ${CODEC2_VERSION_PATH}/version.h
 )
@@ -246,32 +236,11 @@ target_link_libraries(c2dec codec2)
 add_executable(c2sim c2sim.c sd.c)
 target_link_libraries(c2sim codec2)
 
-add_executable(fdmdv_get_test_bits fdmdv_get_test_bits.c fdmdv.c kiss_fft.c codec2_fft.c kiss_fftr.c)
-target_link_libraries(fdmdv_get_test_bits m)
-
-add_executable(fdmdv_mod fdmdv_mod.c fdmdv.c kiss_fft.c codec2_fft.c kiss_fftr.c)
-target_link_libraries(fdmdv_mod m)
-
-add_executable(fdmdv_demod fdmdv_demod.c fdmdv.c kiss_fft.c octave.c modem_stats.c codec2_fft.c kiss_fftr.c)
-target_link_libraries(fdmdv_demod m)
-
-add_executable(fdmdv_put_test_bits fdmdv_put_test_bits.c fdmdv.c kiss_fft.c codec2_fft.c kiss_fftr.c)
-target_link_libraries(fdmdv_put_test_bits m)
-
-add_executable(freedv_tx freedv_tx.c)
-target_link_libraries(freedv_tx codec2)
-
-add_executable(freedv_rx freedv_rx.c)
-target_link_libraries(freedv_rx codec2)
-
 add_executable(freedv_data_raw_tx freedv_data_raw_tx.c)
 target_link_libraries(freedv_data_raw_tx codec2)
 
 add_executable(freedv_data_raw_rx freedv_data_raw_rx.c octave.c)
 target_link_libraries(freedv_data_raw_rx codec2)
-
-add_executable(cohpsk_mod cohpsk_mod.c)
-target_link_libraries(cohpsk_mod codec2)
 
 add_executable(ofdm_get_test_bits ofdm_get_test_bits.c)
 target_link_libraries(ofdm_get_test_bits codec2)
@@ -285,16 +254,7 @@ target_link_libraries(ofdm_mod codec2)
 add_executable(ofdm_demod ofdm_demod.c octave.c)
 target_link_libraries(ofdm_demod codec2)
 
-add_executable(cohpsk_demod cohpsk_demod.c octave.c)
-target_link_libraries(cohpsk_demod codec2)
-
-add_executable(cohpsk_get_test_bits cohpsk_get_test_bits.c)
-target_link_libraries(cohpsk_get_test_bits codec2)
-
-add_executable(cohpsk_put_test_bits cohpsk_put_test_bits.c octave.c)
-target_link_libraries(cohpsk_put_test_bits codec2)
-
-add_executable(ch ch.c)
+add_executable(ch ch.c ch_fdmdv.c)
 target_link_libraries(ch codec2)
 
 add_executable(tollr tollr.c)

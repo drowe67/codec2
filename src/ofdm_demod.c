@@ -64,8 +64,9 @@ void opt_help() {
   fprintf(stderr,
           "  --out         filename   Name of OutputOneCharPerBitFile\n");
   fprintf(stderr, "  --log         filename   Octave log file for testing\n");
-  fprintf(stderr,
-          "  --mode       modeName    Predefined mode e.g. 700D|datac1 etc\n");
+  fprintf(
+      stderr,
+      "  --mode       modeName    Predefined mode e.g. datac0|datac1 etc\n");
   fprintf(
       stderr,
       "  --nc          [17..62]   Number of Carriers (17 default, 62 max)\n");
@@ -155,7 +156,7 @@ int main(int argc, char *argv[]) {
   struct OFDM_CONFIG *ofdm_config =
       (struct OFDM_CONFIG *)calloc(1, sizeof(struct OFDM_CONFIG));
   assert(ofdm_config != NULL);
-  char mode[32] = "700D";
+  char mode[32] = "datac0";
   ofdm_init_mode(mode, ofdm_config);
 
   struct optparse options;
@@ -403,7 +404,7 @@ int main(int argc, char *argv[]) {
   float sum_SNR3kdB = 0.0;
 
   if (strlen(ofdm->data_mode) == 0)
-    Ndiscard = NDISCARD; /* backwards compatibility with 700D             */
+    Ndiscard = NDISCARD; /* modes without a data_mode (700D test waveform) */
   else
     Ndiscard = 1; /* much longer packets, so discard thresh smaller */
 

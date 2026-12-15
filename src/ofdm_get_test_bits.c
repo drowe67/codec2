@@ -39,7 +39,6 @@
 #include "ldpc_codes.h"
 #include "ofdm_internal.h"
 #include "optparse.h"
-#include "varicode.h"
 
 #define IS_DIR_SEPARATOR(c) ((c) == '/')
 

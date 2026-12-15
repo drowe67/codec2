@@ -33,10 +33,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "codec2_cohpsk.h"
+#include "ch_fdmdv.h"
 #include "comp_prim.h"
 #include "debug_alloc.h"
-#include "freedv_api.h"
 #include "ht_coeff.h"
 #include "ssbfilt_coeff.h"
 

@@ -4,7 +4,7 @@
   AUTHOR......: David Rowe
   DATE CREATED: June 2015
 
-  Common structure for returning demod stats from fdmdv and cohpsk modems.
+  Common structure for returning demod stats from the modems.
 
 \*---------------------------------------------------------------------------*/
 

@@ -41,7 +41,6 @@
 #include "ldpc_codes.h"
 #include "ofdm_internal.h"
 #include "optparse.h"
-#include "varicode.h"
 
 #define IS_DIR_SEPARATOR(c) ((c) == '/')
 
@@ -52,7 +51,7 @@ void opt_help() {
   fprintf(stderr, "  --in      filename    Name of InputOneCharPerBitFile\n");
   fprintf(stderr, "  --out     filename    Name of OutputModemRawFile\n");
   fprintf(stderr,
-          "  --mode    modeName    Predefined mode 700D|700E|datac0 "
+          "  --mode    modeName    Predefined mode datac0|datac1|datac3|... "
           "... etc\n");
   fprintf(stderr,
           "  --nc      [17..62]    Number of Carriers (17 default, 62 max)\n");
@@ -78,13 +77,9 @@ void opt_help() {
       "  --txbpf               Transmit band pass filter on (default off)\n");
   fprintf(stderr, "  --clip                Transmit clipper (default off)\n");
   fprintf(stderr,
-          "  --text                Include a standard text message boolean "
-          "(default off)\n");
-  fprintf(
-      stderr,
-      "  -i --ldpc    [1|2]    Run LDPC decoder (1 -> (224,112) 700D code).\n"
-      "                        In testframe mode raw and coded errors will "
-      "be counted.\n");
+          "  -i --ldpc    [1|2]    LDPC encode, using the code of the mode.\n"
+          "                        In testframe mode raw and coded errors will "
+          "be counted.\n");
   fprintf(
       stderr,
       "  --bursts   nBursts    Burst mode: Send nBursts of testframes each\n");
@@ -120,7 +115,6 @@ int main(int argc, char *argv[]) {
   bool clip_en = false;
   int txbpf_en = 0;
   int testframes = 0;
-  int use_text = 0;
 
   int Npackets = 0;
   int Nsec = 0;
@@ -131,7 +125,7 @@ int main(int argc, char *argv[]) {
   struct OFDM_CONFIG *ofdm_config =
       (struct OFDM_CONFIG *)calloc(1, sizeof(struct OFDM_CONFIG));
   assert(ofdm_config != NULL);
-  char mode[32] = "700D";
+  char mode[32] = "datac0";
   ofdm_init_mode(mode, ofdm_config);
 
   int Ndatabitsperpacket = 0;
@@ -149,7 +143,7 @@ int main(int argc, char *argv[]) {
                                      {"ldpc", 'j', OPTPARSE_NONE},
                                      {"txbpf", 'k', OPTPARSE_NONE},
                                      {"clip", 'r', OPTPARSE_NONE},
-                                     {"text", 'l', OPTPARSE_NONE},
+
                                      {"verbose", 'v', OPTPARSE_REQUIRED},
                                      {"mode", 'g', OPTPARSE_REQUIRED},
                                      {"help", 'h', OPTPARSE_NONE},
@@ -214,9 +208,6 @@ int main(int argc, char *argv[]) {
         break;
       case 'k':
         txbpf_en = 1;
-        break;
-      case 'l':
-        use_text = 1;
         break;
       case 'r':
         clip_en = true;
@@ -312,13 +303,6 @@ int main(int argc, char *argv[]) {
 
   uint8_t txt_bits[ofdm->ntxtbits];
   memset(txt_bits, 0, ofdm->ntxtbits);
-  char text_str[] =
-      "cq cq cq hello world\r";  // Add text bits to match other tests
-  char *ptr_text = text_str;
-
-  short tx_varicode_bits[VARICODE_MAX_BITS];
-  int nvaricode_bits = 0;
-  int varicode_bit_index = 0;
 
   complex float tx_sams[Nsamperpacket];
   short tx_real[Nsamperpacket];
@@ -351,31 +335,6 @@ int main(int argc, char *argv[]) {
            payload data bits known to demodulator */
 
         if (testframes) {
-          if (use_text) {
-            // Get text bits
-            int nspare = ofdm->ntxtbits;
-            int k;
-
-            for (k = 0; k < nspare; k++) {
-              if (nvaricode_bits) {
-                txt_bits[k] = tx_varicode_bits[varicode_bit_index++];
-                nvaricode_bits--;
-              }
-
-              if (nvaricode_bits == 0) {
-                /* get new char and encode */
-                char s[2];
-                s[0] = *ptr_text++;
-
-                if (*ptr_text == 0) ptr_text = &text_str[0];
-
-                nvaricode_bits = varicode_encode(tx_varicode_bits, s,
-                                                 VARICODE_MAX_BITS, 1, 1);
-                varicode_bit_index = 0;
-              }
-            }
-          }
-
           ofdm_generate_payload_data_bits(data_bits, Ndatabitsperpacket);
         }
 
