@@ -78,7 +78,7 @@ int main(int argc, char *argv[]) {
   helpmsg:
     fprintf(
         stderr,
-        "usage: %s [options]  1600|700C|700D|700E|2400A|2400B|800XA "
+        "usage: %s [options]  1600|700C|700D|700E "
         "InputModemSpeechFile OutputSpeechRawFile\n"
         "\n"
         "  --discard               Reset BER stats on loss of sync, helps us "
@@ -170,9 +170,6 @@ int main(int argc, char *argv[]) {
   if (!strcmp(argv[dx], "700C")) mode = FREEDV_MODE_700C;
   if (!strcmp(argv[dx], "700D")) mode = FREEDV_MODE_700D;
   if (!strcmp(argv[dx], "700E")) mode = FREEDV_MODE_700E;
-  if (!strcmp(argv[dx], "2400A")) mode = FREEDV_MODE_2400A;
-  if (!strcmp(argv[dx], "2400B")) mode = FREEDV_MODE_2400B;
-  if (!strcmp(argv[dx], "800XA")) mode = FREEDV_MODE_800XA;
   if (mode == -1) {
     fprintf(stderr, "Error in mode: %s\n", argv[dx]);
     exit(1);

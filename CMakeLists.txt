@@ -791,34 +791,6 @@ endif()
              )
            
 
-     add_test(NAME test_freedv_api_2400A
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_tx 2400A ../../raw/ve9qrp_10s.raw - | ./freedv_rx 2400A - /dev/null")
-             set_tests_properties(test_freedv_api_2400A PROPERTIES PASS_REGULAR_EXPRESSION "frames decoded: 250")
-     add_test(NAME test_freedv_api_2400B
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_tx 2400B ../../raw/ve9qrp_10s.raw - | ./freedv_rx 2400B - /dev/null")
-             set_tests_properties(test_freedv_api_2400B PROPERTIES PASS_REGULAR_EXPRESSION "frames decoded: 250")
-     add_test(NAME test_freedv_api_800XA
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_tx 800XA ../../raw/ve9qrp_10s.raw - | ./freedv_rx 800XA - /dev/null")
-             set_tests_properties(test_freedv_api_800XA PROPERTIES PASS_REGULAR_EXPRESSION "frames decoded: 125")
-
-     add_test(NAME test_freedv_api_rawdata_800XA
-             COMMAND sh -c "./tfreedv_800XA_rawdata"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/unittest
-             )
-
-     add_test(NAME test_freedv_api_rawdata_2400A
-             COMMAND sh -c "./tfreedv_2400A_rawdata"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/unittest
-             )
-
-     add_test(NAME test_freedv_api_rawdata_2400B
-             COMMAND sh -c "./tfreedv_2400B_rawdata"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/unittest
-             )
-
      add_test(NAME test_peak_levels
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
                             PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./check_peak.sh")
@@ -930,12 +902,6 @@ if (NOT APPLE)
              )
              set_tests_properties(test_memory_leak_FreeDV_700C_rx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
 
-     add_test(NAME test_memory_leak_FreeDV_FSK_LDPC_tx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-                            ./freedv_data_raw_tx --testframes 10 FSK_LDPC /dev/zero /dev/null")
-             set_tests_properties(test_memory_leak_FreeDV_FSK_LDPC_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
      add_test(NAME test_memory_leak_FreeDV_DATAC0_tx
              COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
                             valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
@@ -1027,116 +993,6 @@ endif(NOT APPLE)
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
                             PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./test_700c_eq.sh")
 
-     # -------------------------------------------------------------------------
-     #                                FSK Modem
-     # -------------------------------------------------------------------------
-
-     # Octave FSK Modem, to make sure we don't break reference simulation
-     add_test(NAME test_fsk_lib
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave; DISPLAY=\"\" octave-cli -qf fsk_lib_demo.m")
-             set_tests_properties(test_fsk_lib PROPERTIES PASS_REGULAR_EXPRESSION "PASS")
-
-     add_test(NAME test_fsk_modem_octave_port
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
-                            PATH_TO_TFSK=${CMAKE_CURRENT_BINARY_DIR}/unittest/tfsk octave-cli -qf tfsk.m")
-             set_tests_properties(test_fsk_modem_octave_port PROPERTIES PASS_REGULAR_EXPRESSION "PASS")
-
-     add_test(NAME test_fsk_modem_mod_demod
-             COMMAND sh -c "$<TARGET_FILE:fsk_get_test_bits> - 10000 |
-                            $<TARGET_FILE:fsk_mod> 2 8000 100 1200 100 - - |
-                            $<TARGET_FILE:fsk_demod> -l 2 8000 100 - - |
-                            $<TARGET_FILE:fsk_put_test_bits> -p 99 -q -"
-             )
-
-     # 2FSK modem at Eb/No = 9dB, SNR = Eb/No+10log10(Rb/B) = 9 + 10*log10(100/3000) = -5.7dB
-     # Ideal BER = 0.0094, set thresh 50% higher
-     add_test(NAME test_fsk_2fsk_ber
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./fsk_get_test_bits - 10000 | ./fsk_mod 2 8000 100 1000 100 - - |
-                            ./ch - - --No -26 |
-                            ./fsk_demod 2 8000 100 - - | ./fsk_put_test_bits -b 0.015 -q - ")
-     # 4FSK modem at Eb/No = 6dB, SNR = Eb/No+10log10(Rb/B) = 6 + 10*log10(2*100/3000) = -5.7dB
-     # Ideal BER = 0.016, set thresh 50% higher
-     add_test(NAME test_fsk_4fsk_ber
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./fsk_get_test_bits - 10000 | ./fsk_mod 4 8000 100 1000 100 - - |
-                            ./ch - - --No -26 |
-                            ./fsk_demod 4 8000 100 - - | ./fsk_put_test_bits -b 0.025 - ")
-     # shift FSK signal to -ve frequencies
-     add_test(NAME test_fsk_4fsk_ber_negative_freq
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./fsk_get_test_bits - 10000 | ./fsk_mod 4 8000 100 1000 200 - - |
-                            ./ch - - --No -26  --ssbfilt 0 --complexout -f -3000 |
-                            ./fsk_demod -c -p 8 4 8000 100 - - |
-                            ./fsk_put_test_bits -b 0.025 -q - ")
-     # Low SNR 4FSK uncoded PER/BER test:
-     # 4FSK modem at Eb/No = 2dB, SNR = Eb/No+10log10(Rb/B) = 6 + 10*log10(2*100/3000) = -15.7dB
-     # Theoretical BER is 0.14.
-     # Pass condition is 10% PER
-     add_test(NAME test_fsk_4fsk_lockdown
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            bits=512; tx_packets=20; rx_packets=18; tx_tone_sep=50; Rs=25;
-                            ./fsk_get_test_bits - $(($bits*$tx_packets)) $bits |
-                            ./fsk_mod 4 8000 $Rs 1000 $tx_tone_sep - - |
-                            ./ch - - --No -16 --ssbfilt 0 -f -3000 --complexout |
-                            ./fsk_demod -c -p 8 --mask $tx_tone_sep -t1 --nsym 100 4 8000 $Rs - - 2>stats.txt |
-                            ./fsk_put_test_bits -t 0.25 -b 0.20 -p $rx_packets -f $bits -q -")
-
-     # Octave 4FSK LLR reference simulation - make sure this keeps working
-     add_test(NAME test_fsk_lib_4fsk_ldpc
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave; DISPLAY=\"\" octave-cli -qf fsk_lib_ldpc_demo.m")
-             set_tests_properties(test_fsk_lib_4fsk_ldpc PROPERTIES PASS_REGULAR_EXPRESSION "PASS")
-
-     # Command line Unique Word (UW) framer in hard decision mode
-     add_test(NAME test_fsk_framer
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./fsk_get_test_bits - 300 |
-                            ./framer - - 100 51 |
-                            ./deframer - - 100 51 --hard |
-                            ./fsk_put_test_bits -")
-             set_tests_properties(test_fsk_framer PROPERTIES PASS_REGULAR_EXPRESSION "PASS")
-
-     # Command line Unique Word (UW) framer with LLRs and LDPC (no noise)
-     add_test(NAME test_fsk_framer_ldpc
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./ldpc_enc /dev/zero - --code HRA_112_112 --testframes 10 | ./framer - - 224 51 |
-                            ./tollr | ./deframer - - 224 51 | ./ldpc_dec - /dev/null --code HRA_112_112 --testframes")
-
-     # mFSK soft decision rx_filter to LLR mapping
-     add_test(NAME test_fsk_llr
-             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tfsk_llr")
-
-     # 4FSK LDPC modem with framer at Rs=100 (uncoded Rb=200), rate 0.8 code
-     # SNR = Eb/No + 10*log10(Rb/B) = 5 + 10*log10(200/3000) = -6.7dB
-     # Coded Ebc/No = Eb/No - 10*log1010(0.8) = 5 - 10*log10(0.8) = 6.0dB
-     # (calculation ignores small UW overhead).  See also test_freedv_fsk_ldpc below
-     # which is the same thing bundled up into a FreeDV "mode"
-     add_test(NAME test_fsk_4fsk_ldpc
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./ldpc_enc /dev/zero - --code HRAb_396_504 --testframes 200 |
-                            ./framer - - 504 5186 |
-                            ./fsk_mod 4 8000 100 1000 100 - - |
-                            ./ch - - --No -25 |
-                            ./fsk_demod -s 4 8000 100 - - |
-                            ./deframer - - 504 5186  |
-                            ./ldpc_dec - /dev/null --code HRAb_396_504 --testframes")
-
-     # 800XA framer test
-     add_test(NAME test_fsk_vhf_framer
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./c2enc 700C ../../raw/ve9qrp_10s.raw - |
-                            ./vhf_frame_c2 B - - |
-                            ./fsk_mod -p 10 4 8000 400 400 400 - - |
-                            ./fsk_demod -p 10 4 8000 400 - - |
-                            ./vhf_deframe_c2 B - /dev/null")
-             set_tests_properties(test_fsk_vhf_framer PROPERTIES PASS_REGULAR_EXPRESSION "total_uw_err: 0")
-
-     # VHF Ethernet-style packet system
-     add_test(NAME test_freedv_data_channel
-             COMMAND sh -c "./tfreedv_data_channel"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/unittest
-             )
-
      # ---------------------------------------------------------
      # FreeDV API raw data
      # ---------------------------------------------------------
@@ -1197,39 +1053,6 @@ endif(NOT APPLE)
                             ./freedv_data_raw_rx DATAC14 - binaryOut.bin -v;
                             diff binaryIn.bin binaryOut.bin")
 
-     # FSK LDPC default 100 bit/s 2FSK, enough noise for several % raw BER to give
-     # FEC/acquisition a work out, bursts of 1 frame as that stresses acquisition
-     add_test(NAME test_freedv_data_raw_fsk_ldpc_100
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_data_raw_tx --testframes 10 --bursts 10 FSK_LDPC /dev/zero - |
-                            ./ch - - --No -5 --ssbfilt 0 |
-                            ./freedv_data_raw_rx --testframes -v FSK_LDPC - /dev/null")
-             set_tests_properties(test_freedv_data_raw_fsk_ldpc_100 PROPERTIES PASS_REGULAR_EXPRESSION "Frms.:    ( 9|10)")
-
-     # FSK LDPC 1000 bit/s 2FSK, Fs=40kHz, as different configs can upset acquisition
-     add_test(NAME test_freedv_data_raw_fsk_ldpc_1k
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_data_raw_tx --Fs 40000 --Rs 1000 --tone1 1000 --shift 1000 --testframes 10 --bursts 10 FSK_LDPC /dev/zero - |
-                            ./ch - - --No -10 --ssbfilt 0 |
-                            ./freedv_data_raw_rx --testframes -v --Fs 40000 --Rs 1000 FSK_LDPC - /dev/null")
-             set_tests_properties(test_freedv_data_raw_fsk_ldpc_1k PROPERTIES PASS_REGULAR_EXPRESSION "Frms.:    10")
-
-     # FSK LDPC 10000 bit/s 2FSK, Fs=100kHz, each of the 10 bursts has 100 frames
-     add_test(NAME test_freedv_data_raw_fsk_ldpc_10k
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_data_raw_tx --Fs 100000 --Rs 10000 --tone1 10000 --shift 10000 --framesperburst 100 --bursts 10 --testframes 1000 FSK_LDPC /dev/zero - |
-                            ./ch - - --No -16 --ssbfilt 0 |
-                            ./freedv_data_raw_rx --testframes -v --Fs 100000 --Rs 10000 FSK_LDPC - /dev/null")
-             set_tests_properties(test_freedv_data_raw_fsk_ldpc_10k PROPERTIES PASS_REGULAR_EXPRESSION "Frms.:  1000")
-
-     # FSK LDPC Rs=1000 bit/s (Rb=2000) 4FSK, Fs=40kHz, this needs --mask and 2Rs shift to work reliably
-     add_test(NAME test_freedv_data_raw_fsk_ldpc_2k
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_data_raw_tx -a 8192 -m 4 --Fs 40000 --Rs 1000 --tone1 10000 --shift 2000 --testframes 10 --bursts 10 FSK_LDPC /dev/zero - |
-                             ./ch - - --No -22 --ssbfilt 0 |
-                             ./freedv_data_raw_rx -m 4 --testframes -v --Fs 40000 --Rs 1000 FSK_LDPC --mask 2000 - /dev/null")
-             set_tests_properties(test_freedv_data_raw_fsk_ldpc_2k PROPERTIES PASS_REGULAR_EXPRESSION "Frms.:    10")
-
      # ---------------------------------------------------------
      # tests for demos
      # ---------------------------------------------------------
@@ -1283,7 +1106,6 @@ endif(NOT APPLE)
         test_OFDM_modem_datac4_octave
         test_OFDM_modem_datac13_octave
         test_OFDM_modem_datac14_octave
-        test_fsk_lib_4fsk_ldpc
         test_OFDM_modem_datac0_compression
         PROPERTIES
         ENVIRONMENT "CML_PATH=${CMAKE_CURRENT_BINARY_DIR}/cml"

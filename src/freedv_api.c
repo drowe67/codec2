@@ -47,10 +47,7 @@
 #include "comp_prim.h"
 #include "debug_alloc.h"
 #include "fdmdv_internal.h"
-#include "fmfsk.h"
 #include "freedv_api_internal.h"
-#include "freedv_vhf_framing.h"
-#include "fsk.h"
 #include "gp_interleaver.h"
 #include "interldpc.h"
 #include "mpdecode_core.h"
@@ -119,10 +116,6 @@ struct freedv *freedv_open_advanced(int mode, struct freedv_advanced *adv) {
        FDV_MODE_ACTIVE(FREEDV_MODE_700C, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_700D, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_700E, mode) ||
-       FDV_MODE_ACTIVE(FREEDV_MODE_2400A, mode) ||
-       FDV_MODE_ACTIVE(FREEDV_MODE_2400B, mode) ||
-       FDV_MODE_ACTIVE(FREEDV_MODE_800XA, mode) ||
-       FDV_MODE_ACTIVE(FREEDV_MODE_FSK_LDPC, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_DATAC1, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_DATAC3, mode) ||
@@ -144,10 +137,6 @@ struct freedv *freedv_open_advanced(int mode, struct freedv_advanced *adv) {
     freedv_ofdm_voice_open(f, "700D");
   if (FDV_MODE_ACTIVE(FREEDV_MODE_700E, mode))
     freedv_ofdm_voice_open(f, "700E");
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2400A, mode)) freedv_2400a_open(f);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2400B, mode)) freedv_2400b_open(f);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, mode)) freedv_800xa_open(f);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_FSK_LDPC, mode)) freedv_fsk_ldpc_open(f, adv);
   if (FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, mode)) freedv_ofdm_data_open(f, NULL);
   if (FDV_MODE_ACTIVE(FREEDV_MODE_DATAC1, mode)) freedv_ofdm_data_open(f, NULL);
   if (FDV_MODE_ACTIVE(FREEDV_MODE_DATAC3, mode)) freedv_ofdm_data_open(f, NULL);
@@ -202,25 +191,6 @@ void freedv_close(struct freedv *freedv) {
     FREE(freedv->rx_amps);
     FREE(freedv->ldpc);
     ofdm_destroy(freedv->ofdm);
-  }
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2400A, freedv->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_800XA, freedv->mode)) {
-    fsk_destroy(freedv->fsk);
-    fvhff_destroy_deframer(freedv->deframer);
-  }
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2400B, freedv->mode)) {
-    fmfsk_destroy(freedv->fmfsk);
-    fvhff_destroy_deframer(freedv->deframer);
-  }
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_FSK_LDPC, freedv->mode)) {
-    fsk_destroy(freedv->fsk);
-    FREE(freedv->ldpc);
-    FREE(freedv->frame_llr);
-    FREE(freedv->twoframes_llr);
-    FREE(freedv->twoframes_hard);
   }
 
   if (FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, freedv->mode) ||
@@ -306,25 +276,8 @@ void freedv_tx(struct freedv *f, short mod_out[], short speech_in[]) {
   COMP tx_fdm[f->n_nom_modem_samples];
   int i;
 
-  /* FSK and MEFSK/FMFSK modems work only on real samples. It's simpler to just
-   * stick them in the real sample tx/rx functions than to add a comp->real
-   * converter to comptx */
-
-  if ((FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode)) ||
-      (FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode)) ||
-      (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode))) {
-    /* 800XA has two codec frames per modem frame */
-    if (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode)) {
-      codec2_encode(f->codec2, &f->tx_payload_bits[0], &speech_in[0]);
-      codec2_encode(f->codec2, &f->tx_payload_bits[4], &speech_in[320]);
-    } else {
-      codec2_encode(f->codec2, f->tx_payload_bits, speech_in);
-    }
-    freedv_tx_fsk_voice(f, mod_out);
-  } else {
-    freedv_comptx(f, tx_fdm, speech_in);
-    for (i = 0; i < f->n_nom_modem_samples; i++) mod_out[i] = tx_fdm[i].real;
-  }
+  freedv_comptx(f, tx_fdm, speech_in);
+  for (i = 0; i < f->n_nom_modem_samples; i++) mod_out[i] = tx_fdm[i].real;
 }
 
 /* complex float output version of freedv_tx() */
@@ -334,8 +287,6 @@ void freedv_comptx(struct freedv *f, COMP mod_out[], short speech_in[]) {
 
   assert(FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode) ||
          FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode) ||
          FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
          FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode));
 
@@ -367,13 +318,6 @@ void freedv_comptx(struct freedv *f, COMP mod_out[], short speech_in[]) {
     }
 
     freedv_comptx_ofdm(f, mod_out);
-  }
-
-  /* 2400 A and B are handled by the real-mode TX */
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode)) {
-    codec2_encode(f->codec2, f->tx_payload_bits, speech_in);
-    freedv_comptx_fsk_voice(f, mod_out);
   }
 }
 
@@ -447,10 +391,6 @@ void freedv_rawdatacomptx(struct freedv *f, COMP mod_out[],
       FDV_MODE_ACTIVE(FREEDV_MODE_DATAC14, f->mode) ||
       FDV_MODE_ACTIVE(FREEDV_MODE_DATA_CUSTOM, f->mode))
     freedv_comptx_ofdm(f, mod_out);
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_FSK_LDPC, f->mode)) {
-    freedv_tx_fsk_ldpc_data(f, mod_out);
-  }
 }
 
 /* send raw frames of bytes, or speech data that was compressed externally, real
@@ -459,17 +399,6 @@ void freedv_rawdatatx(struct freedv *f, short mod_out[],
                       unsigned char *packed_payload_bits) {
   assert(f != NULL);
   COMP mod_out_comp[f->n_nat_modem_samples];
-
-  /* Some FSK modes used packed bits, and coincidentally support real samples
-   * natively */
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode)) {
-    freedv_codec_frames_from_rawdata(f, f->tx_payload_bits,
-                                     packed_payload_bits);
-    freedv_tx_fsk_voice(f, mod_out);
-    return; /* output is already real */
-  }
 
   freedv_rawdatacomptx(f, mod_out_comp, packed_payload_bits);
 
@@ -482,22 +411,7 @@ int freedv_rawdatapreamblecomptx(struct freedv *f, COMP mod_out[]) {
   assert(f != NULL);
   int npreamble_samples = 0;
 
-  if (f->mode == FREEDV_MODE_FSK_LDPC) {
-    struct FSK *fsk = f->fsk;
-
-    int npreamble_symbols = 50 * (fsk->mode >> 1);
-    int npreamble_bits = npreamble_symbols * (fsk->mode >> 1);
-    npreamble_samples = fsk->Ts * npreamble_symbols;
-    // fprintf(stderr, "npreamble_symbols: %d npreamble_bits: %d
-    // npreamble_samples: %d Nbits: %d N: %d\n", npreamble_symbols,
-    // npreamble_bits, npreamble_samples, fsk->Nbits, fsk->N);
-
-    assert(npreamble_samples <
-           f->n_nom_modem_samples); /* caller probably using an array of this
-                                       size */
-    freedv_tx_fsk_ldpc_data_preamble(f, mod_out, npreamble_bits,
-                                     npreamble_samples);
-  } else if (is_ofdm_data_mode(f)) {
+  if (is_ofdm_data_mode(f)) {
     struct OFDM *ofdm = f->ofdm;
     complex float *tx_preamble = (complex float *)mod_out;
     memcpy(tx_preamble, ofdm->tx_preamble,
@@ -550,30 +464,6 @@ int freedv_rawdatapostambletx(struct freedv *f, short mod_out[]) {
     mod_out[i] = mod_out_comp[i].real;
 
   return npostamble_samples;
-}
-
-/* VHF packet data tx function */
-void freedv_datatx(struct freedv *f, short mod_out[]) {
-  assert(f != NULL);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode)) {
-    freedv_tx_fsk_data(f, mod_out);
-  }
-}
-
-/* VHF packet data: returns how many tx frames are queued up but not sent yet */
-int freedv_data_ntxframes(struct freedv *f) {
-  assert(f != NULL);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode)) {
-    if (f->deframer->fdc)
-      return freedv_data_get_n_tx_frames(f->deframer->fdc, 8);
-  } else if (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode)) {
-    if (f->deframer->fdc)
-      return freedv_data_get_n_tx_frames(f->deframer->fdc, 6);
-  }
-  return 0;
 }
 
 int freedv_nin(struct freedv *f) {
@@ -724,18 +614,6 @@ int freedv_rx(struct freedv *f, short speech_out[], short demod_in[]) {
 
   assert(nin <= f->n_max_modem_samples);
 
-  /* FSK Rx happens in real floats, so convert to those and call their demod
-   * here */
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode)) {
-    float rx_float[f->n_max_modem_samples];
-    for (i = 0; i < nin; i++) {
-      rx_float[i] = ((float)demod_in[i]);
-    }
-    return freedv_floatrx(f, speech_out, rx_float);
-  }
-
   if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode) ||
       FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode)) {
     float gain = 1.0f;
@@ -775,12 +653,6 @@ int freedv_comprx(struct freedv *f, short speech_out[], COMP demod_in[]) {
   }
   if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode)) {
     rx_status = freedv_comprx_700c(f, demod_in);
-  }
-
-  if ((FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode)) ||
-      (FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode)) ||
-      (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode))) {
-    rx_status = freedv_comprx_fsk(f, demod_in);
   }
 
   if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
@@ -916,18 +788,10 @@ int freedv_bits_to_speech(struct freedv *f, short speech_out[],
       /* non-interleaved Codec 2 modes */
 
       nout = f->n_speech_samples;
-      if ((FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode)) ||
-          (FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode)))
-        codec2_decode(f->codec2, speech_out, f->rx_payload_bits);
-      else if (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode)) {
-        codec2_decode(f->codec2, &speech_out[0], &f->rx_payload_bits[0]);
-        codec2_decode(f->codec2, &speech_out[320], &f->rx_payload_bits[4]);
-      } else {
-        for (int i = 0; i < f->n_codec_frames; i++) {
-          codec2_decode_upacked(
-              f, speech_out, f->rx_payload_bits + i * f->bits_per_codec_frame);
-          speech_out += codec2_samples_per_frame(f->codec2);
-        }
+      for (int i = 0; i < f->n_codec_frames; i++) {
+        codec2_decode_upacked(f, speech_out,
+                              f->rx_payload_bits + i * f->bits_per_codec_frame);
+        speech_out += codec2_samples_per_frame(f->codec2);
       }
     }
   }
@@ -967,20 +831,6 @@ int freedv_rawdatacomprx(struct freedv *f, unsigned char *packed_payload_bits,
   int ret = 0;
   int rx_status = 0;
 
-  /* FSK modes used packed bits internally */
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode)) {
-    rx_status = freedv_comprx_fsk(f, demod_in);
-    f->rx_status = rx_status;
-    if (rx_status & FREEDV_RX_BITS) {
-      ret = (freedv_get_bits_per_modem_frame(f) + 7) / 8;
-      freedv_rawdata_from_codec_frames(f, packed_payload_bits,
-                                       f->rx_payload_bits);
-    }
-    return ret;
-  }
-
   if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode))
     rx_status = freedv_comprx_fdmdv_1600(f, demod_in);
   if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode))
@@ -994,9 +844,6 @@ int freedv_rawdatacomprx(struct freedv *f, unsigned char *packed_payload_bits,
       FDV_MODE_ACTIVE(FREEDV_MODE_DATAC14, f->mode) ||
       FDV_MODE_ACTIVE(FREEDV_MODE_DATA_CUSTOM, f->mode))
     rx_status = freedv_comp_short_rx_ofdm(f, (void *)demod_in, 0, 1.0f);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_FSK_LDPC, f->mode)) {
-    rx_status = freedv_rx_fsk_ldpc_data(f, demod_in);
-  }
 
   if (rx_status & FREEDV_RX_BITS) {
     ret = (f->bits_per_modem_frame + 7) / 8;
@@ -1058,11 +905,9 @@ char *freedv_get_hash(void) { return git_hash; }
 
 void freedv_set_callback_txt(struct freedv *f, freedv_callback_rx rx,
                              freedv_callback_tx tx, void *state) {
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode) == false) {
-    f->freedv_put_next_rx_char = rx;
-    f->freedv_get_next_tx_char = tx;
-    f->callback_state = state;
-  }
+  f->freedv_put_next_rx_char = rx;
+  f->freedv_get_next_tx_char = tx;
+  f->callback_state = state;
 }
 
 /*---------------------------------------------------------------------------*\
@@ -1090,93 +935,6 @@ void freedv_set_callback_txt_sym(struct freedv *f, freedv_callback_rx_sym rx,
       FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode)) {
     f->freedv_put_next_rx_symbol = rx;
     f->callback_state_sym = state;
-  }
-}
-
-/*---------------------------------------------------------------------------*\
-
-  FUNCTION....: freedv_set_callback_protocol
-  AUTHOR......: Brady OBrien
-  DATE CREATED: 21 February 2016
-
-  VHF packet data function.
-
-  Set the callback functions and callback pointer that will be used
-  for the protocol data channel. freedv_callback_protorx will be
-  called when a frame containing protocol data
-  arrives. freedv_callback_prototx will be called when a frame
-  containing protocol information is being generated. Protocol
-  information is intended to be used to develop protocols and fancy
-  features atop VHF freedv, much like those present in DMR.  Protocol
-  bits are to be passed in an msb-first char array The number of
-  protocol bits are findable with freedv_get_protocol_bits
-
-\*---------------------------------------------------------------------------*/
-
-void freedv_set_callback_protocol(struct freedv *f, freedv_callback_protorx rx,
-                                  freedv_callback_prototx tx,
-                                  void *callback_state) {
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode) == false) {
-    f->freedv_put_next_proto = rx;
-    f->freedv_get_next_proto = tx;
-    f->proto_callback_state = callback_state;
-  }
-}
-
-/*---------------------------------------------------------------------------*\
-
-  FUNCTION....: freedv_set_callback_datarx / freedv_set_callback_datatx
-  AUTHOR......: Jeroen Vreeken
-  DATE CREATED: 04 March 2016
-
-  VHF packet data function.
-
-  Set the callback functions and callback pointer that will be used
-  for the data channel. freedv_callback_datarx will be called when a
-  packet has been successfully received. freedv_callback_data_tx will
-  be called when transmission of a new packet can begin.  If the
-  returned size of the datatx callback is zero the data frame is still
-  generated, but will contain only a header update.
-
-\*---------------------------------------------------------------------------*/
-
-void freedv_set_callback_data(struct freedv *f, freedv_callback_datarx datarx,
-                              freedv_callback_datatx datatx,
-                              void *callback_state) {
-  if ((FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode)) ||
-      (FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode)) ||
-      (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode))) {
-    if (!f->deframer->fdc) f->deframer->fdc = freedv_data_channel_create();
-    if (!f->deframer->fdc) return;
-
-    freedv_data_set_cb_rx(f->deframer->fdc, datarx, callback_state);
-    freedv_data_set_cb_tx(f->deframer->fdc, datatx, callback_state);
-  }
-}
-
-/*---------------------------------------------------------------------------*\
-
-  FUNCTION....: freedv_set_data_header
-  AUTHOR......: Jeroen Vreeken
-  DATE CREATED: 04 March 2016
-
-  VHF packet data function.
-
-  Set the data header for the data channel.  Header compression will
-  be used whenever packets from this header are sent.  The header will
-  also be used for fill packets when a data frame is requested without
-  a packet available.
-
-\*---------------------------------------------------------------------------*/
-
-void freedv_set_data_header(struct freedv *f, unsigned char *header) {
-  if ((FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode)) ||
-      (FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode)) ||
-      (FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode))) {
-    if (!f->deframer->fdc) f->deframer->fdc = freedv_data_channel_create();
-    if (!f->deframer->fdc) return;
-
-    freedv_data_set_header(f->deframer->fdc, header);
   }
 }
 
@@ -1235,11 +993,9 @@ void freedv_set_total_packets(struct freedv *f, int val) {
 void freedv_set_varicode_code_num(struct freedv *f, int val) {
   varicode_set_code_num(&f->varicode_dec_states, val);
 }
-void freedv_set_ext_vco(struct freedv *f, int val) { f->ext_vco = val; }
 void freedv_set_snr_squelch_thresh(struct freedv *f, float val) {
   f->snr_squelch_thresh = val;
 }
-void freedv_set_tx_amp(struct freedv *f, float amp) { f->tx_amp = amp; }
 void freedv_passthrough_gain(struct freedv *f, float g) {
   f->passthrough_gain = g;
 }
@@ -1269,7 +1025,7 @@ void freedv_set_phase_est_bandwidth_mode(struct freedv *f, int val) {
   }
 }
 
-// For those FreeDV modes using the codec 2 700C vocoder 700C/D/E/800XA
+// For those FreeDV modes using the codec 2 700C vocoder 700C/D/E
 void freedv_set_eq(struct freedv *f, bool val) {
   if (f->codec2 != NULL) {
     codec2_700c_eq(f->codec2, val);
@@ -1329,8 +1085,6 @@ void freedv_set_frames_per_burst(struct freedv *freedv, int framesperburst) {
   }
 }
 
-struct FSK *freedv_get_fsk(struct freedv *f) { return f->fsk; }
-
 /*---------------------------------------------------------------------------*\
 
   FUNCTIONS...: freedv_get_*
@@ -1341,7 +1095,6 @@ struct FSK *freedv_get_fsk(struct freedv *f) { return f->fsk; }
 
 \*---------------------------------------------------------------------------*/
 
-int freedv_get_protocol_bits(struct freedv *f) { return f->n_protocol_bits; }
 int freedv_get_mode(struct freedv *f) { return f->mode; }
 int freedv_get_test_frames(struct freedv *f) { return f->test_frames; }
 int freedv_get_speech_sample_rate(struct freedv *f) {
@@ -1388,10 +1141,6 @@ int freedv_get_bits_per_modem_frame(struct freedv *f) {
   return f->bits_per_modem_frame;
 }
 int freedv_get_rx_status(struct freedv *f) { return f->rx_status; }
-void freedv_get_fsk_S_and_N(struct freedv *f, float *S, float *N) {
-  *S = f->fsk_S[0];
-  *N = f->fsk_N[0];
-}
 
 /*---------------------------------------------------------------------------*\
 
@@ -1452,21 +1201,6 @@ void freedv_get_modem_extended_stats(struct freedv *f,
   if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode))
     fdmdv_get_demod_stats(f->fdmdv, stats);
 
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2400A, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_800XA, f->mode)) {
-    fsk_get_demod_stats(f->fsk,
-                        stats); /* eye diagram samples, clock offset etc */
-    stats->snr_est =
-        f->snr_est; /* estimated when fsk_demod() called in freedv_fsk.c */
-    stats->sync = f->sync; /* sync indicator comes from framing layer */
-  }
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_2400B, f->mode)) {
-    fmfsk_get_demod_stats(f->fmfsk, stats);
-    stats->snr_est = f->snr_est;
-    stats->sync = f->sync;
-  }
-
   if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode)) {
     cohpsk_get_demod_stats(f->cohpsk, stats);
   }
@@ -1486,11 +1220,7 @@ void freedv_get_modem_extended_stats(struct freedv *f,
 }
 
 int freedv_get_n_tx_preamble_modem_samples(struct freedv *f) {
-  if (f->mode == FREEDV_MODE_FSK_LDPC) {
-    struct FSK *fsk = f->fsk;
-    int npreamble_symbols = 50 * (fsk->mode >> 1);
-    return fsk->Ts * npreamble_symbols;
-  } else if (is_ofdm_data_mode(f)) {
+  if (is_ofdm_data_mode(f)) {
     return f->ofdm->samplesperframe;
   }
 

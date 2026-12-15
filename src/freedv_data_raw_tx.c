@@ -29,14 +29,13 @@
 #include <assert.h>
 #include <errno.h>
 #include <getopt.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "freedv_api.h"
-#include "fsk.h"
-#include "ldpc_codes.h"
 #include "ofdm_internal.h"
 
 size_t send_preamble(struct freedv *freedv, FILE *fout, int use_complex,
@@ -50,13 +49,11 @@ void comp_to_short(short mod_out_short[], COMP mod_out_comp[], int n_mod_out);
 
 int main(int argc, char *argv[]) {
   FILE *fin, *fout;
-  char codename[80] = "H_256_512_4";
-  struct freedv_advanced adv = {0, 2, 100, 8000, 1000, 200, codename};
+  struct freedv_advanced adv = {0};
   struct freedv *freedv;
   int mode;
   int use_clip, use_txbpf, testframes, Ntestframes = 0;
   int use_complex = 0;
-  float amp = FSK_SCALE;
   size_t shorts_per_sample = 1;
   int Nbursts = 1, sequence_numbers = 0;
   int inter_burst_delay_ms = 0;
@@ -77,30 +74,19 @@ int main(int argc, char *argv[]) {
         {"help", no_argument, 0, 'h'},
         {"txbpf", required_argument, 0, 'b'},
         {"clip", required_argument, 0, 'l'},
-        {"Fs", required_argument, 0, 'f'},
-        {"Rs", required_argument, 0, 'r'},
-        {"tone1", required_argument, 0, '1'},
-        {"shift", required_argument, 0, 's'},
         {"bursts", required_argument, 0, 'e'},
         {"framesperburst", required_argument, 0, 'g'},
         {"delay", required_argument, 0, 'j'},
         {"postdelay", required_argument, 0, 'k'},
         {"seq", no_argument, 0, 'd'},
         {"source", required_argument, 0, 'i'},
-        {"amp", required_argument, 0, 'a'},
         {"quiet", no_argument, 0, 'q'},
         {"complexout", no_argument, 0, 'c'},
-        {"code", required_argument, 0, 'o'},
-        {"listcodes", no_argument, 0, 'x'},
         {0, 0, 0, 0}};
 
-    o = getopt_long(argc, argv, "a:cdt:hb:l:e:f:g:r:1:s:m:qi:o:x", long_opts,
-                    &opt_idx);
+    o = getopt_long(argc, argv, "cdt:hb:l:e:g:qi:", long_opts, &opt_idx);
 
     switch (o) {
-      case 'a':
-        amp = atof(optarg) / 2.0;
-        break;
       case 'b':
         use_txbpf = atoi(optarg);
         break;
@@ -134,34 +120,8 @@ int main(int argc, char *argv[]) {
       case 'l':
         use_clip = atoi(optarg);
         break;
-      case 'm':
-        adv.M = atoi(optarg);
-        break;
       case 'q':
         quiet = 1;
-        break;
-      case 'f':
-        adv.Fs = atoi(optarg);
-        break;
-      case 'r':
-        adv.Rs = atoi(optarg);
-        break;
-      case '1':
-        adv.first_tone = atoi(optarg);
-        break;
-      case 's':
-        adv.tone_spacing = atoi(optarg);
-        break;
-      case 'o':
-        if (ldpc_codes_find(optarg) == -1) {
-          fprintf(stderr, "%s not found, try --listcodes\n", optarg);
-          exit(1);
-        }
-        strcpy(codename, optarg);
-        break;
-      case 'x':
-        ldpc_codes_list();
-        exit(0);
         break;
       case 'h':
       case '?':
@@ -175,7 +135,7 @@ int main(int argc, char *argv[]) {
   helpmsg:
     fprintf(
         stderr,
-        "\nusage: %s [options] FSK_LDPC|DATAC0|... InputBinaryDataFile "
+        "\nusage: %s [options] DATAC0|DATAC1|... InputBinaryDataFile "
         "OutputModemRawFile\n"
         "\n"
         "  --testframes      T         send a total of T test frames (T should "
@@ -195,26 +155,12 @@ int main(int argc, char *argv[]) {
         "  --source          Byte      insert a (non-zero) source address att "
         "byte[0]\n"
         "  --complexout                complex sample output (default real)\n"
-        "  --quiet\n"
-        "\n"
-        "For FSK_LDPC only:\n\n"
-        "  -a           amp      maximum amplitude of FSK signal\n"
-        "  -m           2|4      number of FSK tones\n"
-        "  --Fs         FreqHz   sample rate (default 8000)\n"
-        "  --Rs         FreqHz   symbol rate (default 100)\n"
-        "  --tone1      FreqHz   freq of first tone (default 1000)\n"
-        "  --shift      FreqHz   shift between tones (default 200)\n\n"
-        "  --code       CodeName LDPC code (defaults (512,256)\n"
-        "  --listcodes           list available LDPC codes\n\n",
+        "  --quiet\n\n",
         argv[0]);
     fprintf(stderr,
             "example: $ %s --testframes 6 --bursts 3 --framesperburst 2 datac0 "
             "/dev/zero samples.s16\n",
             argv[0]);
-    fprintf(
-        stderr,
-        "example: $ %s  -c --testframes 10 FSK_LDPC /dev/zero samples.iq16\n\n",
-        argv[0]);
     exit(1);
   }
 
@@ -224,8 +170,6 @@ int main(int argc, char *argv[]) {
   }
 
   mode = -1;
-  if (!strcmp(argv[dx], "FSK_LDPC") || !strcmp(argv[dx], "fsk_ldpc"))
-    mode = FREEDV_MODE_FSK_LDPC;
   if (!strcmp(argv[dx], "DATAC0") || !strcmp(argv[dx], "datac0"))
     mode = FREEDV_MODE_DATAC0;
   if (!strcmp(argv[dx], "DATAC1") || !strcmp(argv[dx], "datac1"))
@@ -261,9 +205,7 @@ int main(int argc, char *argv[]) {
     exit(1);
   }
 
-  if (mode == FREEDV_MODE_FSK_LDPC)
-    freedv = freedv_open_advanced(mode, &adv);
-  else if (mode == FREEDV_MODE_DATA_CUSTOM) {
+  if (mode == FREEDV_MODE_DATA_CUSTOM) {
     // demonstrate custom OFDM raw data modes
     struct OFDM_CONFIG ofdm_config;
     ofdm_init_mode("datac14", &ofdm_config);
@@ -294,7 +236,6 @@ int main(int argc, char *argv[]) {
   /* these are optional ------------------ */
   if (use_clip != -1) freedv_set_clip(freedv, use_clip);
   if (use_txbpf != -1) freedv_set_tx_bpf(freedv, use_txbpf);
-  freedv_set_tx_amp(freedv, amp);
 
   /* Data modes have a multiple of 8 payload bits/frame */
   int bytes_per_modem_frame = freedv_get_bits_per_modem_frame(freedv) / 8;
@@ -306,20 +247,6 @@ int main(int argc, char *argv[]) {
   assert((freedv_get_bits_per_modem_frame(freedv) % 8) == 0);
   int n_mod_out = freedv_get_n_tx_modem_samples(freedv);
   uint8_t bytes_in[bytes_per_modem_frame];
-
-  if (mode == FREEDV_MODE_FSK_LDPC) {
-    if (!quiet)
-      fprintf(stderr,
-              "Frequency: Fs: %4.1f Hz Rs: %5.0f Hz Tone1: %5.0f Hz Shift: "
-              "%5.0f Hz M: %d \n",
-              (float)adv.Fs, (float)adv.Rs, (float)adv.first_tone,
-              (float)adv.tone_spacing, adv.M);
-
-    if (adv.tone_spacing < adv.Rs) {
-      fprintf(stderr, "Need shift: %d > Rs: %d\n", adv.tone_spacing, adv.Rs);
-      exit(1);
-    }
-  }
 
   /* a few sanity checks */
   if (testframes) {
