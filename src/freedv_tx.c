@@ -63,15 +63,11 @@ int main(int argc, char *argv[]) {
   int use_testframes, use_clip, use_txbpf, use_reliabletext;
   char *callsign = "";
   reliable_text_t reliable_text_obj;
-  char f2020[80] = {0};
-#ifdef __LPCNET__
-  sprintf(f2020, "|2020|2020B");
-#endif
 
   if (argc < 4) {
   helpmsg:
     fprintf(stderr,
-            "usage: %s [options] 1600|700C|700D|700E|2400A|2400B|800XA%s "
+            "usage: %s [options] 1600|700C|700D|700E|2400A|2400B|800XA "
             "InputRawSpeechFile OutputModemRawFile\n"
             "\n"
             "  --clip         0|1  Clipping (compression) of modem output "
@@ -83,7 +79,7 @@ int main(int argc, char *argv[]) {
             "                      length of speech input file\n"
             "  --txbpf        0|1  Bandpass filter\n"
             "\n",
-            argv[0], f2020);
+            argv[0]);
     fprintf(stderr, "example: $ %s 1600 hts1a.raw hts1a_fdmdv.raw\n", argv[0]);
     exit(1);
   }
@@ -141,10 +137,6 @@ int main(int argc, char *argv[]) {
   if (!strcmp(argv[dx], "2400A")) mode = FREEDV_MODE_2400A;
   if (!strcmp(argv[dx], "2400B")) mode = FREEDV_MODE_2400B;
   if (!strcmp(argv[dx], "800XA")) mode = FREEDV_MODE_800XA;
-#ifdef __LPCNET__
-  if (!strcmp(argv[dx], "2020")) mode = FREEDV_MODE_2020;
-  if (!strcmp(argv[dx], "2020B")) mode = FREEDV_MODE_2020B;
-#endif
   if (mode == -1) {
     fprintf(stderr, "Error in mode: %s\n", argv[dx]);
     exit(1);

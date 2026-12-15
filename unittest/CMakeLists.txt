@@ -99,13 +99,8 @@ add_custom_command(
 add_executable(freedv_700d_comptx freedv_700d_comptx.c)
 add_executable(freedv_700d_comprx freedv_700d_comprx.c)
 
-if(LPCNET AND lpcnetfreedv_FOUND)
-    target_link_libraries(freedv_700d_comptx m codec2 lpcnetfreedv)
-    target_link_libraries(freedv_700d_comprx m codec2 lpcnetfreedv)
-else()
-    target_link_libraries(freedv_700d_comptx m codec2)
-    target_link_libraries(freedv_700d_comprx m codec2)
-endif()
+target_link_libraries(freedv_700d_comptx m codec2)
+target_link_libraries(freedv_700d_comprx m codec2)
 
 add_executable(golay23 ../src/golay23.c)
 target_compile_options(golay23 PUBLIC -DGOLAY23_UNITTEST)

@@ -34,25 +34,19 @@ data_test() {
     octave-cli -qf --eval "$octave_cmd"
 }
 
-if [ "$1" == "LPCNet" ]; then
-    # these don't get run unless we build with LPCNet
-    voice_test "2020"
-    voice_test "2020B"
-  else
-    voice_test "1600"
-    voice_test "700C"
-    voice_test "700D"
-    voice_test "700E"
-    voice_test "800XA"
-    voice_test "2400A"
-    voice_test "2400B"
-    data_test "datac0"
-    data_test "datac1"
-    data_test "datac3"
-    data_test "datac4"
-    data_test "datac13"
-    data_test "datac14"
-fi
+  voice_test "1600"
+  voice_test "700C"
+  voice_test "700D"
+  voice_test "700E"
+  voice_test "800XA"
+  voice_test "2400A"
+  voice_test "2400B"
+  data_test "datac0"
+  data_test "datac1"
+  data_test "datac3"
+  data_test "datac4"
+  data_test "datac13"
+  data_test "datac14"
 
 exit 0
 

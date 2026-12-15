@@ -52,7 +52,7 @@ void opt_help() {
   fprintf(stderr, "  --in      filename    Name of InputOneCharPerBitFile\n");
   fprintf(stderr, "  --out     filename    Name of OutputModemRawFile\n");
   fprintf(stderr,
-          "  --mode    modeName    Predefined mode 700D|700E|2020|2020B|datac0 "
+          "  --mode    modeName    Predefined mode 700D|700E|datac0 "
           "... etc\n");
   fprintf(stderr,
           "  --nc      [17..62]    Number of Carriers (17 default, 62 max)\n");
@@ -80,11 +80,11 @@ void opt_help() {
   fprintf(stderr,
           "  --text                Include a standard text message boolean "
           "(default off)\n");
-  fprintf(stderr,
-          "  -i --ldpc    [1|2]    Run LDPC decoder (1 -> (224,112) 700D code, "
-          "2 -> (504,396) 2020 code).\n"
-          "                        In testframe mode raw and coded errors will "
-          "be counted.\n");
+  fprintf(
+      stderr,
+      "  -i --ldpc    [1|2]    Run LDPC decoder (1 -> (224,112) 700D code).\n"
+      "                        In testframe mode raw and coded errors will "
+      "be counted.\n");
   fprintf(
       stderr,
       "  --bursts   nBursts    Burst mode: Send nBursts of testframes each\n");

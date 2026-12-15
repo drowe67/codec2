@@ -161,7 +161,6 @@ set(CODEC2_SRCS
     freedv_api.c
     freedv_1600.c
     freedv_700.c
-    freedv_2020.c
     freedv_fsk.c
     freedv_vhf_framing.c
     freedv_data_channel.c
@@ -221,9 +220,6 @@ add_library(codec2 ${CODEC2_SRCS})
 if(UNIX)
     target_link_libraries(codec2 PUBLIC m)
 endif(UNIX)
-if(LPCNET AND lpcnetfreedv_FOUND)
-    target_link_libraries(codec2 PRIVATE lpcnetfreedv)
-endif()
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 set_target_properties(codec2 PROPERTIES
     SOVERSION ${SOVERSION}

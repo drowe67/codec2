@@ -13,9 +13,8 @@ Also included:
 In July 2023 this repo was refactored, older code can be found in https://github.com/drowe67/codec2-dev. 
 
 We are currently conducting a major re-development of Codec 2, new speech coding, modems, and FreeDV modes are under active development.  We have limited resources available for maintenance or development on features that may soon be replaced (with the exception of major bugs).  We'd rather put our efforts into new features! Modes and Features we are not actively maintaining at present, and likely to be superseded in the near future include:
-1. FreeDV 1600, 700C, 700D, 700E, 2020.
+1. FreeDV 1600, 700C, 700D, 700E.
 1. Codec 2 modes with the exception of Codec 2 3200 for M17.
-1. Our fork of LPCNet.
 
 The code supporting these modes won't be going away any time soon (and we will continue to include any modes/code in popular use), but we have chosen not to actively develop it at this time.
 
@@ -96,24 +95,6 @@ The Codec 2 reference implementation in this repository is licensed under the LG
    br=1300; arecord -f S16_LE -c 1 -r 8000 | ./src/c2enc $br - - | ./src/c2dec $br - - | aplay -f S16_LE -
    ```
    
-## FreeDV 2020 support (building with LPCNet)
-
-1. Build LPCNet:
-   ```
-   cd ~
-   git clone https://github.com/drowe67/LPCNet
-   cd LPCNet && mkdir build_linux && cd build_linux
-   cmake .. 
-   make
-   ```
-
-1. Build Codec 2 with LPCNet support:
-   ```
-   cd ~/codec2/build_linux && rm -Rf *
-   cmake -DLPCNET_BUILD_DIR=~/LPCNet/build_linux ..
-   make
-   ```
-
 ## Documentation
 
 An algorithm description can be found in `doc/codec2.pdf`. The algorithm description is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0); the source code is licensed under the LGPL 2.1.
@@ -280,7 +261,6 @@ if(NOT ${codec2_POPULATED})
 endif()
 set(CMAKE_REQUIRED_FLAGS "")
 
-set(LPCNET OFF CACHE BOOL "")
 add_subdirectory(${codec2_SOURCE_DIR} ${codec2_BINARY_DIR} EXCLUDE_FROM_ALL)
 ```
 
@@ -291,4 +271,4 @@ To build Debian packages, simply run the "cpack" command after running "make". T
 + codec2: Contains the .so and .a files for linking/executing applications dependent on Codec2.
 * codec2-dev: Contains the header files for development using Codec2.
 
-Once generated, they can be installed with "dpkg -i" (once LPCNet is installed). If LPCNet is not desired, CMakeLists.txt can be modified to remove that dependency.
+Once generated, they can be installed with "dpkg -i".

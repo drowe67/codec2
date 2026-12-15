@@ -119,14 +119,6 @@ option(BUILD_SHARED_LIBS
     "Build shared library. Set to OFF for static library." ON)
 option(UNITTEST "Build unittest binaries." OFF)
 
-# LPCNet needs to be bootstrapped because codec2 and freedvlpcnet are
-# cross dependent.
-option(LPCNET "Build codec2 with LPCNet support." OFF)
-set(LPCNET_BUILD_DIR FALSE CACHE PATH "Location of lpcnet build tree.")
-# Setting LPCNET_BUILD_DIR implies LPCNET=ON
-if(LPCNET_BUILD_DIR)
-    set(LPCNET ON)
-endif()
 
 
 include(CheckIncludeFiles)
@@ -177,36 +169,6 @@ include_directories(${PROJECT_BINARY_DIR})
 
 
 #
-# Find lpcnet library
-#
-if(LPCNET)
-    if(LPCNET_BUILD_DIR)
-        # Theoretically this shouldn't be needed as we're also defining LPCNET_BUILD_DIR
-        # in the PATHS section below. But on Fedora 37, CMake can't find LPCNet (at least
-        # in Docker) without this.
-        set(lpcnetfreedv_DIR ${LPCNET_BUILD_DIR})
-        
-        find_package(lpcnetfreedv REQUIRED
-            PATHS ${LPCNET_BUILD_DIR}
-            NO_DEFAULT_PATH
-            CONFIGS lpcnetfreedv.cmake
-        )
-        if(lpcnetfreedv_FOUND)
-            message(STATUS "liblpcnetfreedv found in build tree.")
-            add_definitions("-D__LPCNET__")
-        else()
-            message(FATAL_ERROR "LPCNet include/library not found in build tree.")
-        endif()
-    else()
-        find_package(lpcnetfreedv REQUIRED)
-        if(lpcnetfreedv_FOUND)
-            add_definitions("-D__LPCNET__")
-            message(STATUS "liblpcnetfreedv found.")
-        else()
-            message(FATAL_ERROR "lpcnetfreedv library not found.")
-        endif()
-    endif()
-endif()
 
 
 #
@@ -279,7 +241,6 @@ elseif(UNIX AND NOT APPLE)
     SET(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
     SET(CPACK_DEBIAN_ENABLE_COMPONENT_DEPENDS ON)
     SET(CPACK_DEBIAN_LIB_PACKAGE_NAME "codec2")
-    SET(CPACK_DEBIAN_PACKAGE_DEPENDS "lpcnet (>= 0.3.0)")
     include(CPack)
     cpack_add_component(lib REQUIRED)
     cpack_add_component(dev DEPENDS lib)
@@ -553,15 +514,6 @@ endif()
                             ./ofdm_mod --ldpc |
                             ./ofdm_demod --ldpc --testframes > /dev/null")
 
-    # noise free 2020 test, including reading and writing payload bits.  fsk_*_test_bits
-    # used as it does it's own frame sync
-    add_test(NAME test_OFDM_modem_2020_ldpc
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./fsk_get_test_bits - 5000 |
-                            ./ofdm_mod --ldpc --mode 2020 |
-                            ./ofdm_demod  --ldpc --mode 2020 |
-                            ./fsk_put_test_bits - -q")
-
     add_test(NAME test_OFDM_modem_AWGN_BER
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
                             ./ofdm_mod --in /dev/zero --ldpc --testframes 60 --txbpf | 
@@ -573,19 +525,10 @@ endif()
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
                             PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./ofdm_fade.sh ${CMAKE_CURRENT_BINARY_DIR}/unittest")
 
-    add_test(NAME test_OFDM_modem_phase_est_bw
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
-                            PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./ofdm_phase_est_bw.sh ${CMAKE_CURRENT_BINARY_DIR}/unittest")
-
     add_test(NAME test_OFDM_modem_time_sync_700D
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
                             PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./ofdm_time_sync.sh 700D")
 
-if(LPCNET)
-    add_test(NAME test_OFDM_modem_time_sync_2020
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
-                            PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./ofdm_time_sync.sh 2020")
-endif()
 
     # 700E at a little above AWGN operating point
     add_test(NAME test_OFDM_modem_700E_AWGN
@@ -594,12 +537,6 @@ endif()
                             ./ch - - --No -22 |
                             ./ofdm_demod --mode 700E --ldpc --testframes -v 2 > /dev/null")
 
-    # 2020B AWGN test 
-    add_test(NAME test_OFDM_modem_2020B_AWGN
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./ofdm_mod --in /dev/zero --testframes 10 --mode 2020B --ldpc --clip --txbpf |
-                            ./ch - - --No -19 |
-                            ./ofdm_demod --mode 2020B --testframes --ldpc -v 2 > /dev/null")
                       
     # -------------------------------------------------------------------------
     #                                OFDM Data modes
@@ -853,37 +790,6 @@ endif()
                             ./freedv_700d_comprx rx > /dev/null"
              )
            
-if(LPCNET)
-
-    add_test(NAME test_freedv_api_2020_to_ofdm_demod
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                               ./freedv_tx 2020 ../../wav/wia_16kHz.wav - --testframes |
-                               ./ofdm_demod --mode 2020 --verbose 1 --ldpc --testframes > /dev/null"
-             )
-
-     add_test(NAME test_freedv_api_2020_from_ofdm_mod
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./ofdm_mod --in /dev/zero --mode 2020 --verbose 1 --ldpc --testframes 10 |
-                            ./freedv_rx 2020 - /dev/null --testframes"
-             )
-
-     add_test(NAME test_freedv_api_2020_awgn
-              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            dd bs=32000 count=10 if=/dev/zero |
-                            ./freedv_tx 2020 - - --testframes |
-                            ./ch - - --No -24 |
-                            ./freedv_rx 2020 - /dev/null --testframes"
-             )
-
-     add_test(NAME test_freedv_api_2020B_mpp
-              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            dd bs=32000 count=60 if=/dev/zero |
-                            ./freedv_tx 2020B - - --testframes --clip 1 |
-                            ./ch - - --No -25 --mpp --fading_dir ../unittest |
-                            ./freedv_rx 2020B - /dev/null --testframes"
-             )
-
-endif()
 
      add_test(NAME test_freedv_api_2400A
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
@@ -917,12 +823,6 @@ endif()
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
                             PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./check_peak.sh")
              set_tests_properties(test_peak_levels PROPERTIES FAIL_REGULAR_EXPRESSION "FAIL")
-if(LPCNET)
-     add_test(NAME test_peak_levels_lpcnet
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
-                            PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./check_peak.sh LPCNet")
-             set_tests_properties(test_peak_levels_lpcnet PROPERTIES FAIL_REGULAR_EXPRESSION "FAIL")
-endif()
            
     # -------------------------------------------------------------------------
     #                                Reliable Text
@@ -985,24 +885,6 @@ endif()
   add_test(NAME test_freedv_reliable_text_fade_700E
         COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest; ./reliable_text_fade.sh 700E -22 8 1 '${CMAKE_CURRENT_BINARY_DIR}/src'")
                           
-if(LPCNET)
-    add_test(NAME test_freedv_reliable_text_ideal_2020
-        COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                       ./freedv_tx 2020 ../../raw/ve9qrp.raw - --reliabletext AB1CDEF > 2020_reliable.raw 2>/dev/null;
-                       ./freedv_rx 2020 2020_reliable.raw /dev/null --txtrx 2020_reliable.txt --reliabletext 2>/dev/null;
-                       cat 2020_reliable.txt | wc -l")
-        set_tests_properties(test_freedv_reliable_text_ideal_2020 PROPERTIES PASS_REGULAR_EXPRESSION "9")
-                           
-   add_test(NAME test_freedv_reliable_text_awgn_2020
-         COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                        ./freedv_tx 2020 ../../raw/ve9qrp.raw - --reliabletext AB1CDEF | ./ch - - --No -22 -f -5 > 2020_reliable.raw 2>/dev/null;
-                        ./freedv_rx 2020 2020_reliable.raw /dev/null --txtrx 2020_reliable.txt --reliabletext 2>/dev/null;
-                        if [ `cat 2020_reliable.txt | wc -l` -ge 9 ]; then echo 1; fi")
-         set_tests_properties(test_freedv_reliable_text_awgn_1600 PROPERTIES PASS_REGULAR_EXPRESSION "1")
-                            
-    add_test(NAME test_freedv_reliable_text_fade_2020
-          COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest; ./reliable_text_fade.sh 2020 -26 4 0 '${CMAKE_CURRENT_BINARY_DIR}/src'")
-endif(LPCNET)
                                                      
     # -------------------------------------------------------------------------
     #                                FreeDV API memory leaks
@@ -1096,37 +978,6 @@ if (NOT APPLE)
                             ./freedv_tx --testframes 10 700E /dev/zero /dev/null")
              set_tests_properties(test_memory_leak_FreeDV_700E_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
 
-if(LPCNET)
-     add_test(NAME test_memory_leak_FreeDV_2020_tx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-                            ./freedv_tx 2020 ../../wav/wia_16kHz.wav /dev/null"
-             )
-             set_tests_properties(test_memory_leak_FreeDV_2020_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_2020_rx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_tx 2020 ../../wav/wia_16kHz.wav t.raw; \
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-                            ./freedv_rx 2020 t.raw /dev/null"
-             )
-             set_tests_properties(test_memory_leak_FreeDV_2020_rx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_2020B_tx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-                            ./freedv_tx 2020B ../../wav/wia_16kHz.wav /dev/null"
-             )
-             set_tests_properties(test_memory_leak_FreeDV_2020B_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_2020B_rx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_tx 2020B ../../wav/wia_16kHz.wav t.raw; \
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-                            ./freedv_rx 2020B t.raw /dev/null"
-             )
-             set_tests_properties(test_memory_leak_FreeDV_2020B_rx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-endif(LPCNET)
 endif(NOT APPLE)
 
     # -------------------------------------------------------------------------

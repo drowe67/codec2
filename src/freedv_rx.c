@@ -74,16 +74,11 @@ int main(int argc, char *argv[]) {
   int use_passthroughgain;
   float passthroughgain = 0.0;
 
-  char f2020[80] = {0};
-#ifdef __LPCNET__
-  sprintf(f2020, "|2020|2020B");
-#endif
-
   if (argc < 4) {
   helpmsg:
     fprintf(
         stderr,
-        "usage: %s [options]  1600|700C|700D|700E|2400A|2400B|800XA%s "
+        "usage: %s [options]  1600|700C|700D|700E|2400A|2400B|800XA "
         "InputModemSpeechFile OutputSpeechRawFile\n"
         "\n"
         "  --discard               Reset BER stats on loss of sync, helps us "
@@ -98,7 +93,7 @@ int main(int argc, char *argv[]) {
         "  -v                      Verbose level 1\n"
         "  --vv                    Verbose level 2\n"
         "\n",
-        argv[0], f2020);
+        argv[0]);
     fprintf(stderr, "example: $ %s 1600 hts1a_fdmdv.raw hts1a_out.raw \n",
             argv[0]);
     exit(1);
@@ -178,10 +173,6 @@ int main(int argc, char *argv[]) {
   if (!strcmp(argv[dx], "2400A")) mode = FREEDV_MODE_2400A;
   if (!strcmp(argv[dx], "2400B")) mode = FREEDV_MODE_2400B;
   if (!strcmp(argv[dx], "800XA")) mode = FREEDV_MODE_800XA;
-#ifdef __LPCNET__
-  if (!strcmp(argv[dx], "2020")) mode = FREEDV_MODE_2020;
-  if (!strcmp(argv[dx], "2020B")) mode = FREEDV_MODE_2020B;
-#endif
   if (mode == -1) {
     fprintf(stderr, "Error in mode: %s\n", argv[dx]);
     exit(1);
@@ -312,8 +303,7 @@ int main(int argc, char *argv[]) {
     float uncoded_ber = (float)Terrs / Tbits;
     fprintf(stderr, "BER......: %5.4f  Tbits: %8d  Terrs: %8d\n",
             (double)uncoded_ber, Tbits, Terrs);
-    if ((mode == FREEDV_MODE_700D) || (mode == FREEDV_MODE_700E) ||
-        (mode == FREEDV_MODE_2020) || (mode == FREEDV_MODE_2020B)) {
+    if ((mode == FREEDV_MODE_700D) || (mode == FREEDV_MODE_700E)) {
       int Tbits_coded = freedv_get_total_bits_coded(freedv);
       int Terrs_coded = freedv_get_total_bit_errors_coded(freedv);
       float coded_ber = (float)Terrs_coded / Tbits_coded;
