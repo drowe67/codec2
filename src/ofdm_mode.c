@@ -54,25 +54,7 @@ void ofdm_init_mode(char mode[], struct OFDM_CONFIG *config) {
   memset(config->tx_uw, 0, MAX_UW_BITS);
 
   if (strcmp(mode, "700D") == 0) {
-  } else if (strcmp(mode, "700E") == 0) {
-    config->ts = 0.014;
-    config->tcp = 0.006;
-    config->nc = 21;
-    config->ns = 4;
-    config->edge_pilots = 0;
-    config->nuwbits = 12;
-    config->bad_uw_errors = 3;
-    config->txtbits = 2;
-    config->state_machine = "voice2";
-    config->amp_est_mode = 1;
-    config->ftwindowwidth = 80;
-    config->codename = "HRA_56_56";
-    config->foff_limiter = true;
-    config->amp_scale = 155E3;
-    config->clip_gain1 = 3;
-    config->clip_gain2 = 0.8;
-    config->tx_bpf_proto = filtP900S1100;
-    config->tx_bpf_proto_n = sizeof(filtP900S1100) / sizeof(float);
+    /* 700D waveform, kept as a test configuration for the OFDM modem */
   } else if (strcmp(mode, "qam16") == 0) {
     /* not in use yet */
     config->ns = 5;

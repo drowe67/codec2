@@ -4,16 +4,14 @@ Codec 2 is an open source (LGPL 2.1) low bit rate speech codec: https://github.c
 
 Also included:
 
-  + The FreeDV API for digital voice over radio. FreeDV is an open source digital voice protocol that integrates modems, codecs, and FEC [README_freedv](README_freedv.md)
-  + HF OFDM modem, FEC used in the FreeDV API
-  + APIs for packet data over radio [README_data](README_data.md)
+  + HF OFDM modem and FEC, used by the FreeDV raw data API
+  + The FreeDV raw data API for sending data over HF radio [README_data](README_data.md)
 
 ## Old Code and Deprecated Features
 
 In July 2023 this repo was refactored, older code can be found in https://github.com/drowe67/codec2-dev. 
 
 We are currently conducting a major re-development of Codec 2, new speech coding, modems, and FreeDV modes are under active development.  We have limited resources available for maintenance or development on features that may soon be replaced (with the exception of major bugs).  We'd rather put our efforts into new features! Modes and Features we are not actively maintaining at present, and likely to be superseded in the near future include:
-1. FreeDV 1600, 700C, 700D, 700E.
 1. Codec 2 modes with the exception of Codec 2 3200 for M17.
 
 The code supporting these modes won't be going away any time soon (and we will continue to include any modes/code in popular use), but we have chosen not to actively develop it at this time.
@@ -109,11 +107,7 @@ An algorithm description can be found in `doc/codec2.pdf`. The algorithm descrip
 
 + `c2sim` is a simulation/development version of Codec 2.  It allows selective use of the various Codec 2 algorithms.  For example switching phase modelling or quantisation on and off.
 
-+ `freedv_tx` & `freedv_rx` are command line implementations of the FreeDV protocol, which combines Codec 2, modems, and Forward Error Correction (FEC).
-  
-+ `cohpsk_*` are coherent PSK (COHPSK) HF modem command line programs.
-
-+ `fdmdv_*` are differential PSK HF modem command line programs (README_fdmdv).
++ `freedv_data_raw_tx` & `freedv_data_raw_rx` are command line programs for the FreeDV raw data API (README_data).
 
 + `ldpc_*` are LDPC encoder/decoder command line programs, based on the CML library.
 
@@ -166,10 +160,10 @@ CTest is used as a test framework, with support from [GNU Octave](https://www.gn
 ## Directories
 ```
 cmake       - cmake support files
-demo        - Simple Codec 2 and FreeDv API demo applications
+demo        - Simple Codec 2 and FreeDV raw data API demo applications
 doc         - documentation
 octave      - Octave scripts used to support ctests
-src         - C source code for Codec 2, FDMDV modem, COHPSK modem, FreeDV API
+src         - C source code for Codec 2, OFDM modem, FreeDV raw data API
 raw         - speech files in raw format (16 bits signed linear 8 kHz)
 unittest    - Code to perform and support testing. Part of Debug build.
 wav         - speech files in wave file format
@@ -245,7 +239,7 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -mlittle-endian -ffunction-sections -fdata-s
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -ffunction-sections -fdata-sections")
 
 add_definitions(-DCORTEX_M7 -D__EMBEDDED__)
-add_definitions(-DFREEDV_MODE_EN_DEFAULT=0 -DFREEDV_MODE_1600_EN=1 -DFREEDV_MODE_700D_EN=1 -DFREEDV_MODE_700E_EN=1 -DCODEC2_MODE_EN_DEFAULT=0 -DCODEC2_MODE_1300_EN=1 -DCODEC2_MODE_700C_EN=1)
+add_definitions(-DFREEDV_MODE_EN_DEFAULT=0 -DFREEDV_MODE_DATAC1_EN=1 -DFREEDV_MODE_DATAC3_EN=1 -DCODEC2_MODE_EN_DEFAULT=0 -DCODEC2_MODE_3200_EN=1)
                     
 FetchContent_Declare(codec2
     GIT_REPOSITORY https://github.com/drowe67/codec2.git

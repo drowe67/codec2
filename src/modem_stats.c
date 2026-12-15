@@ -4,7 +4,7 @@
   AUTHOR......: David Rowe
   DATE CREATED: June 2015
 
-  Common functions for returning demod stats from fdmdv and cohpsk modems.
+  Common functions for returning demod stats from the modems.
 
 \*---------------------------------------------------------------------------*/
 
@@ -30,8 +30,10 @@
 #include <assert.h>
 #include <math.h>
 
-#include "codec2_fdmdv.h"
 #include "kiss_fft.h"
+
+/* scaling of 16 bit shorts used as the full scale reference */
+#define MODEM_STATS_SCALE 825
 
 void modem_stats_open(struct MODEM_STATS *f) {
   int i;
@@ -111,9 +113,9 @@ void modem_stats_get_rx_spectrum(struct MODEM_STATS *f, float mag_spec_dB[],
   kiss_fft((kiss_fft_cfg)f->fft_cfg, (kiss_fft_cpx *)fft_in,
            (kiss_fft_cpx *)fft_out);
 
-  /* FFT scales up a signal of level 1 FDMDV_NSPEC */
+  /* FFT scales up a signal of level 1 MODEM_STATS_NSPEC */
 
-  full_scale_dB = 20 * log10(MODEM_STATS_NSPEC * FDMDV_SCALE);
+  full_scale_dB = 20 * log10(MODEM_STATS_NSPEC * MODEM_STATS_SCALE);
 
   /* scale and convert to dB */
 

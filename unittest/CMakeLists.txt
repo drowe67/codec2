@@ -1,12 +1,6 @@
 add_definitions(-DFLOATING_POINT -DVAR_ARRAYS)
 include_directories(../src)
 
-add_executable(tfdmdv tfdmdv.c ../src/fdmdv.c ../src/kiss_fft.c ../src/octave.c)
-target_link_libraries(tfdmdv codec2)
-
-add_executable(tcohpsk tcohpsk.c ../src/cohpsk.c ../src/octave.c)
-target_link_libraries(tcohpsk codec2)
-
 add_definitions(-DMODEMPROBE_ENABLE -DXXXXX)
 
 add_executable(tofdm tofdm.c ../src/octave.c)
@@ -34,18 +28,6 @@ target_link_libraries(thash codec2 m)
 
 add_executable(tqam16 tqam16.c)
 target_link_libraries(tqam16 codec2 m)
-
-add_executable(t16_8 t16_8.c ../src/fdmdv.c ../src/kiss_fft.c)
-target_link_libraries(t16_8 codec2)
-
-add_executable(t16_8_short t16_8_short.c ../src/fdmdv.c ../src/kiss_fft.c)
-target_link_libraries(t16_8_short codec2)
-
-add_executable(t48_8 t48_8.c ../src/fdmdv.c ../src/kiss_fft.c)
-target_link_libraries(t48_8 codec2)
-
-add_executable(t48_8_short t48_8_short.c ../src/fdmdv.c ../src/kiss_fft.c)
-target_link_libraries(t48_8_short codec2)
 
 add_executable(tquisk_filter tquisk_filter.c)
 target_link_libraries(tquisk_filter codec2)
@@ -75,18 +57,6 @@ add_custom_command(
   OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/faster_fading_samples.float
   COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR} && ./fading_files.sh ${CMAKE_CURRENT_BINARY_DIR}
 )
-
-add_executable(freedv_700d_comptx freedv_700d_comptx.c)
-add_executable(freedv_700d_comprx freedv_700d_comprx.c)
-
-target_link_libraries(freedv_700d_comptx m codec2)
-target_link_libraries(freedv_700d_comprx m codec2)
-
-add_executable(golay23 ../src/golay23.c)
-target_compile_options(golay23 PUBLIC -DGOLAY23_UNITTEST)
-
-add_executable(golay23_runtime_tables ../src/golay23.c)
-target_compile_options(golay23_runtime_tables PUBLIC -DGOLAY23_UNITTEST -DRUN_TIME_TABLES)
 
 add_executable(mksine mksine.c)
 target_link_libraries(mksine m)

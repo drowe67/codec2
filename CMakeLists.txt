@@ -119,8 +119,6 @@ option(BUILD_SHARED_LIBS
     "Build shared library. Set to OFF for static library." ON)
 option(UNITTEST "Build unittest binaries." OFF)
 
-
-
 include(CheckIncludeFiles)
 check_include_files("stdlib.h" HAVE_STDLIB_H)
 check_include_files("string.h" HAVE_STRING_H)
@@ -167,16 +165,13 @@ include_directories(${PROJECT_BINARY_DIR})
 #    PATH_VARS CMAKE_INSTALL_INCLUDEDIR
 #)
 
-
 #
-
 
 #
 # codec2 library and demo apps
 #
 add_subdirectory(src)
 add_subdirectory(demo)
-
 
 if(UNITTEST)
     # Pthread Library
@@ -288,36 +283,12 @@ if(UNIX) # Uses pthreads
 endif()
 
     # 16<->8 kHz float resamplers
-    add_test(NAME test_fdmdv_16to8
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
-                            ${CMAKE_CURRENT_BINARY_DIR}/unittest/t16_8;
-                            DISPLAY=\"\" echo \"diff_fft_mag('in8.raw','out8.raw'); quit;\" | octave-cli -qf
-                            ")
-             set_tests_properties(test_fdmdv_16to8 PROPERTIES PASS_REGULAR_EXPRESSION "PASS")
 
     # 16<->8 kHz short (int16) resamplers
-    add_test(NAME test_fdmdv_16to8_short
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
-                            ${CMAKE_CURRENT_BINARY_DIR}/unittest/t16_8_short;
-                            DISPLAY=\"\" echo \"diff_fft_mag('in8_short.raw','out8_short.raw'); quit;\" | octave-cli -qf
-                            ")
-             set_tests_properties(test_fdmdv_16to8_short PROPERTIES PASS_REGULAR_EXPRESSION "PASS")
 
     # 48<->8 kHz float resamplers
-    add_test(NAME test_fdmdv_48to8_short
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
-                            ${CMAKE_CURRENT_BINARY_DIR}/unittest/t48_8_short;
-                            DISPLAY=\"\" echo \"diff_fft_mag('in8.raw','out8.raw'); quit;\" | octave-cli -qf
-                            ")
-             set_tests_properties(test_fdmdv_48to8_short PROPERTIES PASS_REGULAR_EXPRESSION "PASS")
 
     # 48<->8 kHz short resamplers
-    add_test(NAME test_fdmdv_48to8
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
-                            ${CMAKE_CURRENT_BINARY_DIR}/unittest/t48_8;
-                            DISPLAY=\"\" echo \"diff_fft_mag('in8.raw','out8.raw'); quit;\" | octave-cli -qf
-                            ")
-             set_tests_properties(test_fdmdv_48to8 PROPERTIES PASS_REGULAR_EXPRESSION "PASS")
 
     # Basic sanity check of Quisk complex band pass filter.  Note complex filtering cosw(wn) gives
     # just the +ve freq exp(jwn) so output power is 0.5 input power
@@ -340,8 +311,6 @@ endif()
              set_tests_properties(test_CML_ldpcut_one_stuffing PROPERTIES PASS_REGULAR_EXPRESSION "Ferrs: 0")
 
     # Golay (23,11) unit tests
-    add_test(NAME test_golay23 COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/golay23")
-    add_test(NAME test_golay23_runtime_tables COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/golay23_runtime_tables")
 
     # check channel simulator measures correct Peak to Average Power Ratio (about 0dB) with a sine wave input signal
     add_test(NAME test_ch_papr
@@ -361,58 +330,9 @@ endif()
     #                                FDMDV Modem
     # -------------------------------------------------------------------------
 
-    add_test(NAME test_FDMDV_modem_octave_ut
-             COMMAND sh -c "
-               cd ${CMAKE_CURRENT_SOURCE_DIR}/octave/;
-               DISPLAY=\"\" octave-cli -qf fdmdv_ut.m")
-             set_tests_properties(test_FDMDV_modem_octave_ut PROPERTIES PASS_REGULAR_EXPRESSION "errors......: 0")
-
-    add_test(NAME test_FDMDV_modem_octave_mod_demod
-             COMMAND sh -c "
-               cd ${CMAKE_CURRENT_SOURCE_DIR}/octave/;
-               echo \"fdmdv_mod('test.raw',1400); fdmdv_demod('test.raw',1400); quit\" | DISPLAY=\"\" octave-cli")
-             set_tests_properties(test_FDMDV_modem_octave_mod_demod PROPERTIES PASS_REGULAR_EXPRESSION "0 errors")
-
-    add_test(NAME test_FDMDV_modem_octave_port
-             COMMAND sh -c "$<TARGET_FILE:tfdmdv> && DISPLAY=\"\" octave-cli --no-gui -qf ${CMAKE_CURRENT_SOURCE_DIR}/octave/tfdmdv.m"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/octave)
-             set_tests_properties(test_FDMDV_modem_octave_port PROPERTIES PASS_REGULAR_EXPRESSION "fails: 0")
-
-    add_test(NAME test_FDMDV_modem_octave_c
-             COMMAND sh -c "
-               cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-               ./fdmdv_get_test_bits - 14000 | ./fdmdv_mod - - | 
-               ./fdmdv_demod - - 14 demod_dump.txt | ./fdmdv_put_test_bits - ;
-               cd ${CMAKE_CURRENT_SOURCE_DIR}/octave/;
-               DISPLAY=\"\" octave-cli -qf fdmdv_ut.m")
-             set_tests_properties(test_FDMDV_modem_octave_c PROPERTIES PASS_REGULAR_EXPRESSION "errors......: 0")
-
     # -------------------------------------------------------------------------
     #                                COHPSK Modem
     # -------------------------------------------------------------------------
-
-    add_test(NAME test_COHPSK_modem_octave_port
-             COMMAND sh -c "$<TARGET_FILE:tcohpsk> && DISPLAY=\"\" octave-cli --no-gui -qf ${CMAKE_CURRENT_SOURCE_DIR}/octave/tcohpsk.m"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/octave)
-             set_tests_properties(test_COHPSK_modem_octave_port PROPERTIES PASS_REGULAR_EXPRESSION "fails: 0")
-
-    add_test(NAME test_COHPSK_modem_AWGN_BER
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./cohpsk_get_test_bits - 5600 |
-                            ./cohpsk_mod - - |
-                            ./ch - - --No -30 --Fs 7500 | 
-                            ./cohpsk_demod - - |
-                            ./cohpsk_put_test_bits -"
-             )
-
-    add_test(NAME test_COHPSK_modem_freq_offset
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./cohpsk_get_test_bits - 5600 |
-                            ./cohpsk_mod - - |
-                            ./ch - - --No -40 -f -30 --Fs 7500 | 
-                            ./cohpsk_demod - - |
-                            ./cohpsk_put_test_bits -"
-             )
 
     # -------------------------------------------------------------------------
     #                                OFDM Modem
@@ -449,9 +369,8 @@ endif()
                             PATH_TO_UNITEST=${CMAKE_CURRENT_BINARY_DIR}/unittest/ DISPLAY=\"\" octave-cli")
              set_tests_properties(test_OFDM_modem_esno_est_c PROPERTIES PASS_REGULAR_EXPRESSION "AWGN Pass.*MPP Pass")
 
-
     #  ---------------------------------- Data Mode burst acquisition tests ----------------------------------
-    
+
     add_test(NAME test_OFDM_modem_octave_burst_acq
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
                             echo \"ctest=1; ofdm_acquisition; quit\" | DISPLAY=\"\" octave-cli")
@@ -497,27 +416,28 @@ endif()
     add_test(NAME test_OFDM_modem_datac0_compression
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
                             ./check_comp.sh ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/src")
-           
+
     #  ---------------------------------- ofdm_mod/demod level C modem tests ----------------------------------
-    
-    # noise free uncoded 700D test, including reading and writing payload bits
+
+    # noise free uncoded test using the 700D test waveform, including reading and writing payload bits
     add_test(NAME test_OFDM_modem_700D
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
                             ./ofdm_get_test_bits - |
-                            ./ofdm_mod |
-                            ./ofdm_demod  --testframes > /dev/null")
+                            ./ofdm_mod --mode 700D |
+                            ./ofdm_demod --mode 700D --testframes > /dev/null")
 
-    # noise free coded 700D test, including reading and writing payload bits
+    # noise free coded test using the 700D test waveform, including reading and writing payload bits
     add_test(NAME test_OFDM_modem_700D_ldpc
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
                             ./ofdm_get_test_bits - --length 112 |
-                            ./ofdm_mod --ldpc |
-                            ./ofdm_demod --ldpc --testframes > /dev/null")
+                            ./ofdm_mod --mode 700D --ldpc |
+                            ./ofdm_demod --mode 700D --ldpc --testframes > /dev/null")
 
+    # DATAC0 (default mode) at about 0 dB SNR, a few % raw BER
     add_test(NAME test_OFDM_modem_AWGN_BER
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
                             ./ofdm_mod --in /dev/zero --ldpc --testframes 60 --txbpf | 
-                            ./ch - - --No -20 -f -50 | 
+                            ./ch - - --No -14 -f -50 | 
                             ./ofdm_demod --out /dev/null --testframes --ldpc --verbose 1"
              )
 
@@ -525,25 +445,12 @@ endif()
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
                             PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./ofdm_fade.sh ${CMAKE_CURRENT_BINARY_DIR}/unittest")
 
-    add_test(NAME test_OFDM_modem_time_sync_700D
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
-                            PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./ofdm_time_sync.sh 700D")
-
-
-    # 700E at a little above AWGN operating point
-    add_test(NAME test_OFDM_modem_700E_AWGN
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./ofdm_mod --in /dev/zero --testframes 10 --ldpc --mode 700E |
-                            ./ch - - --No -22 |
-                            ./ofdm_demod --mode 700E --ldpc --testframes -v 2 > /dev/null")
-
-                      
     # -------------------------------------------------------------------------
     #                                OFDM Data modes
     # -------------------------------------------------------------------------
 
     # To integrate a new mode/waveform we prototype in Octave, get the core OFDM modem
-    # running in C (ofdm_mod & ofdm_demod), then the FreeDV API (frredv_tx & freedv_rx).  
+    # running in C (ofdm_mod & ofdm_demod), then the FreeDV raw data API.
     # Here we test Octave and the C versions of the OFDM modem working together, to help
     # prevent any bit rot between them
 
@@ -597,21 +504,21 @@ endif()
                             cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
                             DISPLAY=\"\" octave-cli -qf --eval 'ofdm_ldpc_rx(\"${CMAKE_CURRENT_BINARY_DIR}/test.raw\",\"datac4\",\"packetsperburst\",1)'")
              set_tests_properties(test_OFDM_modem_datac3_octave PROPERTIES PASS_REGULAR_EXPRESSION "Coded PER: 0.0000 Pckts:     5")
-             
+
     # DATAC13 Octave Tx, C Rx, burst mode
     add_test(NAME test_OFDM_modem_datac13_octave
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
                             DISPLAY=\"\" octave-cli -qf --eval 'ofdm_ldpc_tx(\"${CMAKE_CURRENT_BINARY_DIR}/src/test.raw\",\"datac13\",1,3,\"awgn\",\"bursts\",5)';
                             cd ${CMAKE_CURRENT_BINARY_DIR}/src;
                             cat test.raw | ./ofdm_demod --mode datac13 --out /dev/null --testframes --ldpc --verbose 2 --packetsperburst 1")
-             
+
     # DATAC14 Octave Tx, C Rx, burst mode
     add_test(NAME test_OFDM_modem_datac14_octave
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
                             DISPLAY=\"\" octave-cli -qf --eval 'ofdm_ldpc_tx(\"${CMAKE_CURRENT_BINARY_DIR}/src/test.raw\",\"datac14\",1,3,\"awgn\",\"bursts\",5)';
                             cd ${CMAKE_CURRENT_BINARY_DIR}/src;
                             cat test.raw | ./ofdm_demod --mode datac14 --out /dev/null --testframes --ldpc --verbose 2 --packetsperburst 1")
-             
+
     # DATAC4 C Tx, C Rx, burst mode
     add_test(NAME test_OFDM_modem_datac4_ldpc_burst
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
@@ -726,181 +633,16 @@ endif()
     #                                FreeDV API
     # -------------------------------------------------------------------------
 
-    # Test 1600 using number of frames decoded and correct rx txt channel output
-    add_test(NAME test_freedv_api_1600
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_tx 1600 ../../raw/ve9qrp_10s.raw - | ./freedv_rx 1600 - /dev/null --txtrx 1600.txt;
-                            cat 1600.txt")
-             set_tests_properties(test_freedv_api_1600 PROPERTIES PASS_REGULAR_EXPRESSION "frames decoded: 503 .*cq cq hello")
-
-    add_test(NAME test_freedv_api_700C
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_tx 700C ../../raw/ve9qrp_10s.raw - | ./freedv_rx 700C - /dev/null")
-             set_tests_properties(test_freedv_api_700C PROPERTIES PASS_REGULAR_EXPRESSION "frames decoded: 125")
-
-    add_test(NAME test_freedv_api_700D_backwards_compatability
-             COMMAND sh -c "$<TARGET_FILE:freedv_rx> 700D ${CMAKE_CURRENT_SOURCE_DIR}/raw/testframes_700d.raw /dev/null --testframes --discard"
-             )
-
-    # speech output on valid signal (at least 70000 samples), to exercise freedv_bits_to_speech() speech output logic
-    add_test(NAME test_freedv_api_700D_speech
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_tx 700D ../../raw/ve9qrp_10s.raw - |
-                            ./ch - - --No -20 |
-                            ./freedv_rx 700D - /dev/null --squelch -2 -vv")
-             set_tests_properties(test_freedv_api_700D_speech PROPERTIES PASS_REGULAR_EXPRESSION "frames decoded: 62  output speech samples: 7")
-
-    # no random speech output due to trial sync when listening to noise
-    add_test(NAME test_freedv_api_700D_burble
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_tx 700D ../../raw/ve9qrp.raw - |
-                            ./ch - - --No -8 |
-                            ./freedv_rx 700D - /dev/null --squelch -2 -vv")
-             set_tests_properties(test_freedv_api_700D_burble PROPERTIES PASS_REGULAR_EXPRESSION "output speech samples: 0")
-
-    add_test(NAME test_freedv_api_700D_AWGN_BER
-             COMMAND sh -c "dd bs=2560 count=120 if=/dev/zero | $<TARGET_FILE:freedv_tx> 700D - - --testframes | $<TARGET_FILE:ch> - - --No -20 -f -10 | $<TARGET_FILE:freedv_rx> 700D - /dev/null --testframes --discard"
-             )
-
-    # exercises complex rx codepath, albeit with just real samples
-    add_test(NAME test_freedv_api_700D_AWGN_BER_USECOMPLEX
-             COMMAND sh -c "dd bs=2560 count=120 if=/dev/zero | $<TARGET_FILE:freedv_tx> 700D - - --testframes | $<TARGET_FILE:ch> - - --No -20 -f -10 | $<TARGET_FILE:freedv_rx> 700D - /dev/null --testframes --discard --usecomplex"
-             )
-
-    # check real part of freedv_comptx() matches freedv_tx()
-    add_test(NAME test_freedv_api_700D_real_comp
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
-                            PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/demo:${CMAKE_CURRENT_BINARY_DIR}/unittest;
-                            ./check_real_comp.sh"
-            )
-
-    # exercises freedv_comptx()
-    add_test(NAME test_freedv_api_700D_comptx
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/unittest;
-                            cat ${CMAKE_CURRENT_SOURCE_DIR}/raw/ve9qrp_10s.raw |
-                            ./freedv_700d_comptx |
-                            ./freedv_700d_comprx tx > /dev/null"
-             )
-           
-    # exercises freedv_comprx()
-    add_test(NAME test_freedv_api_700D_comprx
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/unittest;
-                            cat ${CMAKE_CURRENT_SOURCE_DIR}/raw/ve9qrp_10s.raw |
-                            ./freedv_700d_comptx |
-                            ./freedv_700d_comprx rx > /dev/null"
-             )
-           
-
      add_test(NAME test_peak_levels
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
                             PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./check_peak.sh")
              set_tests_properties(test_peak_levels PROPERTIES FAIL_REGULAR_EXPRESSION "FAIL")
-           
-    # -------------------------------------------------------------------------
-    #                                Reliable Text
-    # -------------------------------------------------------------------------
-     add_test(NAME test_freedv_reliable_text_truncate_string
-           COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                          ./freedv_tx 1600 ../../raw/ve9qrp.raw - --reliabletext AB1CDEFGH > 1600_reliable.raw 2>/dev/null;
-                          ./freedv_rx 1600 1600_reliable.raw /dev/null --txtrx 1600_reliable.txt --reliabletext 2>/dev/null;
-                          grep 'AB1CDEFG' 1600_reliable.txt | wc -l")
-           set_tests_properties(test_freedv_reliable_text_truncate_string PROPERTIES PASS_REGULAR_EXPRESSION "20")
-                              
-    add_test(NAME test_freedv_reliable_text_ideal_1600
-          COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                         ./freedv_tx 1600 ../../raw/ve9qrp.raw - --reliabletext AB1CDEF > 1600_reliable.raw 2>/dev/null;
-                         ./freedv_rx 1600 1600_reliable.raw /dev/null --txtrx 1600_reliable.txt --reliabletext 2>/dev/null;
-                         cat 1600_reliable.txt | wc -l")
-          set_tests_properties(test_freedv_reliable_text_ideal_1600 PROPERTIES PASS_REGULAR_EXPRESSION "20")
 
-    add_test(NAME test_freedv_reliable_text_ideal_700D
-       COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                      ./freedv_tx 700D ../../raw/ve9qrp.raw - --reliabletext AB1CDEF --txbpf 1 --clip 1 > 700D_reliable.raw 2>/dev/null;
-                      ./freedv_rx 700D 700D_reliable.raw /dev/null --txtrx 700D_reliable.txt --reliabletext 2>/dev/null;
-                      cat 700D_reliable.txt | wc -l")
-       set_tests_properties(test_freedv_reliable_text_ideal_700D PROPERTIES PASS_REGULAR_EXPRESSION "21")
-                          
-    add_test(NAME test_freedv_reliable_text_ideal_700E
-        COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                       ./freedv_tx 700E ../../raw/ve9qrp.raw - --reliabletext AB1CDEF --txbpf 1 --clip 1 > 700E_reliable.raw 2>/dev/null;
-                       ./freedv_rx 700E 700E_reliable.raw /dev/null --txtrx 700E_reliable.txt --reliabletext 2>/dev/null;
-                       cat 700E_reliable.txt | wc -l")
-        set_tests_properties(test_freedv_reliable_text_ideal_700E PROPERTIES PASS_REGULAR_EXPRESSION "21")
-
-   add_test(NAME test_freedv_reliable_text_awgn_1600
-         COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                        ./freedv_tx 1600 ../../raw/ve9qrp.raw - --reliabletext AB1CDEF | ./ch - - --No -25 -f -5 > 1600_reliable.raw 2>/dev/null;
-                        ./freedv_rx 1600 1600_reliable.raw /dev/null --txtrx 1600_reliable.txt --reliabletext 2>/dev/null;
-                        if [ `cat 1600_reliable.txt | wc -l` -ge 10 ]; then echo 1; fi")
-         set_tests_properties(test_freedv_reliable_text_awgn_1600 PROPERTIES PASS_REGULAR_EXPRESSION "1")
-
-   add_test(NAME test_freedv_reliable_text_awgn_700D
-      COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                     ./freedv_tx 700D ../../raw/ve9qrp.raw - --reliabletext AB1CDEF --txbpf 1 --clip 1 | ./ch - - --No -12 -f -5 > 700D_reliable.raw 2>/dev/null;
-                     ./freedv_rx 700D 700D_reliable.raw /dev/null --txtrx 700D_reliable.txt --reliabletext 2>/dev/null;
-                     if [ `cat 700D_reliable.txt | wc -l` -ge 10 ]; then echo 1; fi")
-      set_tests_properties(test_freedv_reliable_text_awgn_700D PROPERTIES PASS_REGULAR_EXPRESSION "1")
-  
-   add_test(NAME test_freedv_reliable_text_awgn_700E
-       COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                      ./freedv_tx 700E ../../raw/ve9qrp.raw - --reliabletext AB1CDEF --txbpf 1 --clip 1 | ./ch - - --No -15 -f -5 > 700E_reliable.raw 2>/dev/null;
-                      ./freedv_rx 700E 700E_reliable.raw /dev/null --txtrx 700E_reliable.txt --reliabletext 2>/dev/null;
-                      if [ `cat 700E_reliable.txt | wc -l` -ge 10 ]; then echo 1; fi")
-       set_tests_properties(test_freedv_reliable_text_awgn_700E PROPERTIES PASS_REGULAR_EXPRESSION "1")
-                          
-  add_test(NAME test_freedv_reliable_text_fade_1600
-        COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest; ./reliable_text_fade.sh 1600 -28 3 0 '${CMAKE_CURRENT_BINARY_DIR}/src'")
-
-  add_test(NAME test_freedv_reliable_text_fade_700D
-        COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest; ./reliable_text_fade.sh 700D -19 8 1 '${CMAKE_CURRENT_BINARY_DIR}/src'")
-                                      
-  add_test(NAME test_freedv_reliable_text_fade_700E
-        COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest; ./reliable_text_fade.sh 700E -22 8 1 '${CMAKE_CURRENT_BINARY_DIR}/src'")
-                          
-                                                     
     # -------------------------------------------------------------------------
     #                                FreeDV API memory leaks
     # -------------------------------------------------------------------------
 
 if (NOT APPLE)
-     add_test(NAME test_memory_leak_FreeDV_1600_tx
-             COMMAND sh -c " valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./freedv_tx 1600 ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw /dev/null"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
-             )
-             set_tests_properties(test_memory_leak_FreeDV_1600_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_1600_rx
-             COMMAND sh -c "./freedv_tx 1600 ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw t.raw; \
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./freedv_rx 1600 t.raw /dev/null"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
-             )
-             set_tests_properties(test_memory_leak_FreeDV_1600_rx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_700D_tx
-             COMMAND sh -c " valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./freedv_tx 700D ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw /dev/null"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
-             )
-             set_tests_properties(test_memory_leak_FreeDV_700D_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_700D_rx
-             COMMAND sh -c "./freedv_tx 700D ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw t.raw; \
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./freedv_rx 700D t.raw /dev/null"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
-             )
-             set_tests_properties(test_memory_leak_FreeDV_700D_rx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_700C_tx
-             COMMAND sh -c " valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./freedv_tx 700C ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw /dev/null"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
-             )
-             set_tests_properties(test_memory_leak_FreeDV_700C_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_700C_rx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./freedv_tx 700C ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw t.raw; \
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./freedv_rx 700C t.raw /dev/null"
-             )
-             set_tests_properties(test_memory_leak_FreeDV_700C_rx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
 
      add_test(NAME test_memory_leak_FreeDV_DATAC0_tx
              COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
@@ -937,12 +679,6 @@ if (NOT APPLE)
                             valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
                             ./freedv_data_raw_tx --testframes 10 DATAC14 /dev/zero /dev/null")
              set_tests_properties(test_memory_leak_FreeDV_DATAC14_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-           
-     add_test(NAME test_memory_leak_FreeDV_700E_tx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-                            ./freedv_tx --testframes 10 700E /dev/zero /dev/null")
-             set_tests_properties(test_memory_leak_FreeDV_700E_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
 
 endif(NOT APPLE)
 
@@ -1063,20 +799,6 @@ endif(NOT APPLE)
                              ls -l hts1a_out.raw")
              set_tests_properties(test_demo_c2demo PROPERTIES PASS_REGULAR_EXPRESSION "48000")
 
-      add_test(NAME test_demo_700d
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR};
-                              cat ../raw/ve9qrp_10s.raw | ./demo/freedv_700d_tx |
-                              ./demo/freedv_700d_rx > ve9qrp_10s_700d.raw;
-                              ls -l ve9qrp_10s_700d.raw")
-             set_tests_properties(test_demo_700d PROPERTIES PASS_REGULAR_EXPRESSION "158720")
- 
-      add_test(NAME test_demo_700d_python
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR};
-                              cat ../raw/ve9qrp_10s.raw | ./demo/freedv_700d_tx |
-                              ../demo/freedv_700d_rx.py > ve9qrp_10s_700d.raw;
-                              ls -l ve9qrp_10s_700d.raw")
-             set_tests_properties(test_demo_700d_python PROPERTIES PASS_REGULAR_EXPRESSION "161280")
- 
       add_test(NAME test_demo_datac1
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR};
                             head -c $((510*10)) </dev/urandom > binaryIn.bin;

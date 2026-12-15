@@ -41,18 +41,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "codec2.h"
-#include "codec2_fdmdv.h"
 #include "codec2_ofdm.h"
 #include "comp_prim.h"
 #include "debug_alloc.h"
-#include "fdmdv_internal.h"
 #include "freedv_api_internal.h"
 #include "gp_interleaver.h"
 #include "interldpc.h"
 #include "mpdecode_core.h"
 #include "ofdm_internal.h"
-#include "varicode.h"
 
 /* The API version number.  The first version is 10.  Increment if the API
    changes in a way that would require changes by the API user. */
@@ -110,13 +106,8 @@ struct freedv *freedv_open_advanced(int mode, struct freedv_advanced *adv) {
   struct freedv *f;
 
   assert(FREEDV_PEAK == OFDM_PEAK);
-  assert(FREEDV_VARICODE_MAX_BITS == VARICODE_MAX_BITS);
 
-  if ((FDV_MODE_ACTIVE(FREEDV_MODE_1600, mode) ||
-       FDV_MODE_ACTIVE(FREEDV_MODE_700C, mode) ||
-       FDV_MODE_ACTIVE(FREEDV_MODE_700D, mode) ||
-       FDV_MODE_ACTIVE(FREEDV_MODE_700E, mode) ||
-       FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, mode) ||
+  if ((FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_DATAC1, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_DATAC3, mode) ||
        FDV_MODE_ACTIVE(FREEDV_MODE_DATAC4, mode) ||
@@ -131,12 +122,6 @@ struct freedv *freedv_open_advanced(int mode, struct freedv_advanced *adv) {
 
   f->mode = mode;
 
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, mode)) freedv_1600_open(f);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, mode)) freedv_700c_open(f);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, mode))
-    freedv_ofdm_voice_open(f, "700D");
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700E, mode))
-    freedv_ofdm_voice_open(f, "700E");
   if (FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, mode)) freedv_ofdm_data_open(f, NULL);
   if (FDV_MODE_ACTIVE(FREEDV_MODE_DATAC1, mode)) freedv_ofdm_data_open(f, NULL);
   if (FDV_MODE_ACTIVE(FREEDV_MODE_DATAC3, mode)) freedv_ofdm_data_open(f, NULL);
@@ -147,8 +132,6 @@ struct freedv *freedv_open_advanced(int mode, struct freedv_advanced *adv) {
     freedv_ofdm_data_open(f, NULL);
   if (FDV_MODE_ACTIVE(FREEDV_MODE_DATA_CUSTOM, mode))
     freedv_ofdm_data_open(f, adv);
-
-  varicode_decode_init(&f->varicode_dec_states, 1);
 
   return f;
 }
@@ -168,30 +151,6 @@ void freedv_close(struct freedv *freedv) {
 
   FREE(freedv->tx_payload_bits);
   FREE(freedv->rx_payload_bits);
-  if (freedv->codec2) codec2_destroy(freedv->codec2);
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, freedv->mode)) {
-    FREE(freedv->fdmdv_bits);
-    FREE(freedv->fdmdv_tx_bits);
-    FREE(freedv->fdmdv_rx_bits);
-    fdmdv_destroy(freedv->fdmdv);
-  }
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, freedv->mode)) {
-    cohpsk_destroy(freedv->cohpsk);
-    quisk_filt_destroy(freedv->ptFilter8000to7500);
-    FREE(freedv->ptFilter8000to7500);
-    quisk_filt_destroy(freedv->ptFilter7500to8000);
-    FREE(freedv->ptFilter7500to8000);
-  }
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, freedv->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_700E, freedv->mode)) {
-    FREE(freedv->rx_syms);
-    FREE(freedv->rx_amps);
-    FREE(freedv->ldpc);
-    ofdm_destroy(freedv->ofdm);
-  }
 
   if (FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, freedv->mode) ||
       FDV_MODE_ACTIVE(FREEDV_MODE_DATAC1, freedv->mode) ||
@@ -209,30 +168,6 @@ void freedv_close(struct freedv *freedv) {
   FREE(freedv);
 }
 
-/* helper function, unpacked bits are much easier to work with inside the modem
- */
-
-static void codec2_encode_upacked(struct freedv *f, uint8_t unpacked_bits[],
-                                  short speech_in[]) {
-  int n_packed = (f->bits_per_codec_frame + 7) / 8;
-  uint8_t packed_codec_bits[n_packed];
-
-  codec2_encode(f->codec2, packed_codec_bits, speech_in);
-  freedv_unpack(unpacked_bits, packed_codec_bits, f->bits_per_codec_frame);
-}
-
-static int is_ofdm_mode(struct freedv *f) {
-  return FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_DATAC1, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_DATAC3, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_DATAC4, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_DATAC13, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_DATAC14, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_DATA_CUSTOM, f->mode);
-}
-
 static int is_ofdm_data_mode(struct freedv *f) {
   return FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, f->mode) ||
          FDV_MODE_ACTIVE(FREEDV_MODE_DATAC1, f->mode) ||
@@ -241,84 +176,6 @@ static int is_ofdm_data_mode(struct freedv *f) {
          FDV_MODE_ACTIVE(FREEDV_MODE_DATAC13, f->mode) ||
          FDV_MODE_ACTIVE(FREEDV_MODE_DATAC14, f->mode) ||
          FDV_MODE_ACTIVE(FREEDV_MODE_DATA_CUSTOM, f->mode);
-}
-
-/*---------------------------------------------------------------------------*\
-
-  FUNCTION....: freedv_tx
-  AUTHOR......: David Rowe
-  DATE CREATED: 3 August 2014
-
-  Takes a frame of input speech samples, encodes and modulates them to
-  produce a frame of modem samples that can be sent to the
-  transmitter.  See demo/freedv_700d_tx.c for an example.
-
-  speech_in[] is sampled at freedv_get_speech_sample_rate() Hz, and
-  the user must supply exactly freedv_get_n_speech_samples(). The peak
-  level should be between +/- 16384 and +/- 32767.
-
-  The modem signal mod_out[] is sampled at
-  freedv_get_modem_sample_rate() and is always exactly
-  freedv_get_n_nom_modem_samples() long.  mod_out[] will be scaled
-  such that the peak level is around +/-16384.
-
-  mod_out[] has a higher RMS power than SSB with the same peak level.
-  In other words, the crest factor or peak to average power ratio is
-  lower than typical SSB voice.  Ensure your transmitter is capable of
-  continuous high RMS power operation, or consider reducing Tx power.
-
-\*---------------------------------------------------------------------------*/
-
-/* real-valued short output */
-
-void freedv_tx(struct freedv *f, short mod_out[], short speech_in[]) {
-  assert(f != NULL);
-  COMP tx_fdm[f->n_nom_modem_samples];
-  int i;
-
-  freedv_comptx(f, tx_fdm, speech_in);
-  for (i = 0; i < f->n_nom_modem_samples; i++) mod_out[i] = tx_fdm[i].real;
-}
-
-/* complex float output version of freedv_tx() */
-
-void freedv_comptx(struct freedv *f, COMP mod_out[], short speech_in[]) {
-  assert(f != NULL);
-
-  assert(FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-         FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode));
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode)) {
-    codec2_encode_upacked(f, f->tx_payload_bits, speech_in);
-    freedv_comptx_fdmdv_1600(f, mod_out);
-  }
-
-  /* all these modes need to pack a bunch of codec frames into one modem frame
-   * ... */
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode)) {
-    for (int j = 0; j < f->n_codec_frames; j++) {
-      codec2_encode_upacked(f, f->tx_payload_bits + j * f->bits_per_codec_frame,
-                            speech_in);
-      speech_in += codec2_samples_per_frame(f->codec2);
-    }
-    freedv_comptx_700c(f, mod_out);
-  }
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode)) {
-    /* buffer up bits until we get enough encoded bits for interleaver */
-
-    for (int j = 0; j < f->n_codec_frames; j++) {
-      int offset = j * f->bits_per_codec_frame;
-      codec2_encode_upacked(f, f->tx_payload_bits + offset, speech_in);
-      speech_in += codec2_samples_per_frame(f->codec2);
-    }
-
-    freedv_comptx_ofdm(f, mod_out);
-  }
 }
 
 /* pack bits */
@@ -369,8 +226,7 @@ int freedv_check_crc16_unpacked(unsigned char unpacked_bits[], int nbits) {
   return tx_crc16 == rx_crc16;
 }
 
-/* send raw frames of bytes, or speech data that was compressed externally,
- * complex float output */
+/* send raw frames of bytes, complex float output */
 void freedv_rawdatacomptx(struct freedv *f, COMP mod_out[],
                           unsigned char *packed_payload_bits) {
   assert(f != NULL);
@@ -378,12 +234,7 @@ void freedv_rawdatacomptx(struct freedv *f, COMP mod_out[],
   freedv_unpack(f->tx_payload_bits, packed_payload_bits,
                 f->bits_per_modem_frame);
 
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode))
-    freedv_comptx_fdmdv_1600(f, mod_out);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode))
-    freedv_comptx_700c(f, mod_out);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, f->mode) ||
+  if (FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, f->mode) ||
       FDV_MODE_ACTIVE(FREEDV_MODE_DATAC1, f->mode) ||
       FDV_MODE_ACTIVE(FREEDV_MODE_DATAC3, f->mode) ||
       FDV_MODE_ACTIVE(FREEDV_MODE_DATAC4, f->mode) ||
@@ -393,8 +244,7 @@ void freedv_rawdatacomptx(struct freedv *f, COMP mod_out[],
     freedv_comptx_ofdm(f, mod_out);
 }
 
-/* send raw frames of bytes, or speech data that was compressed externally, real
- * short output */
+/* send raw frames of bytes, real short output */
 void freedv_rawdatatx(struct freedv *f, short mod_out[],
                       unsigned char *packed_payload_bits) {
   assert(f != NULL);
@@ -466,348 +316,9 @@ int freedv_rawdatapostambletx(struct freedv *f, short mod_out[]) {
   return npostamble_samples;
 }
 
-int freedv_nin(struct freedv *f) {
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode))
-    // For mode 700C, the input rate is 8000 sps, but the modem rate is 7500 sps
-    // For mode 700C, we request a larger number of Rx samples that will be
-    // decimated to f->nin samples
-    return (16 * f->nin + f->ptFilter8000to7500->decim_index) / 15;
-  else
-    return f->nin;
-}
+int freedv_nin(struct freedv *f) { return f->nin; }
 
-int freedv_codec_frames_from_rawdata(struct freedv *f,
-                                     unsigned char *codec_frames,
-                                     unsigned char *rawdata) {
-  int cbit = 7;
-  int cbyte = 0;
-  int rbit = 7;
-  int rbyte = 0;
-  int modem_bits = freedv_get_bits_per_modem_frame(f);
-  int codec_bits = freedv_get_bits_per_codec_frame(f);
-  int nr_cbits = 0;
-  int i;
-
-  codec_frames[0] = 0;
-  for (i = 0; i < modem_bits; i++) {
-    codec_frames[cbyte] |= ((rawdata[rbyte] >> rbit) & 1) << cbit;
-
-    rbit--;
-    if (rbit < 0) {
-      rbit = 7;
-      rbyte++;
-    }
-
-    cbit--;
-    if (cbit < 0) {
-      cbit = 7;
-      cbyte++;
-      codec_frames[cbyte] = 0;
-    }
-    nr_cbits++;
-    if (nr_cbits == codec_bits) {
-      if (cbit) {
-        cbyte++;
-        codec_frames[cbyte] = 0;
-      }
-      cbit = 7;
-      nr_cbits = 0;
-    }
-  }
-  return f->n_codec_frames;
-}
-
-int freedv_rawdata_from_codec_frames(struct freedv *f, unsigned char *rawdata,
-                                     unsigned char *codec_frames) {
-  int cbit = 7;
-  int cbyte = 0;
-  int rbit = 7;
-  int rbyte = 0;
-  int modem_bits = freedv_get_bits_per_modem_frame(f);
-  int codec_bits = freedv_get_bits_per_codec_frame(f);
-  int nr_cbits = 0;
-  int i;
-
-  rawdata[rbyte] = 0;
-  for (i = 0; i < modem_bits; i++) {
-    rawdata[rbyte] |= ((codec_frames[cbyte] >> cbit) & 1) << rbit;
-
-    rbit--;
-    if (rbit < 0) {
-      rbit = 7;
-      rbyte++;
-      rawdata[rbyte] = 0;
-    }
-
-    cbit--;
-    if (cbit < 0) {
-      cbit = 7;
-      cbyte++;
-    }
-
-    nr_cbits++;
-    if (nr_cbits == codec_bits) {
-      if (cbit) cbyte++;
-      cbit = 7;
-      nr_cbits = 0;
-    }
-  }
-  return f->n_codec_frames;
-}
-
-/*---------------------------------------------------------------------------*\
-
-  FUNCTION....: freedv_rx
-  AUTHOR......: David Rowe
-  DATE CREATED: 3 August 2014
-
-  Takes samples from the radio receiver and decodes
-  them, producing a frame of decoded speech samples.  See
-  demo/freedv_700d_rx.c for an example.
-
-  demod_in[] is an array of received samples sampled at
-  freedv_get_modem_sample_rate().  To account for difference in the
-  transmit and receive sample clock frequencies, the number of
-  demod_in[] samples is time varying. You MUST call freedv_nin()
-  BEFORE EACH call to freedv_rx() and pass exactly that many samples
-  to this function:
-
-  short demod_in[freedv_get_n_max_modem_samples(f)];
-  short speech_out[freedv_get_n_max_speech_samples(f)];
-
-  nin = freedv_nin(f);  // num input samples for first read
-  while(fread(demod_in, sizeof(short), nin, fin) == nin) {
-      nout = freedv_rx(f, speech_out, demod_in);
-      fwrite(speech_out, sizeof(short), nout, fout);
-      nin = freedv_nin(f); // num input samples for next read
-  }
-
-  To help set your buffer sizes, The maximum value of freedv_nin() is
-  freedv_get_n_max_modem_samples().
-
-  freedv_rx() returns the number of output speech samples available in
-  speech_out[], which is sampled at freedv_get_speech_sample_rate().
-  You should ALWAYS check the return value of freedv_rx(), and read
-  EXACTLY that number of speech samples from speech_out[].
-
-  Not every call to freedv_rx will return speech samples; in some
-  modes several modem frames are processed before speech samples are
-  returned.  When squelch is active, zero samples may be returned.
-
-  The peak level of demod_in[] is not critical, as the demod works
-  well over a wide range of amplitude scaling.  However avoid clipping
-  (overload, or samples pinned to +/- 32767).  speech_out[] will peak
-  at just less than +/-32767.
-
-  When squelch is disabled, this function echoes the demod_in[]
-  samples to speech_out[].  This allows the user to listen to the
-  channel, which is useful for tuning FreeDV signals or reception of
-  non-FreeDV signals.
-
-\*---------------------------------------------------------------------------*/
-
-int freedv_rx(struct freedv *f, short speech_out[], short demod_in[]) {
-  assert(f != NULL);
-  int i;
-  int nin = freedv_nin(f);
-  f->nin_prev = nin;
-
-  assert(nin <= f->n_max_modem_samples);
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode)) {
-    float gain = 1.0f;
-
-    assert(nin <= f->n_max_modem_samples);
-    COMP rx_fdm[f->n_max_modem_samples];
-
-    for (i = 0; i < nin; i++) {
-      rx_fdm[i].real = gain * (float)demod_in[i];
-      rx_fdm[i].imag = 0.0f;
-    }
-    return freedv_comprx(f, speech_out, rx_fdm);
-  }
-
-  /* special low memory version for 700D, to help with stm32 port */
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode)) {
-    float gain = 2.0f; /* keep levels the same as Octave simulations and C unit
-                          tests for real signals */
-    return freedv_shortrx(f, speech_out, demod_in, gain);
-  }
-
-  assert(1); /* should never get here */
-  return 0;
-}
-
-/* complex sample input version of freedv_rx() */
-
-int freedv_comprx(struct freedv *f, short speech_out[], COMP demod_in[]) {
-  assert(f != NULL);
-  assert(f->nin <= f->n_max_modem_samples);
-  int rx_status = 0;
-  f->nin_prev = freedv_nin(f);
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode)) {
-    rx_status = freedv_comprx_fdmdv_1600(f, demod_in);
-  }
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode)) {
-    rx_status = freedv_comprx_700c(f, demod_in);
-  }
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode)) {
-    rx_status =
-        freedv_comp_short_rx_ofdm(f, (void *)demod_in, 0, 2.0f);  // was 1.0 ??
-  }
-
-  short demod_in_short[f->nin_prev];
-
-  for (int i = 0; i < f->nin_prev; i++) demod_in_short[i] = demod_in[i].real;
-
-  return freedv_bits_to_speech(f, speech_out, demod_in_short, rx_status);
-}
-
-/* memory efficient real short version - just for 700D on the SM1000 */
-
-int freedv_shortrx(struct freedv *f, short speech_out[], short demod_in[],
-                   float gain) {
-  assert(f != NULL);
-  int rx_status = 0;
-  f->nin_prev = f->nin;
-
-  // At this stage short interface only supported for 700D, to help
-  // memory requirements on stm32
-  assert((f->mode == FREEDV_MODE_700D) || (f->mode == FREEDV_MODE_700E));
-  assert(f->nin <= f->n_max_modem_samples);
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode)) {
-    rx_status = freedv_comp_short_rx_ofdm(f, (void *)demod_in, 1, gain);
-  }
-
-  return freedv_bits_to_speech(f, speech_out, demod_in, rx_status);
-}
-
-/* helper function, unpacked bits are much easier to work with inside the modem
- */
-
-static void codec2_decode_upacked(struct freedv *f, short speech_out[],
-                                  uint8_t unpacked_bits[]) {
-  int n_packed = (f->bits_per_codec_frame + 7) / 8;
-  uint8_t packed_codec_bits[n_packed];
-
-  freedv_pack(packed_codec_bits, unpacked_bits, f->bits_per_codec_frame);
-  codec2_decode(f->codec2, speech_out, packed_codec_bits);
-}
-
-/*---------------------------------------------------------------------------* \
-
-  FUNCTION....: freedv_rx_bits_to_speech
-  AUTHOR......: David Rowe
-  DATE CREATED: May 2020
-
-  The *_rx functions takes off air samples, demodulates and (for some
-  modes) FEC decodes, giving us a frame of bits.
-
-  This function captures a lot of tricky logic that has been distilled
-  through experience:
-
-  There may not be a frame of bits returned on every call freedv_*rx* call.
-  When there are valid bits we need to run the speech decoder.
-  We may not have demod sync, so various pass through options may happen
-  with the input samples.
-  We may squelch based on SNR.
-  Need to handle various codecs, and varying number of codec frames per modem
-  frame.
-  Squelch audio if test frames are being sent.
-  Determine how many speech samples to return, which will vary if in
-  sync/out of sync Work with real and complex inputs (complex wrapper)
-  Attenuate audio on pass through.
-  Deal with 700D first frame burble, and different sync states from OFDM
-  modes like 700D.
-  Output no samples if squelched, we assume it's OK for the audio sink to run
-  dry.
-  A FIFO is required on output to smooth sample flow to audio sink.
-  Don't decode when we are sending test frames
-
-\*---------------------------------------------------------------------------*/
-
-int freedv_bits_to_speech(struct freedv *f, short speech_out[],
-                          short demod_in[], int rx_status) {
-  int nout = 0;
-  int decode_speech = 0;
-  if ((rx_status & FREEDV_RX_SYNC) == 0) {
-    if (!f->squelch_en) {
-      /* pass through received samples so we can hear what's going on, e.g.
-       * during tuning */
-
-      /* Speech and modem rates might be different */
-      int rate_factor = f->modem_sample_rate / f->speech_sample_rate;
-      nout = f->nin_prev / rate_factor;
-      for (int i = 0; i < nout; i++)
-        speech_out[i] = f->passthrough_gain * demod_in[i * rate_factor];
-    }
-  }
-
-  if ((rx_status & FREEDV_RX_SYNC) && (rx_status & FREEDV_RX_BITS) &&
-      !f->test_frames) {
-    /* following logic is tricky so spell it out clearly, see table
-       in: https://github.com/drowe67/codec2/pull/111 */
-
-    if (!f->squelch_en) {
-      decode_speech = 1;
-    } else {
-      /* squelch is enabled */
-
-      /* anti-burble case - don't decode on trial sync unless the
-         frame has no bit errors.  This prevents short lived trial
-         sync cases generating random bursts of audio */
-      if (rx_status & FREEDV_RX_TRIAL_SYNC) {
-        if ((rx_status & FREEDV_RX_BIT_ERRORS) == 0) decode_speech = 1;
-      } else {
-        /* sync is solid - decode even through fades as there is still some
-         * speech info there */
-        if (f->snr_est > f->snr_squelch_thresh) decode_speech = 1;
-      }
-    }
-  }
-
-  if (decode_speech) {
-    /* codec 2 decoder */
-
-    if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-        FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode)) {
-      nout = f->n_speech_samples;
-      for (int i = 0; i < f->n_codec_frames; i++) {
-        codec2_decode_upacked(f, speech_out,
-                              f->rx_payload_bits + i * f->bits_per_codec_frame);
-        speech_out += codec2_samples_per_frame(f->codec2);
-      }
-    } else {
-      /* non-interleaved Codec 2 modes */
-
-      nout = f->n_speech_samples;
-      for (int i = 0; i < f->n_codec_frames; i++) {
-        codec2_decode_upacked(f, speech_out,
-                              f->rx_payload_bits + i * f->bits_per_codec_frame);
-        speech_out += codec2_samples_per_frame(f->codec2);
-      }
-    }
-  }
-
-  if (f->verbose == 3) {
-    fprintf(stderr, "    sqen: %d nout: %d decsp: %d\n", f->squelch_en, nout,
-            decode_speech);
-  }
-
-  f->rx_status = rx_status;
-  assert(nout <= freedv_get_n_max_speech_samples(f));
-  return nout;
-}
-
-/* a way to receive raw frames of bytes, or speech data that will be
- * decompressed externally */
+/* a way to receive raw frames of bytes */
 int freedv_rawdatarx(struct freedv *f, unsigned char *packed_payload_bits,
                      short demod_in[]) {
   assert(f != NULL);
@@ -823,20 +334,14 @@ int freedv_rawdatarx(struct freedv *f, unsigned char *packed_payload_bits,
   return freedv_rawdatacomprx(f, packed_payload_bits, demod_in_comp);
 }
 
-/* a way to receive raw frames of bytes, or speech data that will be
- * decompressed externally */
+/* a way to receive raw frames of bytes */
 int freedv_rawdatacomprx(struct freedv *f, unsigned char *packed_payload_bits,
                          COMP demod_in[]) {
   assert(f != NULL);
   int ret = 0;
   int rx_status = 0;
 
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode))
-    rx_status = freedv_comprx_fdmdv_1600(f, demod_in);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode))
-    rx_status = freedv_comprx_700c(f, demod_in);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, f->mode) ||
+  if (FDV_MODE_ACTIVE(FREEDV_MODE_DATAC0, f->mode) ||
       FDV_MODE_ACTIVE(FREEDV_MODE_DATAC1, f->mode) ||
       FDV_MODE_ACTIVE(FREEDV_MODE_DATAC3, f->mode) ||
       FDV_MODE_ACTIVE(FREEDV_MODE_DATAC4, f->mode) ||
@@ -885,61 +390,6 @@ char *freedv_get_hash(void) { return git_hash; }
 
 /*---------------------------------------------------------------------------*\
 
-  FUNCTION....: freedv_set_callback_txt
-  AUTHOR......: Jim Ahlstrom
-  DATE CREATED: 28 July 2015
-
-  Set the callback functions and the callback state pointer that will
-  be used for the aux txt channel.  The freedv_callback_rx is a
-  function pointer that will be called to return received characters.
-  The freedv_callback_tx is a function pointer that will be called to
-  send transmitted characters.  The callback state is a user-defined
-  void pointer that will be passed to the callback functions.  Any or
-  all can be NULL, and the default is all NULL.
-
-  The function signatures are:
-    void receive_char(void *callback_state, char c);
-    char transmit_char(void *callback_state);
-
-\*---------------------------------------------------------------------------*/
-
-void freedv_set_callback_txt(struct freedv *f, freedv_callback_rx rx,
-                             freedv_callback_tx tx, void *state) {
-  f->freedv_put_next_rx_char = rx;
-  f->freedv_get_next_tx_char = tx;
-  f->callback_state = state;
-}
-
-/*---------------------------------------------------------------------------*\
-
-  FUNCTION....: freedv_set_callback_txt_sym
-  AUTHOR......: Mooneer Salem
-  DATE CREATED: 19 August 2021
-
-  Set the callback functions and the callback state pointer that will
-  be used to provide the raw symbols for the aux txt channel. The
-  freedv_callback_rx_sym is a function pointer that will be called to
-  return received symbols. The callback state is a user-defined
-  void pointer that will be passed to the callback function.  Any or
-  all can be NULL, and the default is all NULL.
-
-  The function signature is:
-    void receive_sym(void *callback_state, COMP sym, COMP amp);
-
-  Note: Active for OFDM modes only (700D/E).
-\*---------------------------------------------------------------------------*/
-
-void freedv_set_callback_txt_sym(struct freedv *f, freedv_callback_rx_sym rx,
-                                 void *state) {
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode) ||
-      FDV_MODE_ACTIVE(FREEDV_MODE_700E, f->mode)) {
-    f->freedv_put_next_rx_symbol = rx;
-    f->callback_state_sym = state;
-  }
-}
-
-/*---------------------------------------------------------------------------*\
-
   FUNCTION....: freedv_get_modem_stats
   AUTHOR......: Jim Ahlstrom
   DATE CREATED: 28 July 2015
@@ -950,10 +400,6 @@ void freedv_set_callback_txt_sym(struct freedv *f, freedv_callback_rx_sym rx,
 \*---------------------------------------------------------------------------*/
 
 void freedv_get_modem_stats(struct freedv *f, int *sync, float *snr_est) {
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode))
-    fdmdv_get_demod_stats(f->fdmdv, &f->stats);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode))
-    cohpsk_get_demod_stats(f->cohpsk, &f->stats);
   if (sync) *sync = f->sync;
   if (snr_est) *snr_est = f->snr_est;
 }
@@ -970,10 +416,6 @@ void freedv_get_modem_stats(struct freedv *f, int *sync, float *snr_est) {
 \*---------------------------------------------------------------------------*/
 
 void freedv_set_test_frames(struct freedv *f, int val) { f->test_frames = val; }
-void freedv_set_test_frames_diversity(struct freedv *f, int val) {
-  f->test_frames_diversity = val;
-}
-void freedv_set_squelch_en(struct freedv *f, bool val) { f->squelch_en = val; }
 void freedv_set_total_bit_errors(struct freedv *f, int val) {
   f->total_bit_errors = val;
 }
@@ -990,21 +432,10 @@ void freedv_set_total_packet_errors(struct freedv *f, int val) {
 void freedv_set_total_packets(struct freedv *f, int val) {
   f->total_packets = val;
 }
-void freedv_set_varicode_code_num(struct freedv *f, int val) {
-  varicode_set_code_num(&f->varicode_dec_states, val);
-}
-void freedv_set_snr_squelch_thresh(struct freedv *f, float val) {
-  f->snr_squelch_thresh = val;
-}
-void freedv_passthrough_gain(struct freedv *f, float g) {
-  f->passthrough_gain = g;
-}
-
-/* supported by 700C, 700D, 700E */
 
 void freedv_set_clip(struct freedv *f, bool val) {
   f->clip_en = val;
-  if (is_ofdm_mode(f)) {
+  if (is_ofdm_data_mode(f)) {
     f->ofdm->clip_en = val;
     /* really should have BPF if we clip */
     if (val) ofdm_set_tx_bpf(f->ofdm, true);
@@ -1014,44 +445,15 @@ void freedv_set_clip(struct freedv *f, bool val) {
 /* Band Pass Filter to cleanup OFDM tx waveform, only supported by some modes */
 
 void freedv_set_tx_bpf(struct freedv *f, int val) {
-  if (is_ofdm_mode(f)) {
+  if (is_ofdm_data_mode(f)) {
     ofdm_set_tx_bpf(f->ofdm, val);
-  }
-}
-
-void freedv_set_phase_est_bandwidth_mode(struct freedv *f, int val) {
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700D, f->mode)) {
-    ofdm_set_phase_est_bandwidth_mode(f->ofdm, val);
-  }
-}
-
-// For those FreeDV modes using the codec 2 700C vocoder 700C/D/E
-void freedv_set_eq(struct freedv *f, bool val) {
-  if (f->codec2 != NULL) {
-    codec2_700c_eq(f->codec2, val);
   }
 }
 
 void freedv_set_verbose(struct freedv *f, int verbosity) {
   f->verbose = verbosity;
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode)) {
-    cohpsk_set_verbose(f->cohpsk, f->verbose);
-  }
-  if (is_ofdm_mode(f)) {
+  if (is_ofdm_data_mode(f)) {
     ofdm_set_verbose(f->ofdm, f->verbose - 1);
-  }
-}
-
-void freedv_set_callback_error_pattern(struct freedv *f,
-                                       freedv_calback_error_pattern cb,
-                                       void *state) {
-  f->freedv_put_error_pattern = cb;
-  f->error_pattern_callback_state = state;
-}
-
-void freedv_set_carrier_ampl(struct freedv *f, int c, float ampl) {
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode)) {
-    cohpsk_set_carrier_ampl(f->cohpsk, c, ampl);
   }
 }
 
@@ -1097,12 +499,6 @@ void freedv_set_frames_per_burst(struct freedv *freedv, int framesperburst) {
 
 int freedv_get_mode(struct freedv *f) { return f->mode; }
 int freedv_get_test_frames(struct freedv *f) { return f->test_frames; }
-int freedv_get_speech_sample_rate(struct freedv *f) {
-  return f->speech_sample_rate;
-}
-int freedv_get_n_speech_samples(struct freedv *f) {
-  return f->n_speech_samples;
-}
 int freedv_get_modem_sample_rate(struct freedv *f) {
   return f->modem_sample_rate;
 }
@@ -1133,10 +529,6 @@ int freedv_get_total_packet_errors(struct freedv *f) {
   return f->total_packet_errors;
 }
 int freedv_get_sync(struct freedv *f) { return f->sync; }
-struct CODEC2 *freedv_get_codec2(struct freedv *f) { return f->codec2; }
-int freedv_get_bits_per_codec_frame(struct freedv *f) {
-  return f->bits_per_codec_frame;
-}
 int freedv_get_bits_per_modem_frame(struct freedv *f) {
   return f->bits_per_modem_frame;
 }
@@ -1168,44 +560,10 @@ int freedv_set_tuning_range(struct freedv *freedv, float val_fmin,
   }
 }
 
-int freedv_get_n_max_speech_samples(struct freedv *f) {
-  /* When "passing through" demod samples to the speech output
-     (e.g. no sync and squelch off) f->nin bounces around with
-     timing variations.  So we may return
-     freedv_get_n_max_modem_samples() via the speech_output[]
-     array */
-  int max_output_passthrough_samples = freedv_get_n_max_modem_samples(f);
-
-  if (max_output_passthrough_samples > f->n_speech_samples)
-    return max_output_passthrough_samples;
-  else
-    return f->n_speech_samples;
-}
-
-// Now dummy obsolete call
-int freedv_get_sync_interleaver(struct freedv *f) { return 1; }
-
-int freedv_get_sz_error_pattern(struct freedv *f) {
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode)) {
-    /* if diversity disabled callback sends error pattern for upper and lower
-     * carriers */
-    return f->sz_error_pattern * (2 - f->test_frames_diversity);
-  } else {
-    return f->sz_error_pattern;
-  }
-}
-
 // Get modem status, scatter/eye diagram for plotting, other goodies
 void freedv_get_modem_extended_stats(struct freedv *f,
                                      struct MODEM_STATS *stats) {
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_1600, f->mode))
-    fdmdv_get_demod_stats(f->fdmdv, stats);
-
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_700C, f->mode)) {
-    cohpsk_get_demod_stats(f->cohpsk, stats);
-  }
-
-  if (is_ofdm_mode(f)) {
+  if (is_ofdm_data_mode(f)) {
     // OFDM modem stats updated when demod runs, so copy last update
     // We need to avoid over writing the FFT states which are updated by a
     // different function

@@ -10,18 +10,6 @@
 #  OR:
 #  
 
-voice_test() {
-    mode=$1
-    echo -n "$mode "
-    f=$(mktemp)
-    freedv_tx $mode ../raw/ve9qrp_10s.raw $f --clip 1
-    octave_cmd="cd ../octave; 
-                t=load_raw('${f}'); 
-                mx=max(t); printf('%d ',max(t)); 
-                if (mx > 16000) && (mx < 17000) printf('PASS\n') else printf('FAIL\n') end"
-    octave-cli -qf --eval "$octave_cmd"
-}
-
 data_test() {
     mode=$1
     echo -n "$mode "
@@ -34,16 +22,12 @@ data_test() {
     octave-cli -qf --eval "$octave_cmd"
 }
 
-  voice_test "1600"
-  voice_test "700C"
-  voice_test "700D"
-  voice_test "700E"
-  data_test "datac0"
-  data_test "datac1"
-  data_test "datac3"
-  data_test "datac4"
-  data_test "datac13"
-  data_test "datac14"
+data_test "datac0"
+data_test "datac1"
+data_test "datac3"
+data_test "datac4"
+data_test "datac13"
+data_test "datac14"
 
 exit 0
 
