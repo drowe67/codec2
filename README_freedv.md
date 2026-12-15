@@ -6,7 +6,7 @@ On transmit, FreeDV converts speech to a modem signal you can send over a radio 
 
 FreeDV is available as a GUI application, an open source library (FreeDV API), and in hardware (the SM1000 FreeDV adaptor).  FreeDV is part of the Codec 2 project.
 
-This document gives an overview of the technology inside FreeDV, and some additional notes on using the FreeDV 2400A/2400B modes.
+This document gives an overview of the technology inside FreeDV.
 
 ![FreeDV mode knob](http://www.rowetel.com/images/codec2/mode_dv.jpg)
 
@@ -85,39 +85,6 @@ Notes:
 
 1. FEC was added fairly recently to FreeDV modes.  The voice codecs we use work OK at bit error rates of a few %, and packet error rates of 10%. Raw bit error rates on multipath channels often exceed 10%.  For reasonable latency (say 40ms) we need small codewords. Thus to be useful we require a FEC code that works at over 10% raw BER, has 1% output (coded) bit error rate, and a codeword of around 100 bits.  Digital voice has unusual requirements, most FEC codes are designed for data which is intolerant of any bit errors, and few operate over 10% raw BER.  Powerful FEC codes have long block lengths (1000's of bits) which leads to long latency.  However LDPC codes come close, and can also "clean up" other channel errors caused by static and interference.  The use of OFDM means we now have "room" for the extra bits required for FEC, so there is little cost in adding it, apart from latency.
 
-## FreeDV VHF Modes
-
-These modes use constant amplitude modulation like FSK or FM, and are designed for VHF and above.  However 800XA can be run over HF or VHF on a SSB radio.
-
-| Mode | Date | Codec2 | Modem | RF BW | Raw bits/s | FEC | Text bits/s |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 2400A | 2016 | 1300 | 4FSK | 5kHz | 2400 | Golay (23,12) | 50 |
-| 2400B | 2016 | 1300 | baseband/analog FM | analog FM | 2400 | Golay (23,12) | 50 |
-| 800XA | 2017 | 700C |  4FSK | 2000 | 800 | - | N |
-| FSK_LDPC | 2020 | - | 2 or 4 FSK |  user defined | user defined | LDPC | - | - |
-
-The FSK_LDPC mode is used for data, and has user defined bit rate and a variety of LDPC codes available.  It is discussed in [README_data](README_data.md)
-
-## FreeDV 2400A and 2400B modes
-
-FreeDV 2400A and FreeDV 2400B are modes designed for VHF radio. FreeDV 2400A is designed for SDR radios (it has a 5 kHz RF bandwidth), however FreeDV 2400B is designed to pass through commodity FM radios.
-
-Demos of FreeDV 2400A and 2400B:
-```
-$ ./freedv_tx 2400A ../../raw/ve9qrp_10s.raw - | ./freedv_rx 2400A - - | play -t .s16 -r 8000 -
-$ ./freedv_tx 2400B ../../raw/ve9qrp_10s.raw - | ./freedv_rx 2400B - - | play -t .s16 -r 8000 -
-```
-Note for FreeDV 2400A/2400B the modem signal sample rate is 48kHz.  To
-listen to the modem tones from FreeDV 2400B, or play them into a FM HT
-mic input:
-```
-$ ./freedv_tx 2400B ../../raw/ve9qrp_10s.raw - | play -t .s16 -r 48000 -
-```
-Simulate FreeDV 2400B passing through a 300 to 3000 Hz audio path using sox to filter:
-```
-$  ./freedv_tx 2400B ../../raw/ve9qrp_10s.raw - | sox -t .s16 -r 48000 - -t .s16 - sinc 300-3000 | ./freedv_rx 2400B - - | play -t .s16 -r 8000 -
-```
-
 ## Command lines for PER testing 700D/700E PER with clipper
 
 AWGN:
@@ -140,8 +107,6 @@ Adjust `--clip [0|1]` and `No` argument of `ch` to obtain a PER of just less tha
 1. [FreeDV 1600 specification](https://freedv.org/freedv-specification)
 1. [FreeDV 700C blog post](http://www.rowetel.com/wordpress/?p=5456)
 1. [FreeDV 700D Released blog post](http://www.rowetel.com/wordpress/?p=6103)
-1. [FreeDV 2400A blog post](http://www.rowetel.com/?p=5119)
-1. [FreeDV 2400A & 2400B](http://www.rowetel.com/?p=5219)
 1. Technical information on various modem waveforms in the [modem codec frame design spreadsheet](https://github.com/drowe67/codec2/blob/master/doc/modem_codec_frame_design.ods)
 1. [Modems for HF Digital Voice Part 1](http://www.rowetel.com/wordpress/?p=5420)
 1. [Modems for HF Digital Voice Part 2](http://www.rowetel.com/wordpress/?p=5448)

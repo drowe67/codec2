@@ -67,7 +67,7 @@ int main(int argc, char *argv[]) {
   if (argc < 4) {
   helpmsg:
     fprintf(stderr,
-            "usage: %s [options] 1600|700C|700D|700E|2400A|2400B|800XA "
+            "usage: %s [options] 1600|700C|700D|700E "
             "InputRawSpeechFile OutputModemRawFile\n"
             "\n"
             "  --clip         0|1  Clipping (compression) of modem output "
@@ -134,9 +134,6 @@ int main(int argc, char *argv[]) {
   if (!strcmp(argv[dx], "700C")) mode = FREEDV_MODE_700C;
   if (!strcmp(argv[dx], "700D")) mode = FREEDV_MODE_700D;
   if (!strcmp(argv[dx], "700E")) mode = FREEDV_MODE_700E;
-  if (!strcmp(argv[dx], "2400A")) mode = FREEDV_MODE_2400A;
-  if (!strcmp(argv[dx], "2400B")) mode = FREEDV_MODE_2400B;
-  if (!strcmp(argv[dx], "800XA")) mode = FREEDV_MODE_800XA;
   if (mode == -1) {
     fprintf(stderr, "Error in mode: %s\n", argv[dx]);
     exit(1);
@@ -166,7 +163,7 @@ int main(int argc, char *argv[]) {
   freedv_set_clip(freedv, use_clip);
   freedv_set_tx_bpf(freedv, use_txbpf);
   freedv_set_verbose(freedv, 1);
-  freedv_set_eq(freedv, true); /* for 700C/D/E & 800XA */
+  freedv_set_eq(freedv, true); /* for 700C/D/E */
 
   if (use_reliabletext) {
     reliable_text_obj = reliable_text_create();

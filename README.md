@@ -5,7 +5,7 @@ Codec 2 is an open source (LGPL 2.1) low bit rate speech codec: https://github.c
 Also included:
 
   + The FreeDV API for digital voice over radio. FreeDV is an open source digital voice protocol that integrates modems, codecs, and FEC [README_freedv](README_freedv.md)
-  + HF OFDM and FSK modems, FEC used in the FreeDV API
+  + HF OFDM modem, FEC used in the FreeDV API
   + APIs for packet data over radio [README_data](README_data.md)
 
 ## Old Code and Deprecated Features
@@ -114,8 +114,6 @@ An algorithm description can be found in `doc/codec2.pdf`. The algorithm descrip
 + `cohpsk_*` are coherent PSK (COHPSK) HF modem command line programs.
 
 + `fdmdv_*` are differential PSK HF modem command line programs (README_fdmdv).
-
-+ `fsk_*` are command line programs for a non-coherent FSK modem (README_fsk).
 
 + `ldpc_*` are LDPC encoder/decoder command line programs, based on the CML library.
 

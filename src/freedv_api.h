@@ -180,20 +180,6 @@ typedef void (*freedv_calback_error_pattern)(void *error_pattern_callback_state,
                                              short error_pattern[],
                                              int sz_error_pattern);
 
-// Protocol bits are packed MSB-first
-// Called when a frame containing protocol data is decoded
-typedef void (*freedv_callback_protorx)(void *, char *);
-// Called when a frame containing protocol data is to be sent
-typedef void (*freedv_callback_prototx)(void *, char *);
-
-// Data packet callbacks
-// Called when a packet has been received
-typedef void (*freedv_callback_datarx)(void *, unsigned char *packet,
-                                       size_t size);
-// Called when a new packet can be send
-typedef void (*freedv_callback_datatx)(void *, unsigned char *packet,
-                                       size_t *size);
-
 /*---------------------------------------------------------------------------*\
 
                                  FreeDV API functions
@@ -210,8 +196,6 @@ void freedv_close(struct freedv *freedv);
 
 void freedv_tx(struct freedv *freedv, short mod_out[], short speech_in[]);
 void freedv_comptx(struct freedv *freedv, COMP mod_out[], short speech_in[]);
-void freedv_datatx(struct freedv *f, short mod_out[]);
-int freedv_data_ntxframes(struct freedv *freedv);
 void freedv_rawdatatx(struct freedv *f, short mod_out[],
                       unsigned char *packed_payload_bits);
 void freedv_rawdatacomptx(struct freedv *f, COMP mod_out[],
@@ -227,7 +211,6 @@ int freedv_nin(struct freedv *freedv);
 int freedv_rx(struct freedv *freedv, short speech_out[], short demod_in[]);
 int freedv_shortrx(struct freedv *freedv, short speech_out[], short demod_in[],
                    float gain);
-int freedv_floatrx(struct freedv *freedv, short speech_out[], float demod_in[]);
 int freedv_comprx(struct freedv *freedv, short speech_out[], COMP demod_in[]);
 int freedv_rawdatarx(struct freedv *freedv, unsigned char *packed_payload_bits,
                      short demod_in[]);
@@ -253,14 +236,6 @@ int freedv_check_crc16_unpacked(unsigned char *unpacked_bits, int nbits);
 
 void freedv_set_callback_txt(struct freedv *freedv, freedv_callback_rx rx,
                              freedv_callback_tx tx, void *callback_state);
-void freedv_set_callback_protocol(struct freedv *freedv,
-                                  freedv_callback_protorx rx,
-                                  freedv_callback_prototx tx,
-                                  void *callback_state);
-void freedv_set_callback_data(struct freedv *freedv,
-                              freedv_callback_datarx datarx,
-                              freedv_callback_datatx datatx,
-                              void *callback_state);
 void freedv_set_test_frames(struct freedv *freedv, int test_frames);
 void freedv_set_test_frames_diversity(struct freedv *freedv,
                                       int test_frames_diversity);
@@ -279,13 +254,10 @@ void freedv_set_callback_error_pattern(struct freedv *freedv,
                                        freedv_calback_error_pattern cb,
                                        void *state);
 void freedv_set_varicode_code_num(struct freedv *freedv, int val);
-void freedv_set_data_header(struct freedv *freedv, unsigned char *header);
 void freedv_set_carrier_ampl(struct freedv *freedv, int c, float ampl);
 void freedv_set_sync(struct freedv *freedv, int sync_cmd);
 void freedv_set_verbose(struct freedv *freedv, int verbosity);
 void freedv_set_tx_bpf(struct freedv *freedv, int val);
-void freedv_set_tx_amp(struct freedv *freedv, float amp);
-void freedv_set_ext_vco(struct freedv *f, int val);
 void freedv_set_phase_est_bandwidth_mode(struct freedv *f, int val);
 void freedv_set_eq(struct freedv *f, bool val);
 void freedv_set_frames_per_burst(struct freedv *f, int framesperburst);
@@ -327,19 +299,16 @@ int freedv_get_total_packets(struct freedv *freedv);
 int freedv_get_total_packet_errors(struct freedv *freedv);
 
 int freedv_get_rx_status(struct freedv *freedv);
-void freedv_get_fsk_S_and_N(struct freedv *freedv, float *S, float *N);
 
 int freedv_get_sync(struct freedv *freedv);
 int freedv_get_sync_interleaver(struct freedv *freedv);
 
 // access to speech codec states
-struct FSK *freedv_get_fsk(struct freedv *f);
 struct CODEC2 *freedv_get_codec2(struct freedv *freedv);
 
 int freedv_get_bits_per_codec_frame(struct freedv *freedv);
 int freedv_get_bits_per_modem_frame(struct freedv *freedv);
 int freedv_get_sz_error_pattern(struct freedv *freedv);
-int freedv_get_protocol_bits(struct freedv *freedv);
 
 // dump OFDM modem config
 void freedv_ofdm_print_info(struct freedv *freedv);

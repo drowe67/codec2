@@ -137,8 +137,6 @@ set(CODEC2_SRCS
     codec2_fifo.c
     fdmdv.c
     fm.c
-    fsk.c
-    fmfsk.c
     kiss_fft.c
     kiss_fftr.c
     linreg.c
@@ -161,9 +159,6 @@ set(CODEC2_SRCS
     freedv_api.c
     freedv_1600.c
     freedv_700.c
-    freedv_fsk.c
-    freedv_vhf_framing.c
-    freedv_data_channel.c
     varicode.c
     modem_stats.c
     ofdm.c
@@ -195,7 +190,6 @@ set(CODEC2_PUBLIC_HEADERS
     codec2_cohpsk.h
     codec2_fm.h
     codec2_ofdm.h
-    fsk.h
     codec2_fifo.h
     comp.h
     modem_stats.h
@@ -276,36 +270,6 @@ target_link_libraries(freedv_data_raw_tx codec2)
 add_executable(freedv_data_raw_rx freedv_data_raw_rx.c octave.c)
 target_link_libraries(freedv_data_raw_rx codec2)
 
-add_executable(freedv_data_tx freedv_data_tx.c)
-target_link_libraries(freedv_data_tx codec2)
-
-add_executable(freedv_data_rx freedv_data_rx.c)
-target_link_libraries(freedv_data_rx codec2)
-
-add_executable(freedv_mixed_tx freedv_mixed_tx.c)
-target_link_libraries(freedv_mixed_tx codec2)
-
-add_executable(freedv_mixed_rx freedv_mixed_rx.c)
-target_link_libraries(freedv_mixed_rx codec2)
-
-add_executable(fsk_mod fsk_mod.c)
-target_link_libraries(fsk_mod codec2)
-
-add_executable(fsk_demod fsk_demod.c modem_probe.c octave.c)
-target_link_libraries(fsk_demod codec2)
-
-add_executable(fsk_get_test_bits fsk_get_test_bits.c)
-target_link_libraries(fsk_get_test_bits)
-
-add_executable(fsk_put_test_bits fsk_put_test_bits.c)
-target_link_libraries(fsk_put_test_bits codec2)
-
-add_executable(framer framer.c)
-target_link_libraries(framer)
-
-add_executable(deframer deframer.c)
-target_link_libraries(deframer)
-
 add_executable(cohpsk_mod cohpsk_mod.c)
 target_link_libraries(cohpsk_mod codec2)
 
@@ -320,12 +284,6 @@ target_link_libraries(ofdm_mod codec2)
 
 add_executable(ofdm_demod ofdm_demod.c octave.c)
 target_link_libraries(ofdm_demod codec2)
-
-add_executable(vhf_deframe_c2 vhf_deframe_c2.c)
-target_link_libraries(vhf_deframe_c2  codec2)
-
-add_executable(vhf_frame_c2 vhf_frame_c2.c)
-target_link_libraries(vhf_frame_c2  codec2)
 
 add_executable(cohpsk_demod cohpsk_demod.c octave.c)
 target_link_libraries(cohpsk_demod codec2)

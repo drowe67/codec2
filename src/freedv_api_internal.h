@@ -34,19 +34,16 @@
 #ifndef __FREEDV_API_INTERNAL__
 #define __FREEDV_API_INTERNAL__
 
+#include <stdint.h>
+
 #include "codec2_cohpsk.h"
 #include "codec2_fdmdv.h"
-#include "fmfsk.h"
 #include "freedv_api.h"
-#include "fsk.h"
 #include "varicode.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-// Fudge factors to normalise Tx power across modes
-#define NORM_PWR_FSK 0.5
 
 // identifiers for non Codec 2 Speech codecs, make sure no overlap with
 // CODEC2_XXX modes
@@ -61,14 +58,10 @@ struct freedv {
   struct CODEC2 *codec2;
   struct FDMDV *fdmdv;
   struct COHPSK *cohpsk;
-  struct FSK *fsk;
-  struct FMFSK *fmfsk;
   struct OFDM *ofdm;
   struct LDPC *ldpc;
   struct MODEM_STATS stats;  // working memory for when we call xxx_stats
                              // function for each demod
-
-  struct freedv_vhf_deframer *deframer;  // Extracts frames from VHF stream
 
   struct quisk_cfFilter *ptFilter7500to8000;  // Filters to change to/from 7500
                                               // and 8000 sps for 700 .... 700C
@@ -83,8 +76,8 @@ struct freedv {
                             // before interpolation to output usually the same
                             // as n_nom_modem_samples, except for 700C
   int modem_sample_rate;    // Caller is responsible for meeting this
-  int modem_symbol_rate;    // Useful for ext_vco operation on 2400A and 800XA
-  int speech_sample_rate;   // 8 kHz or 16 kHz (high fidelity)
+  int modem_symbol_rate;
+  int speech_sample_rate;  // 8 kHz or 16 kHz (high fidelity)
 
   int bits_per_codec_frame;
   int bits_per_modem_frame;  // number of modem payload bits in each modem frame
@@ -134,7 +127,7 @@ struct freedv {
   /* Misc
    * ---------------------------------------------------------------------------------------------*/
 
-  int *tx_bits; /* FSK modem frame under construction */
+  int *tx_bits;
   int tx_sync_bit;
   int frames;
   bool clip_en; /* non-zero for modem Tx clipping to lower PAPR */
@@ -145,8 +138,6 @@ struct freedv {
   bool squelch_en;
   int nin, nin_prev;
   int verbose;
-  int ext_vco;  /* 2400A/800XA use external VCO flag */
-  float tx_amp; /* amplitude of tx samples */
   float passthrough_gain;
 
   /* useful constants for OFDM modes
@@ -184,23 +175,6 @@ struct freedv {
                                     float amp);
   void *callback_state;
   void *callback_state_sym;
-
-  /* user defined functions to produce and consume protocol bits */
-  /* Protocol bits are packed MSB-first */
-  void (*freedv_put_next_proto)(void *callback_state, char *proto_bits_packed);
-  void (*freedv_get_next_proto)(void *callback_state, char *proto_bits_packed);
-  void *proto_callback_state;
-  int n_protocol_bits;
-
-  /* states needed for FSK LDPC */
-  float *frame_llr;
-  int frame_llr_size, frame_llr_nbits;
-  float *twoframes_llr;
-  uint8_t *twoframes_hard;
-  int fsk_ldpc_thresh1, fsk_ldpc_thresh2, fsk_ldpc_baduw_thresh;
-  int fsk_ldpc_state, fsk_ldpc_best_location, fsk_ldpc_baduw;
-  float fsk_ldpc_snr;
-  float fsk_S[2], fsk_N[2];
 };
 
 // open function for each mode
@@ -208,10 +182,6 @@ struct freedv {
 void freedv_1600_open(struct freedv *f);
 void freedv_700c_open(struct freedv *f);
 void freedv_ofdm_voice_open(struct freedv *f, char *mode);
-void freedv_2400a_open(struct freedv *f);
-void freedv_2400b_open(struct freedv *f);
-void freedv_800xa_open(struct freedv *f);
-void freedv_fsk_ldpc_open(struct freedv *f, struct freedv_advanced *adv);
 void freedv_ofdm_data_open(struct freedv *f, struct freedv_advanced *adv);
 
 // each mode has tx and rx functions in various flavours for real and complex
@@ -226,18 +196,6 @@ int freedv_comprx_700c(struct freedv *f, COMP demod_in_8kHz[]);
 void freedv_comptx_ofdm(struct freedv *f, COMP mod_out[]);
 int freedv_comp_short_rx_ofdm(struct freedv *f, void *demod_in_8kHz,
                               int demod_in_is_short, float gain);
-
-void freedv_comptx_fsk_voice(struct freedv *f, COMP mod_out[]);
-void freedv_tx_fsk_voice(struct freedv *f, short mod_out[]);
-void freedv_tx_fsk_data(struct freedv *f, short mod_out[]);
-int freedv_comprx_fsk(struct freedv *f, COMP demod_in[]);
-int freedv_floatrx(struct freedv *f, short speech_out[], float demod_in[]);
-
-void freedv_tx_fsk_ldpc_data(struct freedv *f, COMP mod_out[]);
-void freedv_tx_fsk_ldpc_data_preamble(struct freedv *f, COMP mod_out[],
-                                      int npreamble_bits,
-                                      int npreamble_samples);
-int freedv_rx_fsk_ldpc_data(struct freedv *f, COMP demod_in[]);
 
 int freedv_bits_to_speech(struct freedv *f, short speech_out[],
                           short demod_in[], int rx_status);

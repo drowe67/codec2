@@ -35,8 +35,6 @@
 #include <string.h>
 
 #include "freedv_api.h"
-#include "fsk.h"
-#include "ldpc_codes.h"
 #include "modem_stats.h"
 #include "octave.h"
 #include "ofdm_internal.h"
@@ -51,20 +49,16 @@ void INThandler(int sig) {
 
 int main(int argc, char *argv[]) {
   FILE *fin, *fout;
-  char codename[80] = "H_256_512_4";
-  struct freedv_advanced adv = {0, 2, 100, 8000, 1000, 200, codename};
+  struct freedv_advanced adv = {0};
   struct freedv *freedv;
   int nin, nbytes, nbytes_out = 0, nframes_out = 0, buf = 0;
   int mode;
   int verbose = 0, use_testframes = 0;
-  int mask = 0;
   int framesperburst = 1;
   FILE *foct = NULL;
   int quiet = 0;
   int single_line_summary = 0;
   float snr_sum = 0.0;
-  int fsk_lower = 0, fsk_upper = 0;
-  int user_fsk_lower = 0, user_fsk_upper = 0;
 
   int o = 0;
   int opt_idx = 0;
@@ -72,23 +66,15 @@ int main(int argc, char *argv[]) {
     static struct option long_opts[] = {
         {"testframes", no_argument, 0, 't'},
         {"help", no_argument, 0, 'h'},
-        {"Fs", required_argument, 0, 'f'},
-        {"Rs", required_argument, 0, 'r'},
-        {"shift", required_argument, 0, 's'},
         {"vv", no_argument, 0, 'x'},
         {"vvv", no_argument, 0, 'y'},
-        {"mask", required_argument, 0, 'k'},
         {"framesperburst", required_argument, 0, 'g'},
         {"scatter", required_argument, 0, 'c'},
         {"quiet", required_argument, 0, 'q'},
         {"singleline", no_argument, 0, 'b'},
-        {"fsk_lower", required_argument, 0, 'l'},
-        {"fsk_upper", required_argument, 0, 'u'},
-        {"code", required_argument, 0, 'o'},
-        {"listcodes", no_argument, 0, 'i'},
         {0, 0, 0, 0}};
 
-    o = getopt_long(argc, argv, "bf:hm:qr:tvx", long_opts, &opt_idx);
+    o = getopt_long(argc, argv, "bhqtvx", long_opts, &opt_idx);
 
     switch (o) {
       case 'b':
@@ -98,32 +84,8 @@ int main(int argc, char *argv[]) {
         foct = fopen(optarg, "wt");
         assert(foct != NULL);
         break;
-      case 'f':
-        adv.Fs = atoi(optarg);
-        break;
-      case 'k':
-        mask = 1;
-        adv.tone_spacing = atoi(optarg);
-        break;
-      case 'm':
-        adv.M = atoi(optarg);
-        break;
-      case 'l':
-        fsk_lower = atoi(optarg);
-        user_fsk_lower = 1;
-        break;
-      case 'u':
-        fsk_upper = atoi(optarg);
-        user_fsk_upper = 1;
-        break;
       case 'q':
         quiet = 1;
-        break;
-      case 'r':
-        adv.Rs = atoi(optarg);
-        break;
-      case 's':
-        adv.tone_spacing = atoi(optarg);
         break;
       case 'g':
         framesperburst = atoi(optarg);
@@ -140,17 +102,6 @@ int main(int argc, char *argv[]) {
       case 'y':
         verbose = 3;
         break;
-      case 'o':
-        if (ldpc_codes_find(optarg) == -1) {
-          fprintf(stderr, "%s not found, try --listcodes\n", optarg);
-          exit(1);
-        }
-        strcpy(codename, optarg);
-        break;
-      case 'i':
-        ldpc_codes_list();
-        exit(0);
-        break;
       case 'h':
       case '?':
         goto helpmsg;
@@ -163,7 +114,7 @@ int main(int argc, char *argv[]) {
   helpmsg:
     fprintf(
         stderr,
-        "\nusage: %s [options] FSK_LDPC|DATAC0|... InputModemSpeechFile "
+        "\nusage: %s [options] DATAC0|DATAC1|... InputModemSpeechFile "
         "BinaryDataFile\n"
         "  -v or --vv              verbose options\n"
         "  --testframes            count raw and coded errors in testframes "
@@ -174,20 +125,7 @@ int main(int argc, char *argv[]) {
         "(Octave text file format)\n"
         "  --singleline            single line summary at end of test, used "
         "for logging\n"
-        "  --quiet\n"
-        "\n"
-        "For FSK_LDPC only:\n\n"
-        "  -m          2|4       number of FSK tones\n"
-        "  --Fs        FreqHz    sample rate (default 8000)\n"
-        "  --Rs        FreqHz    symbol rate (default 100)\n"
-        "  --mask      shiftHz   Use \"mask\" freq estimator (default is "
-        "\"peak\" estimator)\n\n"
-        "  --shift     FreqHz    shift between tones (default 200)\n"
-        " --fsk_lower  freq      lower limit of freq estimator (default 0)\n"
-        " --fsk_upper  freq      upper limit of freq estimator (default Fs/2)\n"
-        "  --code      CodeName  LDPC code (defaults (512,256)\n"
-        "  --listcodes           list available LDPC codes\n"
-        "\n",
+        "  --quiet\n\n",
         argv[0]);
 
     fprintf(stderr,
@@ -203,8 +141,6 @@ int main(int argc, char *argv[]) {
   }
 
   mode = -1;
-  if (!strcmp(argv[dx], "FSK_LDPC") || !strcmp(argv[dx], "fsk_ldpc"))
-    mode = FREEDV_MODE_FSK_LDPC;
   if (!strcmp(argv[dx], "DATAC0") || !strcmp(argv[dx], "datac0"))
     mode = FREEDV_MODE_DATAC0;
   if (!strcmp(argv[dx], "DATAC1") || !strcmp(argv[dx], "datac1"))
@@ -240,18 +176,7 @@ int main(int argc, char *argv[]) {
     exit(1);
   }
 
-  if (mode == FREEDV_MODE_FSK_LDPC) {
-    freedv = freedv_open_advanced(mode, &adv);
-    struct FSK *fsk = freedv_get_fsk(freedv);
-    fsk_set_freq_est_alg(fsk, mask);
-
-    /* optionally set freq estimator limits */
-    if (!user_fsk_lower) fsk_lower = 0;
-    if (!user_fsk_upper) fsk_upper = adv.Fs / 2;
-    fprintf(stderr, "Setting estimator limits to %d to %d Hz.\n", fsk_lower,
-            fsk_upper);
-    fsk_set_freq_est_limits(fsk, fsk_lower, fsk_upper);
-  } else if (mode == FREEDV_MODE_DATA_CUSTOM) {
+  if (mode == FREEDV_MODE_DATA_CUSTOM) {
     // demonstrate custom OFDM raw data modes
     struct OFDM_CONFIG ofdm_config;
     ofdm_init_mode("datac14", &ofdm_config);
@@ -276,13 +201,6 @@ int main(int argc, char *argv[]) {
   freedv_set_verbose(freedv, verbose);
   freedv_set_test_frames(freedv, use_testframes);
   freedv_set_frames_per_burst(freedv, framesperburst);
-
-  if (mode == FREEDV_MODE_FSK_LDPC) {
-    struct FSK *fsk = freedv_get_fsk(freedv);
-    if (!quiet)
-      fprintf(stderr, "Nbits: %d N: %d Ndft: %d\n", fsk->Nbits, fsk->N,
-              fsk->Ndft);
-  }
 
   /* for streaming bytes it's much easier use the modes that have a multiple
    * of 8 payload bits/frame */
