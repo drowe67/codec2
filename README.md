@@ -7,7 +7,6 @@ Also included:
   + The FreeDV API for digital voice over radio. FreeDV is an open source digital voice protocol that integrates modems, codecs, and FEC [README_freedv](README_freedv.md)
   + HF OFDM and FSK modems, FEC used in the FreeDV API
   + APIs for packet data over radio [README_data](README_data.md)
-  + An STM32 embedded version of FreeDV 1600/700D/700E for the [SM1000](stm32/README.md)
 
 ## Old Code and Deprecated Features
 
@@ -17,7 +16,6 @@ We are currently conducting a major re-development of Codec 2, new speech coding
 1. FreeDV 1600, 700C, 700D, 700E, 2020.
 1. Codec 2 modes with the exception of Codec 2 3200 for M17.
 1. Our fork of LPCNet.
-1. The stm32/SM1000 firmware (paused until new modes available).
 
 The code supporting these modes won't be going away any time soon (and we will continue to include any modes/code in popular use), but we have chosen not to actively develop it at this time.
 
@@ -194,7 +192,6 @@ doc         - documentation
 octave      - Octave scripts used to support ctests
 src         - C source code for Codec 2, FDMDV modem, COHPSK modem, FreeDV API
 raw         - speech files in raw format (16 bits signed linear 8 kHz)
-stm32       - STM32F4 microcontroller and SM1000 FreeDV Adaptor support
 unittest    - Code to perform and support testing. Part of Debug build.
 wav         - speech files in wave file format
 ```

@@ -408,7 +408,7 @@ int freedv_comprx_700c(struct freedv *f, COMP demod_in_8kHz[]) {
 /*
   OFDM demod function that can support complex (float) or real (short)
   samples.  The real short samples are useful for low memory platforms such as
-  the SM1000.
+  microcontrollers.
 */
 
 int freedv_comp_short_rx_ofdm(struct freedv *f, void *demod_in_8kHz,
