@@ -53,7 +53,7 @@
 /* The API version number.  The first version is 10.  Increment if the API
    changes in a way that would require changes by the API user. */
 
-#define VERSION 16
+#define VERSION 17
 
 /*
   Version 10   Initial version August 2, 2015.
@@ -75,6 +75,10 @@
 
   Version 16   April 2024, added field to struct freedv_advanced to support
                FREEDV_MODE_DATA_CUSTOM
+
+  Version 17   December 2026, codec2 2.0.0: removed the voice modes, VHF modes,
+               FSK_LDPC and the voice API; struct freedv_advanced now has
+               only the DATA_CUSTOM config field
  */
 
 char *ofdm_statemode[] = {"search", "trial", "synced"};
@@ -96,9 +100,7 @@ char *rx_sync_flags_to_text[] = {"----", "---T", "--S-", "--ST", "-B--", "-B-T",
 \*---------------------------------------------------------------------------*/
 
 struct freedv *freedv_open(int mode) {
-  // defaults for those modes that support the use of adv
-  struct freedv_advanced adv = {0,    2,   100,           8000,
-                                1000, 200, "H_256_512_4", NULL};
+  struct freedv_advanced adv = {NULL};
   return freedv_open_advanced(mode, &adv);
 }
 
