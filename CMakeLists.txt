@@ -2,8 +2,6 @@
 # Codec2 - open source communications quality speech codec
 #
 # CMake configuration contributed by Richard Shaw (KF5OIM)
-# Please report questions, comments, problems, or patches to the freetel
-# mailing list: https://lists.sourceforge.net/lists/listinfo/freetel-codec2
 #
 
 # Note: this has to be at the beginning of the file in order for CMake to 
