@@ -15,7 +15,6 @@
 #include <stdlib.h>
 
 #include "filter.h"
-#include "filter_coef.h"
 
 #define N 159 /* processing buffer size  (odd number deliberate) */
 #define CENTRE 1500.0

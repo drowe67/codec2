@@ -4,8 +4,7 @@
   AUTHOR......: David Rowe
   DATE CREATED: May 2015
 
-  fdmdv_freq_shift_coh() extracted from codec2-dev cohpsk.c to remove
-  codec2-dev dependency from the ch channel simulation tool.
+  Frequency shift function used by the ch channel simulation tool.
 
 \*---------------------------------------------------------------------------*/
 

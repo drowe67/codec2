@@ -281,15 +281,6 @@ int check_lsp_order(float lsp[], int order) {
   return swaps;
 }
 
-void force_min_lsp_dist(float lsp[], int order) {
-  int i;
-
-  for (i = 1; i < order; i++)
-    if ((lsp[i] - lsp[i - 1]) < 0.01) {
-      lsp[i] += 0.01;
-    }
-}
-
 /*---------------------------------------------------------------------------*\
 
    lpc_post_filter()
@@ -857,25 +848,6 @@ void bw_expand_lsps(float lsp[], int order, float min_sep_low,
   for (i = 4; i < order; i++) {
     if (lsp[i] - lsp[i - 1] < min_sep_high * (PI / 4000.0))
       lsp[i] = lsp[i - 1] + min_sep_high * (PI / 4000.0);
-  }
-}
-
-void bw_expand_lsps2(float lsp[], int order) {
-  int i;
-
-  for (i = 1; i < 4; i++) {
-    if ((lsp[i] - lsp[i - 1]) < 100.0 * (PI / 4000.0))
-      lsp[i] = lsp[i - 1] + 100.0 * (PI / 4000.0);
-  }
-
-  /* As quantiser gaps increased, larger BW expansion was required
-     to prevent twinkly noises.  This may need more experiment for
-     different quanstisers.
-  */
-
-  for (i = 4; i < order; i++) {
-    if (lsp[i] - lsp[i - 1] < 200.0 * (PI / 4000.0))
-      lsp[i] = lsp[i - 1] + 200.0 * (PI / 4000.0);
   }
 }
 

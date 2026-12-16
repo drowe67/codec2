@@ -4,8 +4,8 @@
   AUTHOR......: David Rowe
   DATE CREATED: May 2015
 
-  Minimal header for ch channel simulation tool - extracted from codec2-dev
-  cohpsk to remove codec2-dev dependency.
+  Header for the frequency shift function used by the ch channel simulation
+  tool.
 
 \*---------------------------------------------------------------------------*/
 

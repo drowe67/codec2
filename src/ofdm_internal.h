@@ -247,7 +247,6 @@ struct OFDM {
   bool phase_est_en;
   bool tx_bpf_en;
   bool rx_bpf_en;
-  bool dpsk_en;
   bool postambledetectoren; /* allows us to optionally disable the postamble
                                detector */
 
@@ -279,7 +278,6 @@ void ofdm_rand(uint16_t[], int);
 void ofdm_rand_seed(uint16_t r[], int n, uint64_t seed);
 void ofdm_generate_payload_data_bits(uint8_t data_bits[], int n);
 void ofdm_generate_preamble(struct OFDM *ofdm, COMP *tx_preamble, int seed);
-int ofdm_get_phase_est_bandwidth_mode(struct OFDM *);
 void ofdm_set_phase_est_bandwidth_mode(struct OFDM *, int);
 void ofdm_clip(complex float tx[], float clip_thresh, int n);
 void ofdm_hilbert_clipper(struct OFDM *ofdm, complex float *tx, size_t n);
