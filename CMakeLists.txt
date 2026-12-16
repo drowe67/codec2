@@ -14,7 +14,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "10.9" CACHE STRING "Minimum OS X deployment ver
 cmake_minimum_required(VERSION 3.13)
 project(CODEC2
   VERSION 2.0.0
-  DESCRIPTION "Next-Generation Digital Voice for Two-Way Radio"
+  DESCRIPTION "Open source communications quality speech codec"
   HOMEPAGE_URL "https://github.com/drowe67/codec2"
   LANGUAGES C
   )
@@ -174,10 +174,6 @@ add_subdirectory(src)
 add_subdirectory(demo)
 
 if(UNITTEST)
-    # Pthread Library
-    find_package(Threads REQUIRED)
-    message(STATUS "Threads library flags: ${CMAKE_THREAD_LIBS_INIT}")
-
     add_subdirectory(unittest)
 endif(UNITTEST)
 
@@ -190,7 +186,7 @@ else()
 endif()
 message(STATUS "Libraries linked: " ${CMAKE_REQUIRED_LIBRARIES})
 
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Next-Generation Digital Voice for Two-Way Radio")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Open source communications quality speech codec")
 set(CPACK_PACKAGE_VENDOR "CMake")
 set(CPACK_PACKAGE_DESCRIPTION_FILE "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/COPYING")
@@ -276,12 +272,6 @@ if(UNITTEST)
     add_test(NAME test_freedv_get_hash
              COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/thash")
 
-if(UNIX) # Uses pthreads
-     add_test(NAME test_fifo
-             COMMAND $<TARGET_FILE:tfifo>
-             )
-endif()
-
     # Basic sanity check of Quisk complex band pass filter.  Note complex filtering cosw(wn) gives
     # just the +ve freq exp(jwn) so output power is 0.5 input power
     add_test(NAME test_quisk_filter
@@ -302,8 +292,6 @@ endif()
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave; CTEST_ONE_STUFFING=1 octave-cli -qf ldpcut.m")
              set_tests_properties(test_CML_ldpcut_one_stuffing PROPERTIES PASS_REGULAR_EXPRESSION "Ferrs: 0")
 
-    # Golay (23,11) unit tests
-
     # check channel simulator measures correct Peak to Average Power Ratio (about 0dB) with a sine wave input signal
     add_test(NAME test_ch_papr
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR};
@@ -319,35 +307,13 @@ endif()
              set_tests_properties(test_codec2_700c_octave_port PROPERTIES PASS_REGULAR_EXPRESSION "fails: 0")
 
     # -------------------------------------------------------------------------
-    #                                FDMDV Modem
-    # -------------------------------------------------------------------------
-
-    # -------------------------------------------------------------------------
-    #                                COHPSK Modem
-    # -------------------------------------------------------------------------
-
-    # -------------------------------------------------------------------------
     #                                OFDM Modem
     # -------------------------------------------------------------------------
-
-    add_test(NAME test_OFDM_qam16
-             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tqam16")
 
     add_test(NAME test_OFDM_modem_octave_port
              COMMAND sh -c "PATH_TO_TOFDM=${CMAKE_CURRENT_BINARY_DIR}/unittest/tofdm DISPLAY=\"\" octave-cli --no-gui -qf ${CMAKE_CURRENT_SOURCE_DIR}/octave/tofdm.m"
              WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/octave)
              set_tests_properties(test_OFDM_modem_octave_port PROPERTIES PASS_REGULAR_EXPRESSION "fails: 0")
-
-    add_test(NAME test_OFDM_modem_octave_port_Nc_31
-             COMMAND sh -c "NC=31 PATH_TO_TOFDM=${CMAKE_CURRENT_BINARY_DIR}/unittest/tofdm DISPLAY=\"\" octave-cli --no-gui -qf ${CMAKE_CURRENT_SOURCE_DIR}/octave/tofdm.m"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/octave)
-             set_tests_properties(test_OFDM_modem_octave_port_Nc_31 PROPERTIES PASS_REGULAR_EXPRESSION "fails: 0")
-
-    add_test(NAME test_OFDM_modem_octave_qam16_uncoded
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
-                            echo \"ofdm_tx('test_qam16.raw','qam16c1',3,12,'awgn','bursts',3); ofdm_rx('test_qam16.raw','qam16c1', 'passber', 0.05, 'packetsperburst', 1); quit\" |
-                            DISPLAY=\"\" octave-cli")
-             set_tests_properties(test_OFDM_modem_octave_qam16_uncoded PROPERTIES PASS_REGULAR_EXPRESSION "Pass")
 
     add_test(NAME test_OFDM_modem_esno_est_octave
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
@@ -719,7 +685,6 @@ endif(NOT APPLE)
         test_CML_ldpcut
         test_CML_ldpcut_one_stuffing
         test_OFDM_modem_octave_port
-        test_OFDM_modem_octave_port_Nc_31
         test_OFDM_modem_octave_datac0_mpp_coded
         test_OFDM_modem_datac0_octave_burst
         test_OFDM_modem_datac1_octave

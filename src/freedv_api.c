@@ -467,7 +467,7 @@ void freedv_set_verbose(struct freedv *f, int verbosity) {
 
   Extended control of sync state machines for OFDM modes.
 
-  Ensure this is called in the same thread as freedv_rx().
+  Ensure this is called in the same thread as freedv_rawdatarx().
 
 \*---------------------------------------------------------------------------*/
 

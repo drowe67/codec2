@@ -55,25 +55,6 @@ void ofdm_init_mode(char mode[], struct OFDM_CONFIG *config) {
 
   if (strcmp(mode, "700D") == 0) {
     /* 700D waveform, kept as a test configuration for the OFDM modem */
-  } else if (strcmp(mode, "qam16") == 0) {
-    /* not in use yet */
-    config->ns = 5;
-    config->np = 5;
-    config->tcp = 0.004;
-    config->ts = 0.016;
-    config->nc = 33;
-    config->bps = 4;
-    config->txtbits = 0;
-    config->nuwbits = 15 * 4;
-    config->bad_uw_errors = 5;
-    config->ftwindowwidth = 32;
-    config->state_machine = "data";
-    config->amp_est_mode = 1;
-    config->tx_bpf_en = false;
-    config->clip_en = false;
-    config->data_mode = "streaming";
-    config->tx_bpf_proto = NULL;
-    config->tx_bpf_proto_n = 0;
   } else if (strcmp(mode, "datac0") == 0) {
     config->ns = 5;
     config->np = 4;

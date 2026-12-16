@@ -76,12 +76,6 @@ static void ofdm_demod_core(struct OFDM *, int *);
 static const complex float qpsk[] = {1.0f + 0.0f * I, 0.0f + 1.0f * I,
                                      0.0f - 1.0f * I, -1.0f + 0.0f * I};
 
-static const complex float qam16[] = {
-    1.0f + 1.0f * I,  1.0f + 3.0f * I,  3.0f + 1.0f * I,  3.0f + 3.0f * I,
-    1.0f - 1.0f * I,  1.0f - 3.0f * I,  3.0f - 1.0f * I,  3.0f - 3.0f * I,
-    -1.0f + 1.0f * I, -1.0f + 3.0f * I, -3.0f + 1.0f * I, -3.0f + 3.0f * I,
-    -1.0f - 1.0f * I, -1.0f - 3.0f * I, -3.0f - 1.0f * I, -3.0f - 3.0f * I};
-
 /*
  * These pilots are compatible with Octave version
  */
@@ -117,34 +111,6 @@ void qpsk_demod(complex float symbol, int *bits) {
 
   bits[0] = crealf(rotate) <= 0.0f;
   bits[1] = cimagf(rotate) <= 0.0f;
-}
-
-complex float qam16_mod(int *bits) {
-  return qam16[(bits[3] << 3) | (bits[2] << 2) | (bits[1] << 1) | bits[0]];
-}
-
-void qam16_demod(complex float symbol, int *bits) {
-  float dist[16];
-  int i;
-
-  for (i = 0; i < 16; i++) {
-    dist[i] = cnormf(symbol - qam16[i]);
-  }
-
-  int row = 0;
-  float mdist = 10000.0f;
-
-  for (i = 0; i < 16; i++) {
-    if (dist[i] < mdist) {
-      mdist = dist[i];
-      row = i;
-    }
-  }
-
-  bits[0] = row & 1;
-  bits[1] = (row >> 1) & 1;
-  bits[2] = (row >> 2) & 1;
-  bits[3] = (row >> 3) & 1;
 }
 
 /*
