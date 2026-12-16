@@ -1,5 +1,5 @@
 #
-# Codec2 - Next-Generation Digital Voice for Two-Way Radio
+# Codec2 - open source communications quality speech codec
 #
 # CMake configuration contributed by Richard Shaw (KF5OIM)
 # Please report questions, comments, problems, or patches to the freetel
