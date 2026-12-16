@@ -133,7 +133,6 @@ set(CODEC2_SRCS
     codec2.c
     codec2_fft.c
     codec2_fifo.c
-    fm.c
     kiss_fft.c
     kiss_fftr.c
     linreg.c
@@ -163,23 +162,16 @@ set(CODEC2_SRCS
     filter.c
     HRA_112_112.c
     HRA_56_56.c
-    HRAb_396_504.c
-    H_256_768_22.c
     H_256_512_4.c
-    HRAa_1536_512.c
     H_128_256_5.c
-    H_2064_516_sparse.c
     H_4096_8192_3d.c
-    H_16200_9720.c
     H_1024_2048_4f.c
-    H_212_158.c
     ldpc_codes.c
     lpcnet_freq.c
 )
 
 set(CODEC2_PUBLIC_HEADERS
     codec2.h
-    codec2_fm.h
     codec2_ofdm.h
     codec2_fifo.h
     comp.h
@@ -256,8 +248,6 @@ target_link_libraries(ofdm_demod codec2)
 
 add_executable(ch ch.c ch_fdmdv.c)
 target_link_libraries(ch codec2)
-
-add_executable(tollr tollr.c)
 
 add_executable(ldpc_noise ldpc_noise.c)
 target_link_libraries(ldpc_noise m)

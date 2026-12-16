@@ -36,9 +36,6 @@ void dump_off();
 
 void dump_Sn(int m_pitch, float Sn[]);
 void dump_Sw(COMP Sw[]);
-void dump_Sw_(COMP Sw_[]);
-void dump_Ew(COMP Ew[]);
-void dump_softdec(float *softdec, int n);
 
 /* amplitude modelling */
 
@@ -48,28 +45,21 @@ void dump_Pwn(COMP Pw[]);
 void dump_Pw(float Pw[]);
 void dump_Rw(float Rw[]);
 void dump_lsp(float lsp[]);
-void dump_weights(float w[], int ndim);
 void dump_lsp_(float lsp_[]);
-void dump_mel(float mel[], int order);
-void dump_mel_indexes(int mel_indexes[], int order);
 void dump_ak(float ak[], int order);
 void dump_ak_(float ak[], int order);
 void dump_E(float E);
-void dump_lpc_snr(float snr);
 
 /* phase modelling */
 
 void dump_snr(float snr);
 void dump_phase(float phase[], int L);
-void dump_phase_(float phase[], int L);
-void dump_hephase(int ind[], int dim);
 
 /* NLP states */
 
 void dump_sq(int m_pitch, float sq[]);
 void dump_dec(COMP Fw[]);
 void dump_Fw(COMP Fw[]);
-void dump_e(float e_hz[]);
 #if 0
 void dump_Rk(float Rk[]);
 #endif

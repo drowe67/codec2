@@ -40,10 +40,8 @@ extern void quisk_ccfFilter(complex float *, complex float *, int,
                             struct quisk_cfFilter *);
 
 extern float filtP400S600[100];
-extern float filtP550S750[160];
 extern float filtP650S900[100];
 extern float filtP900S1100[100];
 extern float filtP200S400[100];
-extern float quiskFilt120t480[480];
 
 #endif

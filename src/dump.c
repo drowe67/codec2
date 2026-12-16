@@ -145,59 +145,6 @@ void dump_Sw(COMP Sw[]) {
   fprintf(fsw, "\n");
 }
 
-void dump_Sw_(COMP Sw_[]) {
-  int i;
-  char s[MAX_STR + 8];
-
-  if (!dumpon) return;
-
-  if (fsw_ == NULL) {
-    sprintf(s, "%s_sw_.txt", prefix);
-    fsw_ = fopen(s, "wt");
-    assert(fsw_ != NULL);
-  }
-
-  for (i = 0; i < FFT_ENC / 2; i++)
-    fprintf(
-        fsw_, "%f\t",
-        10.0 * log10(Sw_[i].real * Sw_[i].real + Sw_[i].imag * Sw_[i].imag));
-  fprintf(fsw_, "\n");
-}
-
-void dump_Ew(COMP Ew[]) {
-  int i;
-  char s[MAX_STR + 7];
-
-  if (!dumpon) return;
-
-  if (few == NULL) {
-    sprintf(s, "%s_ew.txt", prefix);
-    few = fopen(s, "wt");
-    assert(few != NULL);
-  }
-
-  for (i = 0; i < FFT_ENC / 2; i++)
-    fprintf(few, "%f\t",
-            10.0 * log10(Ew[i].real * Ew[i].real + Ew[i].imag * Ew[i].imag));
-  fprintf(few, "\n");
-}
-
-void dump_softdec(float *softdec, int n) {
-  int i;
-  char s[MAX_STR + 12];
-
-  if (!dumpon) return;
-
-  if (fsoftdec == NULL) {
-    sprintf(s, "%s_softdec.txt", prefix);
-    fsoftdec = fopen(s, "wt");
-    assert(fsoftdec != NULL);
-  }
-
-  for (i = 0; i < n; i++) fprintf(fsoftdec, "%f\t", softdec[i]);
-  fprintf(fsoftdec, "\n");
-}
-
 void dump_model(MODEL *model) {
   int l;
   char s[MAX_STR + 10];
@@ -275,39 +222,6 @@ void dump_phase(float phase[], int L) {
   fprintf(fphase, "\n");
 }
 
-void dump_phase_(float phase_[], int L) {
-  int l;
-  char s[MAX_STR + 11];
-
-  if (!dumpon) return;
-
-  if (fphase_ == NULL) {
-    sprintf(s, "%s_phase_.txt", prefix);
-    fphase_ = fopen(s, "wt");
-    assert(fphase_ != NULL);
-  }
-
-  for (l = 1; l <= L; l++) fprintf(fphase_, "%f\t", phase_[l]);
-  for (l = L + 1; l < MAX_AMP; l++) fprintf(fphase_, "%f\t", 0.0);
-  fprintf(fphase_, "\n");
-}
-
-void dump_hephase(int ind[], int dim) {
-  int m;
-  char s[MAX_STR + 12];
-
-  if (!dumpon) return;
-
-  if (fhephase == NULL) {
-    sprintf(s, "%s_hephase.txt", prefix);
-    fhephase = fopen(s, "wt");
-    assert(fhephase != NULL);
-  }
-
-  for (m = 0; m < dim; m++) fprintf(fhephase, "%d\t", ind[m]);
-  fprintf(fhephase, "\n");
-}
-
 void dump_snr(float snr) {
   char s[MAX_STR + 8];
 
@@ -320,20 +234,6 @@ void dump_snr(float snr) {
   }
 
   fprintf(fsnr, "%f\n", snr);
-}
-
-void dump_lpc_snr(float snr) {
-  char s[MAX_STR + 12];
-
-  if (!dumpon) return;
-
-  if (flpcsnr == NULL) {
-    sprintf(s, "%s_lpc_snr.txt", prefix);
-    flpcsnr = fopen(s, "wt");
-    assert(flpcsnr != NULL);
-  }
-
-  fprintf(flpcsnr, "%f\n", snr);
 }
 
 /* Pw "before" post filter so we can plot before and after */
@@ -386,22 +286,6 @@ void dump_Rw(float Rw[]) {
   fprintf(frw, "\n");
 }
 
-void dump_weights(float w[], int order) {
-  int i;
-  char s[MAX_STR + 12];
-
-  if (!dumpon) return;
-
-  if (fweights == NULL) {
-    sprintf(s, "%s_weights.txt", prefix);
-    fweights = fopen(s, "wt");
-    assert(fweights != NULL);
-  }
-
-  for (i = 0; i < order; i++) fprintf(fweights, "%f\t", w[i]);
-  fprintf(fweights, "\n");
-}
-
 void dump_lsp(float lsp[]) {
   int i;
   char s[MAX_STR + 8];
@@ -432,38 +316,6 @@ void dump_lsp_(float lsp_[]) {
 
   for (i = 0; i < 10; i++) fprintf(flsp_, "%f\t", lsp_[i]);
   fprintf(flsp_, "\n");
-}
-
-void dump_mel(float mel[], int order) {
-  int i;
-  char s[MAX_STR + 8];
-
-  if (!dumpon) return;
-
-  if (fmel == NULL) {
-    sprintf(s, "%s_mel.txt", prefix);
-    fmel = fopen(s, "wt");
-    assert(fmel != NULL);
-  }
-
-  for (i = 0; i < order; i++) fprintf(fmel, "%f\t", mel[i]);
-  fprintf(fmel, "\n");
-}
-
-void dump_mel_indexes(int mel_indexes[], int order) {
-  int i;
-  char s[MAX_STR + 16];
-
-  if (!dumpon) return;
-
-  if (fmel_indexes == NULL) {
-    sprintf(s, "%s_mel_indexes.txt", prefix);
-    fmel_indexes = fopen(s, "wt");
-    assert(fmel_indexes != NULL);
-  }
-
-  for (i = 0; i < order; i++) fprintf(fmel_indexes, "%d\t", mel_indexes[i]);
-  fprintf(fmel_indexes, "\n");
 }
 
 void dump_ak(float ak[], int order) {
@@ -512,24 +364,6 @@ void dump_Fw(COMP Fw[]) {
 
   for (i = 0; i < 256; i++) fprintf(ffw, "%f\t", Fw[i].real);
   fprintf(ffw, "\n");
-}
-
-void dump_e(float e_hz[]) {
-  int i;
-  char s[MAX_STR + 6];
-
-  if (!dumpon) return;
-
-  if (fe == NULL) {
-    sprintf(s, "%s_e.txt", prefix);
-    fe = fopen(s, "wt");
-    assert(fe != NULL);
-  }
-
-  for (i = 0; i < 500 / 2; i++) fprintf(fe, "%f\t", e_hz[i]);
-  fprintf(fe, "\n");
-  for (i = 500 / 2; i < 500; i++) fprintf(fe, "%f\t", e_hz[i]);
-  fprintf(fe, "\n");
 }
 
 void dump_sq(int m_pitch, float sq[]) {

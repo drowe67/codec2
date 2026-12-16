@@ -252,8 +252,7 @@ struct OFDM *ofdm_create(const struct OFDM_CONFIG *config) {
   /* basic sanity checks */
   assert((int)floorf(ofdm->fs / ofdm->rs) == ofdm->m);
   assert(!strcmp(ofdm->state_machine, "voice1") ||
-         !strcmp(ofdm->state_machine, "data") ||
-         !strcmp(ofdm->state_machine, "voice2"));
+         !strcmp(ofdm->state_machine, "data"));
   assert(ofdm->nuwbits <= MAX_UW_BITS);
 
   /* Copy constants into states */
@@ -527,7 +526,6 @@ struct OFDM *ofdm_create(const struct OFDM_CONFIG *config) {
 
   ofdm->timing_norm = ofdm->samplespersymbol * acc;
   ofdm->clock_offset_counter = 0;
-  ofdm->dpsk_en = false;
 
   if (strlen(ofdm->data_mode)) {
     ofdm->tx_preamble = (COMP *)malloc(sizeof(COMP) * ofdm->samplesperframe);
@@ -1031,9 +1029,6 @@ void ofdm_txframe(struct OFDM *ofdm, complex float *tx,
       /* copy in the Nc complex data symbols with [0 Nc 0] or (Nc + 2) total */
       for (j = 1; j < (ofdm->nc + 1); j++) {
         aframe[r][j] = tx_sym_lin[s++];
-        if (ofdm->dpsk_en == true) {
-          aframe[r][j] *= aframe[r - 1][j];
-        }
       }
     }
   }
@@ -1126,10 +1121,6 @@ void ofdm_set_timing_enable(struct OFDM *ofdm, bool val) {
   }
 }
 
-int ofdm_get_phase_est_bandwidth_mode(struct OFDM *ofdm) {
-  return ofdm->phase_est_bandwidth_mode; /* int version of enum */
-}
-
 void ofdm_set_phase_est_bandwidth_mode(struct OFDM *ofdm, int val) {
   assert((val == AUTO_PHASE_EST) || (val == LOCKED_PHASE_EST));
   ofdm->phase_est_bandwidth_mode = val;
@@ -1143,10 +1134,6 @@ void ofdm_set_phase_est_enable(struct OFDM *ofdm, bool val) {
   ofdm->phase_est_en = val;
 }
 
-void ofdm_set_off_est_hz(struct OFDM *ofdm, float val) {
-  ofdm->foff_est_hz = val;
-}
-
 void ofdm_set_tx_bpf(struct OFDM *ofdm, bool val) {
   if (val == true) {
     if (ofdm->tx_bpf == NULL) allocate_tx_bpf(ofdm);
@@ -1158,8 +1145,6 @@ void ofdm_set_tx_bpf(struct OFDM *ofdm, bool val) {
     ofdm->tx_bpf_en = false;
   }
 }
-
-void ofdm_set_dpsk(struct OFDM *ofdm, bool val) { ofdm->dpsk_en = val; }
 
 // select burst mode, and set packets per burst
 void ofdm_set_packets_per_burst(struct OFDM *ofdm, int packetsperburst) {
@@ -1879,15 +1864,8 @@ static void ofdm_demod_core(struct OFDM *ofdm, int *rx_bits) {
      */
     for (i = 1; i < (ofdm->nc + 1); i++) {
       if (ofdm->phase_est_en == true) {
-        if (ofdm->dpsk_en == true) {
-          /* differential detection, using pilot as reference at start of frame
-           */
-          rx_corr = ofdm->rx_sym[rr + 2][i] *
-                    cmplxconj(cargf(ofdm->rx_sym[rr + 1][i]));
-        } else {
-          /* regular coherent detection */
-          rx_corr = ofdm->rx_sym[rr + 2][i] * cmplxconj(aphase_est_pilot[i]);
-        }
+        /* coherent detection */
+        rx_corr = ofdm->rx_sym[rr + 2][i] * cmplxconj(aphase_est_pilot[i]);
       } else {
         rx_corr = ofdm->rx_sym[rr + 2][i];
       }
@@ -2214,57 +2192,6 @@ void ofdm_sync_state_machine_data_burst(struct OFDM *ofdm, uint8_t *rx_uw) {
   ofdm->sync_state = next_state;
 }
 
-void ofdm_sync_state_machine_voice2(struct OFDM *ofdm, uint8_t *rx_uw) {
-  int i;
-
-  State next_state = ofdm->sync_state;
-
-  ofdm->sync_start = false;
-  ofdm->sync_end = false;
-
-  if (ofdm->sync_state == search) {
-    if (ofdm->timing_valid) {
-      ofdm->frame_count = 0;
-      ofdm->sync_counter = 0;
-      ofdm->sync_start = true;
-      ofdm->clock_offset_counter = 0;
-      next_state = trial;
-    }
-  }
-
-  if ((ofdm->sync_state == synced) || (ofdm->sync_state == trial)) {
-    ofdm->frame_count++;
-
-    ofdm->uw_errors = 0;
-    for (i = 0; i < ofdm->nuwbits; i++) {
-      ofdm->uw_errors += ofdm->tx_uw[i] ^ rx_uw[i];
-    }
-
-    if (ofdm->sync_state == trial) {
-      if (ofdm->uw_errors <= ofdm->bad_uw_errors)
-        next_state = synced;
-      else
-        next_state = search;
-    }
-
-    if (ofdm->sync_state == synced) {
-      if (ofdm->uw_errors > ofdm->bad_uw_errors) {
-        ofdm->sync_counter++;
-      } else {
-        ofdm->sync_counter = 0;
-      }
-
-      if (ofdm->sync_counter == 6) {
-        /* run of consecutive bad frames ... drop sync */
-        next_state = search;
-      }
-    }
-  }
-
-  ofdm->last_sync_state = ofdm->sync_state;
-  ofdm->sync_state = next_state;
-}
-
 /* mode based dispatcher for sync state machines */
 void ofdm_sync_state_machine(struct OFDM *ofdm, uint8_t *rx_uw) {
   if (!strcmp(ofdm->state_machine, "voice1"))
@@ -2275,8 +2202,6 @@ void ofdm_sync_state_machine(struct OFDM *ofdm, uint8_t *rx_uw) {
     else
       ofdm_sync_state_machine_data_burst(ofdm, rx_uw);
   }
-  if (!strcmp(ofdm->state_machine, "voice2"))
-    ofdm_sync_state_machine_voice2(ofdm, rx_uw);
 }
 
 /*---------------------------------------------------------------------------* \
@@ -2679,7 +2604,6 @@ void ofdm_print_info(struct OFDM *ofdm) {
   for (int i = 0; i < ofdm->tx_bpf_proto_n; i++)
     fprintf(stderr, "%f\t", ofdm->tx_bpf_proto[i]);
   fprintf(stderr, "\n");
-  fprintf(stderr, "ofdm->dpsk_en = %s\n", ofdm->dpsk_en ? "true" : "false");
   fprintf(stderr, "ofdm->phase_est_bandwidth_mode = %s\n",
           phase_est_bandwidth_mode[ofdm->phase_est_bandwidth_mode]);
 }

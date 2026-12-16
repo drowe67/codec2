@@ -85,7 +85,6 @@ int ofdm_get_samples_per_packet(struct OFDM *ofdm);
 int ofdm_get_max_samples_per_frame(struct OFDM *ofdm);
 int ofdm_get_bits_per_frame(struct OFDM *ofdm);
 int ofdm_get_bits_per_packet(struct OFDM *ofdm);
-int ofdm_get_phase_est_bandwidth_mode(struct OFDM *ofdm);
 
 /* option setters */
 
@@ -94,10 +93,8 @@ void ofdm_set_timing_enable(struct OFDM *, bool);
 void ofdm_set_foff_est_enable(struct OFDM *, bool);
 void ofdm_set_phase_est_enable(struct OFDM *, bool);
 void ofdm_set_phase_est_bandwidth_mode(struct OFDM *ofdm, int val);
-void ofdm_set_off_est_hz(struct OFDM *, float);
 void ofdm_set_sync(struct OFDM *, int);
 void ofdm_set_tx_bpf(struct OFDM *, bool);
-void ofdm_set_dpsk(struct OFDM *ofdm, bool val);
 void ofdm_set_packets_per_burst(struct OFDM *ofdm, int packetsperburst);
 
 void ofdm_print_info(struct OFDM *);

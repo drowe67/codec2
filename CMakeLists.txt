@@ -559,39 +559,11 @@ endif()
                             ./ldpc_dec - /dev/null --code HRA_56_56 --sd --testframes"
              )
 
-    add_test(NAME test_ldpc_enc_dec_H_212_158
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./ldpc_enc /dev/zero - --sd --code H_212_158 --testframes 200 |
-                            ./ldpc_noise - - -2.0 |
-                            ./ldpc_dec - /dev/null --code H_212_158 --sd --testframes"
-             )
-
-    add_test(NAME test_ldpc_enc_dec_HRAb_396_504
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./ldpc_enc /dev/zero - --sd --code HRAb_396_504 --testframes 200 |
-                            ./ldpc_noise - - -2.0 |
-                            ./ldpc_dec - /dev/null --code HRAb_396_504 --sd --testframes"
-             )
-
-    add_test(NAME test_ldpc_enc_dec_H_256_768_22
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./ldpc_enc /dev/zero - --sd --code H_256_768_22 --testframes 200 |
-                            ./ldpc_noise - - 3.0 |
-                            ./ldpc_dec - /dev/null --code H_256_768_22 --sd --testframes"
-             )
-
     add_test(NAME test_ldpc_enc_dec_H_256_512_4
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
                             ./ldpc_enc /dev/zero - --sd --code H_256_512_4 --testframes 200 |
                             ./ldpc_noise - - 0.5 |
                             ./ldpc_dec - /dev/null --code H_256_512_4 --sd --testframes"
-             )
-
-    add_test(NAME test_ldpc_enc_dec_HRAa_1536_512
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./ldpc_enc /dev/zero - --sd --code HRAa_1536_512 --testframes 200 |
-                            ./ldpc_noise - - -2 |
-                            ./ldpc_dec - /dev/null --code HRAa_1536_512 --sd --testframes"
              )
 
     add_test(NAME test_ldpc_enc_dec_H_128_256_5
@@ -608,25 +580,11 @@ endif()
                             ./ldpc_dec - /dev/null --code H_4096_8192_3d --sd --testframes"
              )
 
-    add_test(NAME test_ldpc_enc_dec_H_16200_9720
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./ldpc_enc /dev/zero - --sd --code H_16200_9720 --testframes 10 |
-                            ./ldpc_noise - - 0.5 |
-                            ./ldpc_dec - /dev/null --code H_16200_9720 --sd --testframes"
-             )
-
     add_test(NAME test_ldpc_enc_dec_H_1024_2048_4f
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
                             ./ldpc_enc /dev/zero - --sd --code H_1024_2048_4f --testframes 100 |
                             ./ldpc_noise - - 0.0 |
                             ./ldpc_dec - /dev/null --code H_1024_2048_4f --sd --testframes"
-             )
-
-    add_test(NAME test_ldpc_enc_dec_H_2064_516_sparse
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            ./ldpc_enc /dev/zero - --sd --code H_2064_516_sparse --testframes 100 |
-                            ./ldpc_noise - - -2.0 |
-                            ./ldpc_dec - /dev/null --code H_2064_516_sparse --sd --testframes"
              )
 
     # -------------------------------------------------------------------------
