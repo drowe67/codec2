@@ -22,7 +22,7 @@ The raw data API can be used to send frames of bytes over radio channels.   The 
 
 The OFDM modes have been optimised for multipath HF radio channels.
 
-For simple examples of how use the FreeDV API with raw data frames, see the demo programs [freedv_data1_tx.c](demo/freedv_data1_tx.c) and [freedv_data1_rx.c](src/freedv_data1_rx.c) The full featured sample programs [freedv_data_raw_tx.c](src/freedv_data_raw_tx.c) and [freedv_data_raw_rx.c](src/freedv_data_raw_rx.c) can be used to experiment with the raw data API.  
+For simple examples of how use the FreeDV API with raw data frames, see the demo programs [freedv_datac1_tx.c](demo/freedv_datac1_tx.c) and [freedv_datac1_rx.c](demo/freedv_datac1_rx.c) The full featured sample programs [freedv_data_raw_tx.c](src/freedv_data_raw_tx.c) and [freedv_data_raw_rx.c](src/freedv_data_raw_rx.c) can be used to experiment with the raw data API.  
 
 # OFDM Raw Data modes for HF Radio
 
@@ -147,6 +147,3 @@ The following plots illustrate the SNR estimates versus actual channel SNR with 
 1. [freedv_data_raw_tx.c](src/freedv_data_raw_tx.c) and [freedv_data_raw_rx.c](src/freedv_data_raw_rx.c) are more full deatured example programs.  
 1. The modem waveforms designs are described in this [spreadsheet](doc/modem_codec_frame_design.ods).
 1. Examples in the [ctests](CMakeLists.txt) (look for "FreeDV API raw data")
-1. [HF Data Acquisition](https://github.com/drowe67/codec2/pull/171) GitHub Pull Request
-1. [datac4 & datac13](https://github.com/drowe67/codec2/pull/364) GitHub Pull Request
-1. [FreeDATA](https://freedata.app/) uses these modems

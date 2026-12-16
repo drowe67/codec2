@@ -1,8 +1,8 @@
 # README_ofdm
 
-An Orthogonal Frequency Division Multiplexed (OFDM) modem designed for digital voice over HF SSB.  Typical configuration for FreeDV 700D is 700 bit/s voice, a rate 0.5 LDPC code, and 1400 bit/s raw data rate over the channel.
+An Orthogonal Frequency Division Multiplexed (OFDM) modem using pilot assisted coherent QPSK and LDPC FEC, designed for HF SSB radio channels. It is used by the FreeDV raw data modes (DATAC0, DATAC1, DATAC3, DATAC4, DATAC13, DATAC14 and DATA_CUSTOM), see [README_data](README_data.md) for the modes and the raw data API.
 
-The OFDM modem was first implemented in GNU Octave, then ported to C. Algorithm development is generally easier in Octave, but for real time work we need the C version.  Automated units tests ensure the operation of the Octave and C versions are identical.
+The modem was originally developed for the FreeDV 700D digital voice mode. It was first implemented in GNU Octave, then ported to C. Automated unit tests check the Octave and C versions work together.
 
 ## Credits
 
@@ -10,151 +10,77 @@ Steve, David, Don, Richard
 
 ## References
 
-1. Spreadsheet describing the [waveform design](doc/modem_codec_frame_design.ods)  The OFDM tab descrives the baseline 700D OFDM waveform.
+1. Spreadsheet describing the [waveform design](doc/modem_codec_frame_design.ods).
 
-1. This modem can be used for sending [raw data frames](README_data.md) over HF channels.
+1. [README_data](README_data.md) describes the raw data modes and API built on this modem.
 
 # Examples
 
-Built as part of codec2-dev, see [README](README.md) for build instructions.
+Built as part of codec2, see [README](README.md) for build instructions. `ofdm_mod` and `ofdm_demod` default to DATAC0, use `--mode` to select another mode. Run these from the `build_linux` directory.
 
-1. Generate 10 seconds of test frame bits, modulate, and play audio
-   out of sound device (SoX v14.4.2):
+1. Modulate and demodulate 10 seconds of uncoded test frames, and count errors:
    ```
-   $  build_linux/src$ ./ofdm_mod --in /dev/zero --testframes 10 | play --type s16 --rate 8000 --channels 2 -
-   ```
-
-1. Generate 10 seconds of uncoded test frame bits, modulate, demodulate, count errors:
-   ```
-   $  build_linux/src$ ./ofdm_mod --in /dev/zero --testframes 10 | ./ofdm_demod --out /dev/null --testframes --verbose 1 --log demod_dump.txt
-   ```   
-   Use Octave to look at plots of C modem operation:
-   ```
-     $ cd ../../octave
-     $ octave --no-gui
-     octave:1> ofdm_demod_c("../build_linux/src/demod_dump.txt")
+   ./src/ofdm_mod --mode datac0 --in /dev/zero --testframes 10 | ./src/ofdm_demod --mode datac0 --out /dev/null --testframes --verbose 1
    ```
 
-1. Run Octave versions of mod and demod (called tx and rx to avoid namespace clashes in Octave):
+1. The same with LDPC FEC:
    ```
-   $ cd ~/octave
-   $ octave --no-gui
-   octave:1> ofdm_tx("ofdm_test.raw","700D",10)
-   octave:1> ofdm_rx("ofdm_test.raw")
-   ```
-   The Octave modulator ofdm_tx can simulate channel impairments, for
-   example AWGN noise at 4dB SNR:
-   ```
-     octave:1> ofdm_tx("ofdm_test.raw", "700D", 10, 4)
-   ```
-   The Octave versions use the same test frames as C so can interoperate.
-   ```
-     build_linux/src$ ./ofdm_demod --in ../../octave/ofdm_test.raw --out /dev/null --testframes --verbose 1
+   ./src/ofdm_mod --mode datac0 --in /dev/zero --ldpc --testframes 10 | ./src/ofdm_demod --mode datac0 --out /dev/null --ldpc --testframes --verbose 1
    ```
 
-1. Run mod/demod with LDPC FEC; 60 seconds, 3dB SNR:
+1. DATAC0 through an AWGN channel at about 0 dB SNR, using the `ch` channel simulator:
    ```
-     octave:6> ofdm_ldpc_tx('ofdm_test.raw',"700D",60,3)
-     octave:7> ofdm_ldpc_rx('ofdm_test.raw',"700D")
-   ```
-   C demodulator/LDPC decoder:
-   ```   
-   build_linux/src$ ./ofdm_demod --in ../../octave/ofdm_test.raw --out /dev/null --verbose 1 --testframes --ldpc
-   ```
-
-1. Pass Codec 2 700C compressed speech through OFDM modem:
-   ```
-   build_linux/src$ ./c2enc 700C ../../raw/ve9qrp_10s.raw - --bitperchar | ./ofdm_mod --ldpc | ./ofdm_demod --ldpc | ./c2dec 700C - - --bitperchar | play --type s16 --rate 8000 --channels 1 -
-   ```
-
-1. Listen to signal through simulated fading channel in C:
-   ```
-   build_linux/src$ ./c2enc 700C ../../raw/ve9qrp_10s.raw - --bitperchar | ./ofdm_mod --ldpc | ./ch - - --No -20 --mpg -f -5 | aplay -f S16
-   ```
-
-1. Run test frames through simulated channel in C:
-   ```
-   build_linux/src$ ./ofdm_mod --in /dev/zero --ldpc --testframes 20 | ./ch - - --No -24 -f -10 --mpp | ./ofdm_demod --out /dev/null --testframes --verbose 1 --ldpc
-   ```
-
-1. Run codec voice through simulated fast fading channel, just where it starts to fall over:
-   ```
-   build_linux/src$ ./c2enc 700C ../../raw/ve9qrp.raw - --bitperchar | ./ofdm_mod --ldpc | ./ch - - --No -24 -f -10 --mpp | ./ofdm_demod --ldpc --verbose 1 | ./c2dec 700C - - --bitperchar | aplay -f S16
-   ```
-
-## Acquisition tests
-
-1. Acquisition (getting sync) can be problematic in fading channels. Some special tests have been developed, that measure acquisition time on off air 700D samples at different time offsets:
-   ```
-   octave:61> ofdm_ldpc_rx("../wav/vk2tpm_004.wav", "700D", "", 5, 4)
-   build_linux/src$ ./ofdm_demod --in ../../wav/vk2tpm_004.wav --out /dev/null --verbose 2 --ldpc --start_secs 5 --len_secs 4
-   ```
-
-1. Different time offsets effectively tests the ability to sync on fading channel in different states.  Stats for a series of these tests can be obtained with:
-   ```
-   octave:61> ofdm_time_sync("../wav/vk2tpm_004.wav", 30)
+   ./src/ofdm_mod --mode datac0 --in /dev/zero --ldpc --testframes 60 --txbpf | ./src/ch - - --No -14 -f -50 | ./src/ofdm_demod --mode datac0 --out /dev/null --testframes --ldpc --verbose 1
    <snip>
-   pass: 30 fails: 0 mean: 1.35 var 0.51
+   ch: SNR3k(dB):     0.05  C/No....:    34.82
+   BER......: 0.0301 Tbits: 34560 Terrs:  1040 Tpackets:   135 SNR3kdB: -0.94
+   Coded BER: 0.0000 Tbits: 17280 Terrs:     0
+   Coded PER: 0.0000 Tpkts:   135 Tpers:     0 Thruput:   135
    ```
 
-## Octave Acceptance Tests
-
-Here are some useful tests for the Octave, uncoded modem.
-
-The rate 1/2 LDPC code can correct up to about 10% raw BER, so a good test is to run the modem at Eb/No operating points that produce just less that BER=0.1. The BER2 measure truncates the effect of any start up transients, e.g. as the frequency offset is tracked out.
-
-1. HF Multipath:
+1. DATAC0 through a Multipath Poor (MPP) HF channel at about 4 dB SNR:
    ```
-   octave:580> ofdm_tx("ofdm_test.raw","700D",60,2,'mpm',20)
-   octave:581> ofdm_rx("ofdm_test.raw")
-   BER2.: 0.0803 Tbits: 84728 Terrs:  6803
+   ./src/ofdm_mod --mode datac0 --in /dev/zero --ldpc --testframes 60 --txbpf | ./src/ch - - --No -18 -f -10 --mpp --fading_dir unittest | ./src/ofdm_demod --mode datac0 --out /dev/null --testframes --ldpc --verbose 1
+   <snip>
+   ch: SNR3k(dB):     4.05  C/No....:    38.82
+   BER......: 0.0531 Tbits: 34560 Terrs:  1836 Tpackets:   135 SNR3kdB:  1.66
+   Coded BER: 0.0106 Tbits: 17280 Terrs:   184
+   Coded PER: 0.0667 Tpkts:   135 Tpers:     9 Thruput:   126
    ```
+   The fading files in `unittest` are generated when building with `-DUNITTEST=1`.
 
-1. AWGN:
+1. DATAC3 in a low SNR AWGN channel:
    ```
-   octave:582> ofdm_tx("ofdm_test.raw","700D",60,-2,'awgn')
-   octave:583> ofdm_rx("ofdm_test.raw")
-   BER2.: 0.0885 Tbits: 84252 Terrs:  7459
+   ./src/ofdm_mod --mode datac3 --ldpc --in /dev/zero --testframes 60 | ./src/ch - - --No -11 | ./src/ofdm_demod --mode datac3 --ldpc --out /dev/null --testframes -v 1
+   <snip>
+   ch: SNR3k(dB):    -3.46  C/No....:    31.31
+   BER......: 0.1013 Tbits: 32768 Terrs:  3318 Tpackets:    16 SNR3kdB: -2.87
+   Coded BER: 0.0052 Tbits: 16384 Terrs:    85
+   Coded PER: 0.0625 Tpkts:    16 Tpers:     1 Thruput:    15
    ```
+   Note despite the raw BER of 10%, 15 of the 16 packets are received error free.
 
-## C Acceptance Tests
-
-Here are some useful tests for the LDPC coded C version of the modem, useful to verify any changes.
-
-1. AWGN channel, -2dB:
+1. Log the C demodulator states, and plot them using Octave:
    ```
-   ./ofdm_mod --in /dev/zero --ldpc --testframes 60 --txbpf | ./ch - - --No -20 -f -10 | ./ofdm_demod --out /dev/null --testframes --verbose 1 --ldpc
-
-   SNR3k(dB): -1.85 C/No: 32.9 PAPR:  9.8
-   BER......: 0.0815 Tbits: 98532 Terrs:  8031
-   Coded BER: 0.0034 Tbits: 46368 Terrs:   157
+   ./src/ofdm_mod --mode datac0 --in /dev/zero --testframes 10 | ./src/ofdm_demod --mode datac0 --out /dev/null --testframes --log demod_dump.txt
+   cd ../octave
+   octave:1> ofdm_demod_c("../build_linux/demod_dump.txt", "datac0")
    ```
 
-1. Fading HF channel:
+1. The Octave and C versions of the modem interoperate. The Octave LDPC scripts need the `CML_PATH` environment variable set, see [README](README.md). Octave transmitter, C receiver:
    ```
-   ./ofdm_mod --in /dev/zero --ldpc --testframes 60 --txbpf | ./ch - - --No -24 -f -10 --fast | ./ofdm_demod --out /dev/null --testframes --verbose 1 --ldpc
-
-   SNR3k(dB):  2.15 C/No: 36.9 PAPR:  9.8
-   BER......: 0.1015 Tbits: 88774 Terrs:  9012
-   Coded BER: 0.0445 Tbits: 41776 Terrs:  1860
+   octave:1> ofdm_ldpc_tx('ofdm_test.raw','datac0',1,100,'awgn','bursts',3)
+   build_linux$ ./src/ofdm_demod --mode datac0 --in ../octave/ofdm_test.raw --out /dev/null --testframes --ldpc --verbose 1 --packetsperburst 1
+   ```
+   C transmitter, Octave receiver:
+   ```
+   build_linux$ ./src/ofdm_mod --mode datac1 --in /dev/zero --testframes 20 --ldpc > ../octave/ofdm_test.raw
+   octave:1> ofdm_ldpc_rx('ofdm_test.raw','datac1')
    ```
 
-   Note: 10% Raw BER operating point on both channels, as per design.
+# 700D Test Waveform
 
-# Data Modes
-
-The OFDM modem can also support datac1/datac2/datac3 modes for packet data.  The OFDM modem was originally designed for very short (28 bit) voice codec packets.  For data, packets of hundreds to thousands of bits a desirable so we can use long, powerful FEC codewords, and reduce overhead.  The datac1/datac2/datac3 QPSK modes are currently under development.
-
-Here is an example of running the datac3 mode in a low SNR AWGN channel:
-
-```
-./src/ofdm_mod --mode datac3 --ldpc --in  /dev/zero --testframes 60 --verbose 1 | ./src/ch - - --No -20 | ./src/ofdm_demod --mode datac3 --ldpc --out /dev/null --testframes -v 1
-<snip>
-SNR3k(dB): -3.54 C/No: 31.2 PAPR: 10.4
-BER......: 0.1082 Tbits: 36096 Terrs:  3905 Tpackets:    47
-Coded BER: 0.0000 Tbits: 12032 Terrs:     0
-```
-Note despite the raw BER of 10%, 47/50 packets are received error free.
+The 700D OFDM configuration (`--mode 700D`) is kept as a test waveform for the modem. It is used by the tests that compare the C and Octave versions of the modem frame by frame (`unittest/tofdm.c` and `octave/tofdm.m`). The FreeDV 700D voice mode is not part of this version of codec2, see the README for the last release that contains it.
 
 # C Code
 
@@ -162,11 +88,13 @@ Note despite the raw BER of 10%, 47/50 packets are received error free.
 | :-- | :-- |
 | ofdm.c | OFDM library |
 | codec2_ofdm.h | API header file for OFDM library |
+| ofdm_mode.c | Configurations of the OFDM modes |
 | ofdm_get_test_bits | Generate OFDM test frames |
 | ofdm_mod | OFDM modulator command line program |
-| ofdm_demod | OFDM demodulator command line program, supports uncoded (raw) and LDPC coded test frames, LDPC decoding of codec data, and can output LLRs to external LDPC decoder |
+| ofdm_demod | OFDM demodulator command line program, supports uncoded (raw) and LDPC coded test frames, and can output LLRs to an external LDPC decoder |
 | ofdm_put_test_bits | Measure BER in OFDM test frames |
-| unittest/tofdm | Run C port of modem to compare with octave version (see octave/tofdm) |
+| unittest/tofdm | Run C port of modem to compare with Octave version (see octave/tofdm) |
+| unittest/tofdm_acq | Run C burst acquisition to compare with Octave version (see octave/tofdm_acq) |
 | ch | C channel simulator |
 
 # Octave Scripts
@@ -174,46 +102,10 @@ Note despite the raw BER of 10%, 47/50 packets are received error free.
 | File | Description |
 | :-- | :-- |
 | ofdm_lib | OFDM library |
-| ofdm_dev | Used for modem development, run various simulations |
-| ofdm_tx | Modulate test frames to a file of sample, cam add channel impairments |
+| ofdm_mode | Configurations of the OFDM modes |
+| ofdm_tx | Modulate test frames to a file of samples, can add channel impairments |
 | ofdm_rx | Demod from a sample file and count errors |
-| tofdm | Compares Octave and C ports of modem |
 | ofdm_ldpc_tx | OFDM modulator with LDPC FEC |
 | ofdm_ldpc_rx | OFDM demodulator with LDPC FEC |
-
-## Specifications
-
-Nominal FreeDV 700D configuration:
-
-| Parameter | Value |
-| :-- | :-- |
-| Modem | OFDM, pilot assisted coherent QPSK |
-| Payload bits/s | 700 |
-| Text bits/s | 25 (note 4) |
-| Unique Word | 10 bits |
-| Carriers | 17 |
-| RF bandwidth | 944 Hz |
-| Symbol period | 18ms
-| Cyclic Prefix | 2ms (note 1)
-| Pilot rate | 1 in every 8 symbols |
-| Frame Period | 160ms |
-| FEC | rate 1/2 (224,112) LDPC |
-| Operating point | |
-|   AWGN | Eb/No -0.5dB SNR(3000Hz): -2.5dB (note 2) |
-|   HF Multipath | Eb/No  4.0dB SNR(3000Hz):  2.0dB (note 3) |
-|   Freq offset | +/- 60  Hz   (sync range) |
-| Freq drift | +/- 0.2 Hz/s (for 0.5 dB loss) |
-| Sample clock error | 1000 ppm |
-
-Notes:
-
-1. Modem can cope with up to 2ms of multipath
-1.
-   ```
-   Ideal SNR(3000) = Eb/No + 10*log10(Rb/B)
-                     = -1 + 10*log10(1400/3000)
-                     = -4.3 dB
-   ```
-   So we have about 1.8dB overhead for synchronisation, implementation loss,  and the text channel.
-1. "CCIR Poor" HF Multipath channel used for testing is two path, 1Hz Doppler, 1ms delay.
-1. The text channel is an auxiliary channel, unprotected by FEC, that typically carries callsign/location information for Ham stations.
+| ofdm_demod_c | Plot states logged by the C demodulator |
+| tofdm | Compares Octave and C ports of modem |

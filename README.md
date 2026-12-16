@@ -4,36 +4,22 @@ Codec 2 is an open source (LGPL 2.1) low bit rate speech codec: https://github.c
 
 Also included:
 
-  + HF OFDM modem and FEC, used by the FreeDV raw data API
-  + The FreeDV raw data API for sending data over HF radio [README_data](README_data.md)
+  + The FreeDV raw data API for sending data over HF radio channels, using an OFDM modem and LDPC FEC [README_data](README_data.md)
 
-## Old Code and Deprecated Features
+## Status and Older Versions
 
-In July 2023 this repo was refactored, older code can be found in https://github.com/drowe67/codec2-dev. 
+Codec 2 is maintained, but is no longer under active development.
 
-We are currently conducting a major re-development of Codec 2, new speech coding, modems, and FreeDV modes are under active development.  We have limited resources available for maintenance or development on features that may soon be replaced (with the exception of major bugs).  We'd rather put our efforts into new features! Modes and Features we are not actively maintaining at present, and likely to be superseded in the near future include:
-1. Codec 2 modes with the exception of Codec 2 3200 for M17.
-
-The code supporting these modes won't be going away any time soon (and we will continue to include any modes/code in popular use), but we have chosen not to actively develop it at this time.
+Version 2.0.0 contains the Codec 2 speech codec and the FreeDV HF data modes. [Release 1.3.0](https://github.com/drowe67/codec2/releases/tag/1.3.0) is the final release containing the legacy FreeDV voice modes (1600, 700C, 700D, 700E, 2020), the VHF modes (2400A, 2400B, 800XA), the FSK modem and FSK_LDPC data mode, and the SM1000 firmware.
 
 ## Pull Requests, Feature Requests
 
-We have a process for considering Feature Requests and Pull Requests that we will guide you through.
-
-If you have a Feature Request, please answer the questions in the [Feature Request Form](https://freedv.org/wp-content/uploads/sites/8/2024/03/FreeDV-027-Feature-Request-Form-V1.1.pdf), and submit your answers as a GitHub Issue.
-
-Before writing any code or submitting a PR - **please discuss** the PR with developers by raising a GitHub Issue. We have many years of experience and a carefully considered plan for Codec 2 development, and can guide you on work that will most benefit this project.
+Before writing any code or submitting a PR - **please discuss** the PR by raising a GitHub Issue.
 
 Some key guidelines about the code in the `codec2` repo:
 1. Only code that is required to build, test, or document libcodec2 goes in codec2.
-2. Experimental work, code used for algorithm development, should probably go into some other repo.
-3. Only widely used “production” code goes in codec2. If it has an user base of < 2 (e.g. personal projects, early R&D) - it should probably be application code or a fork.
-
-## Ports to non C99 Compilers
-
-For Windows applications (built with MSVC or any compiler) we recommend linking with our [cross-compiled](#building-for-windows) Codec 2 DLLs.  This lets you enjoy the benefits of our carefully developed, tested and maintained codebase without having to develop and maintain your own fork.
-
-We have standardized on C99 and develop and test using gcc on a Linux platform.  Our focus needs to be on what’s unique about our project – the speech codec and modem waveforms, and we lack the resources to support multiple compilers.  If you want to build Codec 2 using a non-standard compiler like MSVC and certain embedded compilers you will need to maintain your own Codec 2 fork (a very large commitment).  If you decide to fork Codec 2 to a non C99 compiler - please ensure you port the ctests and that they all pass.  If the tests have not been ported or do not pass - it's not Codec 2.
+2. Experimental work, code used for algorithm development, should go into some other repo.
+3. Only widely used “production” code goes in codec2. If it has an user base of < 2 (e.g. personal projects, early R&D) - it should be application code or a fork.
 
 ## Third Party Implementations
 
@@ -99,7 +85,7 @@ An algorithm description can be found in `doc/codec2.pdf`. The algorithm descrip
 
 ## Programs
 
-+ See `demo` directory for simple examples of using Codec and the FreeDV API.
++ See `demo` directory for simple examples of using Codec 2 and the FreeDV raw data API.
 
 + `c2demo` encodes a file of speech samples, then decodes them and saves the result.
 
@@ -168,7 +154,7 @@ raw         - speech files in raw format (16 bits signed linear 8 kHz)
 unittest    - Code to perform and support testing. Part of Debug build.
 wav         - speech files in wave file format
 ```
-## GDB and Dump Files
+## Debug Builds
 
 1. To compile with debug symbols for using gdb:
    ```
@@ -181,17 +167,17 @@ wav         - speech files in wave file format
 
 ## Building for Windows
 
-We develop and test on Linux to the [C99 standard](#ports-to-non-c99-compilers). We recommend using MinGW to cross compile for Windows.
+We develop and test on Linux to the C99 standard. We recommend using MinGW to cross compile for Windows.
 
 On Ubuntu Linux:
    ```
    sudo apt-get install mingw-w64
    mkdir build_windows && cd build_windows
-   cmake .. -DCMAKE_TOOLCHAIN_FILE=/home/david/freedv-dev/cmake/Toolchain-Ubuntu-mingw32.cmake -DUNITTEST=FALSE -DGENERATE_CODEBOOK=/home/david/codec2/build_linux/src/generate_codebook 
+   cmake .. -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc -DUNITTEST=FALSE
    make
    ```
-   
-This will create a working `libcodec2.dll` file for use with other applications (e.g. FreeDV GUI which is in wide spread use on Windows).  Please note the utility/development command line applications (e.g. `freedv_rx.exe`) may not work exactly the same on the Windows CLI compared to running on a Unix machine/shell.  For example pipes may not function as expected, and ctests are not supported.  Our primary development and test environment is Linux, and we lack the resources to support and maintain these applications for other operating systems.
+
+This will create a `libcodec2.dll` file for use with other applications.  Please note the command line programs (e.g. `c2enc.exe`) may not work exactly the same on the Windows CLI compared to running on a Unix machine/shell.  For example pipes may not function as expected, and ctests are not supported.
 
 ## Including Codec 2 in an Android project
 
