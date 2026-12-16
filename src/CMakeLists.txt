@@ -132,7 +132,6 @@ set(CODEC2_SRCS
     sine.c
     codec2.c
     codec2_fft.c
-    codec2_fifo.c
     kiss_fft.c
     kiss_fftr.c
     linreg.c
@@ -173,7 +172,6 @@ set(CODEC2_SRCS
 set(CODEC2_PUBLIC_HEADERS
     codec2.h
     codec2_ofdm.h
-    codec2_fifo.h
     comp.h
     modem_stats.h
     freedv_api.h

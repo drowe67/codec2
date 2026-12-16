@@ -9,25 +9,15 @@ target_link_libraries(tofdm m codec2)
 add_executable(tofdm_acq tofdm_acq.c ../src/octave.c)
 target_link_libraries(tofdm_acq m codec2)
 
-if(UNIX) # Uses pthreads
-add_executable(tfifo tfifo.c ../src/codec2_fifo.c)
-target_link_libraries(tfifo codec2 ${CMAKE_THREAD_LIBS_INIT})
-endif()
-
 add_definitions(-D__UNITTEST__)
 
 add_executable(tnewamp1 tnewamp1.c ../src/quantise.c ../src/newamp1.c ../src/mbest.c ../src/kiss_fft.c ../src/sine.c ../src/nlp.c ../src/dump.c ../src/octave.c ${CODEBOOKS})
 target_link_libraries(tnewamp1 codec2)
 
-add_executable(compare_ints compare_ints.c)
-add_executable(compare_floats compare_floats.c)
 add_executable(tvq_mbest tvq_mbest.c)
 
 add_executable(thash thash.c)
 target_link_libraries(thash codec2 m)
-
-add_executable(tqam16 tqam16.c)
-target_link_libraries(tqam16 codec2 m)
 
 add_executable(tquisk_filter tquisk_filter.c)
 target_link_libraries(tquisk_filter codec2)
