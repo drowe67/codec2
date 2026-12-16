@@ -282,14 +282,6 @@ if(UNIX) # Uses pthreads
              )
 endif()
 
-    # 16<->8 kHz float resamplers
-
-    # 16<->8 kHz short (int16) resamplers
-
-    # 48<->8 kHz float resamplers
-
-    # 48<->8 kHz short resamplers
-
     # Basic sanity check of Quisk complex band pass filter.  Note complex filtering cosw(wn) gives
     # just the +ve freq exp(jwn) so output power is 0.5 input power
     add_test(NAME test_quisk_filter
@@ -503,7 +495,7 @@ endif()
                             ./src/ofdm_mod --mode datac4 --in /dev/zero --testframes 1 --verbose 1 --ldpc --bursts 5 > test.raw;
                             cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
                             DISPLAY=\"\" octave-cli -qf --eval 'ofdm_ldpc_rx(\"${CMAKE_CURRENT_BINARY_DIR}/test.raw\",\"datac4\",\"packetsperburst\",1)'")
-             set_tests_properties(test_OFDM_modem_datac3_octave PROPERTIES PASS_REGULAR_EXPRESSION "Coded PER: 0.0000 Pckts:     5")
+             set_tests_properties(test_OFDM_modem_datac4_octave PROPERTIES PASS_REGULAR_EXPRESSION "Coded PER: 0.0000 Pckts:     5")
 
     # DATAC13 Octave Tx, C Rx, burst mode
     add_test(NAME test_OFDM_modem_datac13_octave
@@ -602,41 +594,10 @@ endif()
 
 if (NOT APPLE)
 
-     add_test(NAME test_memory_leak_FreeDV_DATAC0_tx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-                            ./freedv_data_raw_tx --testframes 10 DATAC0 /dev/zero /dev/null")
-             set_tests_properties(test_memory_leak_FreeDV_DATAC0_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_DATAC1_tx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-                            ./freedv_data_raw_tx --testframes 10 DATAC1 /dev/zero /dev/null")
-             set_tests_properties(test_memory_leak_FreeDV_DATAC1_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_DATAC3_tx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-                            ./freedv_data_raw_tx --testframes 10 DATAC3 /dev/zero /dev/null")
-             set_tests_properties(test_memory_leak_FreeDV_DATAC3_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_DATAC4_tx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-                            ./freedv_data_raw_tx --testframes 10 DATAC4 /dev/zero /dev/null")
-             set_tests_properties(test_memory_leak_FreeDV_DATAC4_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_DATAC13_tx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-                            ./freedv_data_raw_tx --testframes 10 DATAC13 /dev/zero /dev/null")
-             set_tests_properties(test_memory_leak_FreeDV_DATAC13_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
-
-     add_test(NAME test_memory_leak_FreeDV_DATAC14_tx
-             COMMAND sh -c "cd  ${CMAKE_CURRENT_BINARY_DIR}/src;
-                            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-                            ./freedv_data_raw_tx --testframes 10 DATAC14 /dev/zero /dev/null")
-             set_tests_properties(test_memory_leak_FreeDV_DATAC14_tx PROPERTIES PASS_REGULAR_EXPRESSION "ERROR SUMMARY: 0 errors")
+     # FreeDV raw data tx and rx for each data mode under valgrind
+     add_test(NAME test_memory_leaks
+             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
+                            PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./check_memory_leaks.sh")
 
 endif(NOT APPLE)
 
@@ -650,30 +611,10 @@ endif(NOT APPLE)
              )
              set_tests_properties(test_codec2_mode_dot_c2 PROPERTIES PASS_REGULAR_EXPRESSION "mode 8")
 
-     add_test(NAME test_codec2_mode_3200
-             COMMAND sh -c "./c2enc 3200 ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw - | ./c2dec 3200 - - | sox -t .s16 -r 8000 - hts1a_3200.wav"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
-             )
-     add_test(NAME test_codec2_mode_2400
-             COMMAND sh -c "./c2enc 2400 ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw - | ./c2dec 2400 - - | sox -t .s16 -r 8000 - hts1a_2400.wav"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
-             )
-     add_test(NAME test_codec2_mode_1400
-             COMMAND sh -c "./c2enc 1400 ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw - | ./c2dec 1400 - - | sox -t .s16 -r 8000 - hts1a_1400.wav"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
-             )
-     add_test(NAME test_codec2_mode_1300
-             COMMAND sh -c "./c2enc 1300 ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw - | ./c2dec 1300 - - | sox -t .s16 -r 8000 - hts1a_1300.wav"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
-             )
-     add_test(NAME test_codec2_mode_1200
-             COMMAND sh -c "./c2enc 1200 ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw - | ./c2dec 1200 - - | sox -t .s16 -r 8000 - hts1a_1200.wav"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
-             )
-     add_test(NAME test_codec2_mode_700C
-             COMMAND sh -c "./c2enc 700C ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw - | ./c2dec 700C - - | sox -t .s16 -r 8000 - hts1a_700C.wav"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
-             )
+     # each Codec 2 mode: c2enc and c2dec succeed, output length and energy match the input
+     add_test(NAME test_codec2_modes
+             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
+                            PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./test_codec2_modes.sh")
 
      add_test(NAME test_vq_mbest
              COMMAND sh -c "./tvq_mbest; \
