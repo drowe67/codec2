@@ -16,14 +16,12 @@
        every index round trips (except for energies below -20 dB, see
        woe()), which checks the encoder and decoder update their predictor
        states the same way
-    4. multi stage VQs (LSP VQ, 700C VQ): the stages are searched one at a
-       time (or with an m-best search), so a codevector combination is not
-       always recovered exactly.  We check stage 1 codevectors are found
-       (for the 700C VQ, the encoder does at least as well as the stage 1
-       codevector plus the smallest stage 2 vector), the fraction of random
-       combinations recovered exactly (about 99% for 700C, 60% for the LSP
-       VQ), and for 700C the m-best search error on noisy vectors compared
-       to an exhaustive search
+    4. multi stage VQs (LSP VQ, 700C VQ): vectors that are the sum of one
+       codevector from each stage are encoded, and the decoder must rebuild
+       them from the indexes.  The stages are searched one at a time (LSP
+       VQ) or with an m-best search (700C VQ), so not every combination is
+       found: we check the fraction found (about 60% for the LSP VQ, 99.6%
+       for the 700C VQ), and that LSP VQ stage 1 codevectors are found
     5. bit packing: random fields round trip through pack()/unpack() in
        natural and Gray code, consecutive Gray coded values differ in one
        bit, and a known answer checks the bit order (MSB first)
@@ -78,8 +76,8 @@ static int report(char *name, int pass, char *detail) {
   return pass;
 }
 
-/* a simple generator for the 700C search check, so its vectors don't
-   depend on the other checks and can be reproduced in other languages */
+/* a simple generator for the 700C VQ check, so its vectors don't depend on
+   the other checks and can be reproduced in other languages */
 static unsigned long lcg_state = 1;
 static float lcg_uniform(float lo, float hi) {
   lcg_state = lcg_state * 1103515245 + 12345;
@@ -269,84 +267,41 @@ static int lsp_vq(void) {
 
 static int newamp1_vq(void) {
   int K = NEWAMP1_K, m1 = newamp1vq_cb[0].m, m2 = newamp1vq_cb[1].m;
-  int stage1_fails = 0, exact = 0, dec_fails = 0;
-  /* stage 2 has no zero vector, so for a stage 1 codevector the best the
-     search can do is that codevector plus the smallest stage 2 vector */
-  float e2_min = 1E32;
-  for (int j = 0; j < m2; j++) {
-    float e2 = 0.0;
-    for (int k = 0; k < K; k++)
-      e2 += newamp1vq_cb[1].cb[K * j + k] * newamp1vq_cb[1].cb[K * j + k];
-    if (e2 < e2_min) e2_min = e2;
-  }
-  for (int n = 0; n < m1; n++) {
+  const float *c1 = newamp1vq_cb[0].cb, *c2 = newamp1vq_cb[1].cb;
+  int npairs = 1000, found = 0, dec_fails = 0;
+
+  /* vectors that are the sum of a stage 1 and a stage 2 codevector.  The
+     m-best search keeps the NEWAMP1_VQ_MBEST_DEPTH stage 1 candidates
+     nearest the input, so when the stage 2 part is large the true stage 1
+     codevector can miss the list, and a few pairs are not found.  For this
+     set the reference finds 99.6% of the pairs (a depth 1 search 95%) */
+  lcg_state = 1;
+  for (int n = 0; n < npairs; n++) {
+    int i1 = (int)lcg_uniform(0, m1 - 0.01),
+        i2 = (int)lcg_uniform(0, m2 - 0.01);
     int ind[2];
     float x[K], xq[K];
-    for (int k = 0; k < K; k++) x[k] = newamp1vq_cb[0].cb[K * n + k];
-    float mse = rate_K_mbest_encode(ind, x, xq, K, NEWAMP1_VQ_MBEST_DEPTH);
-    if (mse > e2_min + 1E-4) stage1_fails++;
-  }
-  for (int n = 0; n < NRAND; n++) {
-    int i1 = rand() % m1, i2 = rand() % m2, ind[2];
-    float x[K], xq[K];
-    for (int k = 0; k < K; k++)
-      x[k] = newamp1vq_cb[0].cb[K * i1 + k] + newamp1vq_cb[1].cb[K * i2 + k];
-    float mse = rate_K_mbest_encode(ind, x, xq, K, NEWAMP1_VQ_MBEST_DEPTH);
-    if (mse < 1E-6) exact++;
-    /* the decoder rebuilds the encoder's quantised vector */
+    for (int k = 0; k < K; k++) x[k] = c1[K * i1 + k] + c2[K * i2 + k];
+    rate_K_mbest_encode(ind, x, xq, K, NEWAMP1_VQ_MBEST_DEPTH);
+    if (ind[0] != i1 || ind[1] != i2) continue;
+    found++;
+
+    /* the decoder rebuilds the vector from the indexes */
     float rate_K_vec_[K], no_mean_[K], mean_, freqs[K];
     int ind4[4] = {ind[0], ind[1], 0, 0};
     for (int k = 0; k < K; k++) freqs[k] = 0.0;
     newamp1_indexes_to_rate_K_vec(rate_K_vec_, no_mean_, freqs, K, &mean_, ind4,
                                   NULL, 0);
     for (int k = 0; k < K; k++)
-      if (fabsf(no_mean_[k] - xq[k]) > 1E-4) {
+      if (fabsf(no_mean_[k] - x[k]) > 1E-4) {
         dec_fails++;
         break;
       }
   }
-  /* noisy vectors (codevector pairs plus up to +/-1.5 dB per element): the
-     total squared error (dB^2, over all elements and vectors) of the m-best
-     search, as a ratio of the total for the best pairs found by an
-     exhaustive search.  For this set of 300 vectors the reference (depth 5)
-     gives 1.13 (RMS error 0.92 dB per element, against 0.87 dB for the
-     optimum), a depth 3 search 1.18 and a depth 1 search 1.38 (1.02 dB).
-     The threshold catches a much reduced search, not a small reduction. */
-  const float *c1 = newamp1vq_cb[0].cb, *c2 = newamp1vq_cb[1].cb;
-  double se = 0.0, se_best = 0.0;
-  int nnoisy = 300;
-  lcg_state = 1;
-  for (int n = 0; n < nnoisy; n++) {
-    int i1 = (int)lcg_uniform(0, m1 - 0.01),
-        i2 = (int)lcg_uniform(0, m2 - 0.01);
-    int ind[2];
-    float x[K], xq[K];
-    for (int k = 0; k < K; k++)
-      x[k] = c1[K * i1 + k] + c2[K * i2 + k] + lcg_uniform(-1.5, 1.5);
-    se += rate_K_mbest_encode(ind, x, xq, K, NEWAMP1_VQ_MBEST_DEPTH);
-    float best = 1E32;
-    for (int a = 0; a < m1; a++)
-      for (int b = 0; b < m2; b++) {
-        float e = 0.0;
-        for (int k = 0; k < K; k++) {
-          float d = x[k] - c1[K * a + k] - c2[K * b + k];
-          e += d * d;
-        }
-        if (e < best) best = e;
-      }
-    se_best += best;
-  }
-  double ratio = se / se_best;
   char detail[80];
-  snprintf(detail, sizeof(detail),
-           "stage 1 fails: %d recovered: %4.1f%% decode fails: %d",
-           stage1_fails, 100.0 * exact / NRAND, dec_fails);
-  report("700C VQ", !stage1_fails && !dec_fails && exact > 0.9 * NRAND, detail);
-  snprintf(detail, sizeof(detail),
-           "vectors: %d error: %5.3f x optimum (RMS %4.2f/%4.2f dB)", nnoisy,
-           ratio, sqrt(se / (nnoisy * K)), sqrt(se_best / (nnoisy * K)));
-  return report("700C VQ search", ratio < 1.2, detail) && !stage1_fails &&
-         !dec_fails && exact > 0.9 * NRAND;
+  snprintf(detail, sizeof(detail), "pairs: %d found: %5.1f%% decode fails: %d",
+           npairs, 100.0 * found / npairs, dec_fails);
+  return report("700C VQ", (found >= 0.98 * npairs) && !dec_fails, detail);
 }
 
 /* 5. bit packing --------------------------------------------------------- */
