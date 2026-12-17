@@ -18,10 +18,11 @@
        states the same way
     4. multi stage VQs (LSP VQ, 700C VQ): vectors that are the sum of one
        codevector from each stage are encoded, and the decoder must rebuild
-       them from the indexes.  The stages are searched one at a time (LSP
-       VQ) or with an m-best search (700C VQ), so not every combination is
-       found: we check the fraction found (about 60% for the LSP VQ, 99.6%
-       for the 700C VQ), and that LSP VQ stage 1 codevectors are found
+       them from the indexes.  Not every combination is found, as the
+       stages are searched one at a time (LSP VQ) or with an m-best search
+       (700C VQ), so we check the fraction found: about 60% for the LSP VQ
+       and 99.6% for the 700C VQ.  For the LSP VQ we also check that every
+       stage 1 codevector on its own is found.
     5. bit packing: random fields round trip through pack()/unpack() in
        natural and Gray code, consecutive Gray coded values differ in one
        bit, and a known answer checks the bit order (MSB first)
