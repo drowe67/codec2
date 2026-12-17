@@ -143,6 +143,26 @@ CTest is used as a test framework, with support from [GNU Octave](https://www.gn
    setenv("CML_PATH","../build_linux/cml")
    ```  
    
+## Testing Codec 2
+
+The ctests include unit tests for the Codec 2 DSP. Each uses contrived or real signals with a known right answer, prints its measurements, and has a pass/fail threshold based on the measured performance of this implementation. The tests were checked by deliberately injecting faults typical of a port (for example to fixed point or another language) and confirming the test fails.
+
+Developers of 3rd party implementations may find these tests useful. They are not a certification: how an implementation is tested, and what is claimed about it, is up to its developers (see [Third Party Implementations](#third-party-implementations)).
+
+| Test | Source | What it checks | Faults it catches |
+| --- | --- | --- | --- |
+| test_lsp_round_trip | [unittest/tlsp.c](unittest/tlsp.c) | LPC to LSP to LPC without quantisation, on speech and on contrived filters (poles near the unit circle, close together, near 0 and Fs/2): all roots found, LSPs ordered, stable filters, spectral distortion | Lost roots (coarse root search, reduced precision LPCs), out of order LSPs, unstable filters |
+| test_synthesis | [unittest/tsynth.c](unittest/tsynth.c) | Contrived models through the sinusoidal synthesiser over many frames: SNR against ideal sinusoids (overall and worst frame), gain and phase of each harmonic | Overlap-add off-by-one, synthesis window ramps, IFFT scaling, phase sign, time reference, harmonic to FFT bin rounding, reduced precision IFFT |
+| test_analysis | [unittest/tanalysis.c](unittest/tanalysis.c) | A contrived harmonic signal (known pitch, amplitudes and phases, several pitches) through the analysis window, DFT, pitch refinement and amplitude/phase estimation; a contrived flat spectrum to check the harmonic bands tile the spectrum | Analysis window off centre or not normalised, phase sign, pitch refinement step and search range, harmonic bin rounding, amplitude band edges, amplitude scaling, reduced precision (8 bits) windowed input |
+| test_quantisers | [unittest/tquant.c](unittest/tquant.c) | Decode/encode round trips of every quantiser: scalar (Wo, energy, LSPs), differential LSPs (closed loop predictor, inputs off the quantiser grid), joint Wo/energy VQ (predictor state), multi stage LSP and 700C VQs (decoders, m-best search against an exhaustive search), bit packing (bit order, Gray code). `tquant 3200` runs just the checks for one mode | Index rounding, step size, log/linear mix ups, energy scaling, open loop predictor, decoder accumulation, predictor state and coefficients, VQ decoder stride and index order, reduced m-best search, Gray decoding, bit order |
+
+To run them:
+```
+cd build_linux
+ctest -R "test_lsp_round_trip|test_synthesis|test_analysis|test_quantisers" -V
+```
+`tsynth` can also write its output and error signals as audio files, as problems at the frame rate are easy to hear (see the comments in [unittest/tsynth.c](unittest/tsynth.c)).
+
 ## Directories
 ```
 cmake       - cmake support files
