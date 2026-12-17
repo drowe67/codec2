@@ -306,10 +306,12 @@ static int newamp1_vq(void) {
       }
   }
   /* noisy vectors (codevector pairs plus up to +/-1.5 dB per element): the
-     total m-best search error compared to an exhaustive search of all
-     pairs.  With 300 vectors the reference (depth 5) gives 1.02 to 1.08 x
-     the optimum, a depth 1 search 1.3 to 1.6 x (a depth 3 search, 1.07 to
-     1.12 x, is not distinguished) */
+     total squared error (dB^2, over all elements and vectors) of the m-best
+     search, as a ratio of the total for the best pairs found by an
+     exhaustive search.  For this set of 300 vectors the reference (depth 5)
+     gives 1.13 (RMS error 0.92 dB per element, against 0.87 dB for the
+     optimum), a depth 3 search 1.18 and a depth 1 search 1.38 (1.02 dB).
+     The threshold catches a much reduced search, not a small reduction. */
   const float *c1 = newamp1vq_cb[0].cb, *c2 = newamp1vq_cb[1].cb;
   double se = 0.0, se_best = 0.0;
   int nnoisy = 300;
@@ -340,8 +342,9 @@ static int newamp1_vq(void) {
            "stage 1 fails: %d recovered: %4.1f%% decode fails: %d",
            stage1_fails, 100.0 * exact / NRAND, dec_fails);
   report("700C VQ", !stage1_fails && !dec_fails && exact > 0.9 * NRAND, detail);
-  snprintf(detail, sizeof(detail), "noisy vectors: %d error: %5.3f x optimum",
-           nnoisy, ratio);
+  snprintf(detail, sizeof(detail),
+           "vectors: %d error: %5.3f x optimum (RMS %4.2f/%4.2f dB)", nnoisy,
+           ratio, sqrt(se / (nnoisy * K)), sqrt(se_best / (nnoisy * K)));
   return report("700C VQ search", ratio < 1.2, detail) && !stage1_fails &&
          !dec_fails && exact > 0.9 * NRAND;
 }
