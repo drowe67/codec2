@@ -575,6 +575,26 @@ endif(NOT APPLE)
              )
              set_tests_properties(test_codec2_mode_dot_c2 PROPERTIES PASS_REGULAR_EXPRESSION "mode 8")
 
+     # LPC -> LSP -> LPC round trip without quantisation: all roots found,
+     # LSPs ordered, stable filters, small spectral distortion
+     add_test(NAME test_lsp_round_trip
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tlsp ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw")
+
+     # quantisers: decode/encode round trips, closed loop predictors, VQ
+     # decoders and search, bit packing order and Gray code
+     add_test(NAME test_quantisers
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tquant")
+
+     # sinusoidal analysis: a contrived harmonic signal gives back its pitch,
+     # amplitudes and phases; harmonic bands tile the spectrum
+     add_test(NAME test_analysis
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tanalysis")
+
+     # sinusoidal synthesiser: contrived models give smooth sinusoids, no
+     # amplitude ripple or phase jumps at frame boundaries
+     add_test(NAME test_synthesis
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tsynth")
+
      # each Codec 2 mode: c2enc and c2dec succeed, output length and energy match the input
      add_test(NAME test_codec2_modes
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
