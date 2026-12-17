@@ -14,6 +14,18 @@ add_definitions(-D__UNITTEST__)
 add_executable(tnewamp1 tnewamp1.c ../src/quantise.c ../src/newamp1.c ../src/mbest.c ../src/kiss_fft.c ../src/sine.c ../src/nlp.c ../src/dump.c ../src/octave.c ${CODEBOOKS})
 target_link_libraries(tnewamp1 codec2)
 
+add_executable(tlsp tlsp.c ../src/sd.c)
+target_link_libraries(tlsp codec2 m)
+
+add_executable(tsynth tsynth.c)
+target_link_libraries(tsynth codec2 m)
+
+add_executable(tanalysis tanalysis.c)
+target_link_libraries(tanalysis codec2 m)
+
+add_executable(tquant tquant.c)
+target_link_libraries(tquant codec2 m)
+
 add_executable(tvq_mbest tvq_mbest.c)
 
 add_executable(thash thash.c)

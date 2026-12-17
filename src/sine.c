@@ -602,10 +602,9 @@ void synthesise(int n_samp, codec2_fftr_cfg fftr_inv_cfg,
 
   if (shift) {
     /* Update memories */
-    for (i = 0; i < n_samp - 1; i++) {
+    for (i = 0; i < n_samp; i++) {
       Sn_[i] = Sn_[i + n_samp];
     }
-    Sn_[n_samp - 1] = 0.0;
   }
 
   for (i = 0; i < FFT_DEC / 2 + 1; i++) {
@@ -640,10 +639,11 @@ void synthesise(int n_samp, codec2_fftr_cfg fftr_inv_cfg,
     Sn_[i] += sw_[FFT_DEC - n_samp + 1 + i] * Pn[i] * FFTI_FACTOR;
   }
 
-  if (shift)
-    for (i = n_samp - 1, j = 0; i < 2 * n_samp; i++, j++)
+  if (shift) {
+    Sn_[n_samp - 1] += sw_[0] * Pn[n_samp - 1] * FFTI_FACTOR;
+    for (i = n_samp, j = 1; i < 2 * n_samp; i++, j++)
       Sn_[i] = sw_[j] * Pn[i] * FFTI_FACTOR;
-  else
+  } else
     for (i = n_samp - 1, j = 0; i < 2 * n_samp; i++, j++)
       Sn_[i] += sw_[j] * Pn[i] * FFTI_FACTOR;
 }
