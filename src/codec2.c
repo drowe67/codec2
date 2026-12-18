@@ -335,6 +335,11 @@ int codec2_bytes_per_frame(struct CODEC2 *c2) {
   return (codec2_bits_per_frame(c2) + 7) / 8;
 }
 
+/* Git hash of the source used to build the library, useful for identifying a
+   build in bug reports */
+static const char codec2_git_hash[] = GIT_HASH;
+const char *codec2_get_hash(void) { return codec2_git_hash; }
+
 /*---------------------------------------------------------------------------*\
 
   FUNCTION....: codec2_samples_per_frame

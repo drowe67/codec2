@@ -30,7 +30,7 @@
 extern "C" {
 #endif  // __cplusplus
 
-#include "comp.h"
+#include "codec2_comp.h"
 
 //==========================================================================
 // Note: the functions in this file must be implemented in your code if you

@@ -33,8 +33,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "comp.h"
-#include "modem_stats.h"
+#include "codec2_comp.h"
+#include "codec2_modem_stats.h"
 
 /* Defines */
 

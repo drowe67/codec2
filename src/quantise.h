@@ -26,8 +26,8 @@
 #ifndef __QUANTISE__
 #define __QUANTISE__
 
+#include "codec2_comp.h"
 #include "codec2_fft.h"
-#include "comp.h"
 
 #define WO_BITS 7
 #define WO_LEVELS (1 << WO_BITS)

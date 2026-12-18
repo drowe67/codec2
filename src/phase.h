@@ -28,8 +28,8 @@
 #ifndef __PHASE__
 #define __PHASE__
 
+#include "codec2_comp.h"
 #include "codec2_fft.h"
-#include "comp.h"
 
 void sample_phase(MODEL *model, COMP filter_phase[], COMP A[]);
 void phase_synth_zero_order(int n_samp, MODEL *model, float *ex_phase,

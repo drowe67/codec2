@@ -25,11 +25,10 @@
   along with this program; if not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "modem_stats.h"
-
 #include <assert.h>
 #include <math.h>
 
+#include "codec2_modem_stats.h"
 #include "kiss_fft.h"
 
 /* scaling of 16 bit shorts used as the full scale reference */

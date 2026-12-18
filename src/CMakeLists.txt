@@ -134,7 +134,6 @@ set(CODEC2_SRCS
     codec2_fft.c
     kiss_fft.c
     kiss_fftr.c
-    linreg.c
     interp.c
     lsp.c
     mbest.c
@@ -172,8 +171,8 @@ set(CODEC2_SRCS
 set(CODEC2_PUBLIC_HEADERS
     codec2.h
     codec2_ofdm.h
-    comp.h
-    modem_stats.h
+    codec2_comp.h
+    codec2_modem_stats.h
     freedv_api.h
     codec2_math.h
     ${CODEC2_VERSION_PATH}/version.h

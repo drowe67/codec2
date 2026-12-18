@@ -34,8 +34,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "codec2_modem_stats.h"
 #include "freedv_api.h"
-#include "modem_stats.h"
 #include "octave.h"
 #include "ofdm_internal.h"
 

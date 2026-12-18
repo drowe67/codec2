@@ -12,7 +12,7 @@
 #ifndef __CH_FDMDV__
 #define __CH_FDMDV__
 
-#include "comp.h"
+#include "codec2_comp.h"
 
 #define COHPSK_NOM_SAMPLES_PER_FRAME 600
 

@@ -34,7 +34,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "comp.h"
+#include "codec2_comp.h"
 #include "defines.h"
 #include "dump.h"
 #include "sine.h"

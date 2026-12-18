@@ -3,7 +3,7 @@ libdir=@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@
 includedir=@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_INCLUDEDIR@
 
 Name: codec2
-Description: A speech codec for 2400 bit/s and below
+Description: Open source communications quality speech codec
 Requires: 
 Version: @CODEC2_VERSION@
 Libs: -L${libdir} -lcodec2

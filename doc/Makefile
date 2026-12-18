@@ -25,8 +25,10 @@ $(DOCNAME).pdf: $(PLOT_FILES) codebook_3200.tex codebook_700c.tex $(DOCNAME).tex
 	pdflatex -shell-escape -file-line-error -jobname=$(JOBNAME) $(DOCNAME).tex
 	pdflatex -shell-escape -file-line-error -jobname=$(JOBNAME) $(DOCNAME).tex
 
-$(PLOT_FILES):
-	echo $(PATH)
+# The plot files are committed.  To regenerate them (needs c2sim and GNU
+# Octave), run "make plots", then commit the updated .tex and .eps files.
+.PHONY: plots
+plots:
 	c2sim $(CODEC2_SRC)/raw/hts2a.raw --dump hts2a --lpc 10 --lsp --lpcpf
 	DISPLAY=""; printf "plamp('hts2a',f=37,epslatex=1)\nq\n" | octave-cli -qf -p $(CODEC2_SRC)/octave
 
@@ -36,4 +38,4 @@ codebook_%.tex: codebook_tables.sh $(wildcard $(CODEC2_SRC)/src/codebook/*.txt)
 
 .PHONY: clean
 clean:
-	rm -f *.blg *.bbl *.aux *.log *.out hts2a* codebook_3200.tex codebook_700c.tex
+	rm -f *.blg *.bbl *.aux *.log *.out hts2a_*.txt *-eps-converted-to.pdf codebook_3200.tex codebook_700c.tex

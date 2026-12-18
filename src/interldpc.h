@@ -30,7 +30,7 @@
 
 #include <stdint.h>
 
-#include "comp.h"
+#include "codec2_comp.h"
 #include "mpdecode_core.h"
 #include "ofdm_internal.h"
 

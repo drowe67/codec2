@@ -13,7 +13,7 @@
 
 #include <stdint.h>
 
-#include "comp.h"
+#include "codec2_comp.h"
 
 struct LDPC {
   char name[32];
