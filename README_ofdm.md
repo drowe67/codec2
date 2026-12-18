@@ -16,7 +16,7 @@ Steve, David, Don, Richard
 
 # Examples
 
-Built as part of codec2, see [README](README.md) for build instructions. `ofdm_mod` and `ofdm_demod` default to DATAC0, use `--mode` to select another mode. Run these from the `build_linux` directory.
+Built as part of codec2 with the HF data modes (`cmake -DHF_DATA=ON ..`), see [README](README.md#hf-data-modes). `ofdm_mod` and `ofdm_demod` default to DATAC0, use `--mode` to select another mode. Run these from the `build_linux` directory.
 
 1. Modulate and demodulate 10 seconds of uncoded test frames, and count errors:
    ```
@@ -47,7 +47,7 @@ Built as part of codec2, see [README](README.md) for build instructions. `ofdm_m
    Coded BER: 0.0106 Tbits: 17280 Terrs:   184
    Coded PER: 0.0667 Tpkts:   135 Tpers:     9 Thruput:   126
    ```
-   The fading files in `unittest` are generated when building with `-DUNITTEST=1`.
+   The fading files in `unittest` are generated when building with `-DUNITTEST=1 -DHF_DATA=ON`.
 
 1. DATAC3 in a low SNR AWGN channel:
    ```

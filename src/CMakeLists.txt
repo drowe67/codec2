@@ -138,8 +138,6 @@ set(CODEC2_SRCS
     lsp.c
     mbest.c
     newamp1.c
-    ofdm.c
-    ofdm_mode.c
     phase.c
     quantise.c
     pack.c
@@ -149,10 +147,16 @@ set(CODEC2_SRCS
     codebookge.c
     codebooknewamp1.c
     codebooknewamp1_energy.c
+    lpcnet_freq.c
+)
+
+# HF data modes: OFDM modem, LDPC and FreeDV raw data API
+set(HF_DATA_SRCS
     freedv_api.c
     freedv_700.c
     modem_stats.c
     ofdm.c
+    ofdm_mode.c
     mpdecode_core.c
     phi0.c
     gp_interleaver.c
@@ -165,18 +169,25 @@ set(CODEC2_SRCS
     H_4096_8192_3d.c
     H_1024_2048_4f.c
     ldpc_codes.c
-    lpcnet_freq.c
 )
 
 set(CODEC2_PUBLIC_HEADERS
     codec2.h
-    codec2_ofdm.h
     codec2_comp.h
-    codec2_modem_stats.h
-    freedv_api.h
     codec2_math.h
     ${CODEC2_VERSION_PATH}/version.h
 )
+
+set(HF_DATA_PUBLIC_HEADERS
+    codec2_ofdm.h
+    codec2_modem_stats.h
+    freedv_api.h
+)
+
+if(HF_DATA)
+    list(APPEND CODEC2_SRCS ${HF_DATA_SRCS})
+    list(APPEND CODEC2_PUBLIC_HEADERS ${HF_DATA_PUBLIC_HEADERS})
+endif(HF_DATA)
 
 #
 # Debug options
@@ -201,6 +212,7 @@ set_target_properties(codec2 PROPERTIES
 
 # Required include directories for export
 target_include_directories(codec2 INTERFACE
+    $<INSTALL_INTERFACE:include>
     $<INSTALL_INTERFACE:include/codec2>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}>
@@ -225,35 +237,37 @@ target_link_libraries(c2dec codec2)
 add_executable(c2sim c2sim.c sd.c)
 target_link_libraries(c2sim codec2)
 
-add_executable(freedv_data_raw_tx freedv_data_raw_tx.c)
-target_link_libraries(freedv_data_raw_tx codec2)
+if(HF_DATA)
+    add_executable(freedv_data_raw_tx freedv_data_raw_tx.c)
+    target_link_libraries(freedv_data_raw_tx codec2)
 
-add_executable(freedv_data_raw_rx freedv_data_raw_rx.c octave.c)
-target_link_libraries(freedv_data_raw_rx codec2)
+    add_executable(freedv_data_raw_rx freedv_data_raw_rx.c octave.c)
+    target_link_libraries(freedv_data_raw_rx codec2)
 
-add_executable(ofdm_get_test_bits ofdm_get_test_bits.c)
-target_link_libraries(ofdm_get_test_bits codec2)
+    add_executable(ofdm_get_test_bits ofdm_get_test_bits.c)
+    target_link_libraries(ofdm_get_test_bits codec2)
 
-add_executable(ofdm_put_test_bits ofdm_put_test_bits.c)
-target_link_libraries(ofdm_put_test_bits codec2)
+    add_executable(ofdm_put_test_bits ofdm_put_test_bits.c)
+    target_link_libraries(ofdm_put_test_bits codec2)
 
-add_executable(ofdm_mod ofdm_mod.c)
-target_link_libraries(ofdm_mod codec2)
+    add_executable(ofdm_mod ofdm_mod.c)
+    target_link_libraries(ofdm_mod codec2)
 
-add_executable(ofdm_demod ofdm_demod.c octave.c)
-target_link_libraries(ofdm_demod codec2)
+    add_executable(ofdm_demod ofdm_demod.c octave.c)
+    target_link_libraries(ofdm_demod codec2)
 
-add_executable(ch ch.c ch_fdmdv.c)
-target_link_libraries(ch codec2)
+    add_executable(ch ch.c ch_fdmdv.c)
+    target_link_libraries(ch codec2)
 
-add_executable(ldpc_noise ldpc_noise.c)
-target_link_libraries(ldpc_noise m)
+    add_executable(ldpc_noise ldpc_noise.c)
+    target_link_libraries(ldpc_noise m)
 
-add_executable(ldpc_enc ldpc_enc.c)
-target_link_libraries(ldpc_enc codec2)
+    add_executable(ldpc_enc ldpc_enc.c)
+    target_link_libraries(ldpc_enc codec2)
 
-add_executable(ldpc_dec ldpc_dec.c)
-target_link_libraries(ldpc_dec codec2)
+    add_executable(ldpc_dec ldpc_dec.c)
+    target_link_libraries(ldpc_dec codec2)
+endif(HF_DATA)
 
 install(TARGETS codec2 EXPORT codec2-config
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT lib

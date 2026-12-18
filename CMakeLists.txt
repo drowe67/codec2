@@ -116,6 +116,7 @@ endif(MINGW)
 option(BUILD_SHARED_LIBS
     "Build shared library. Set to OFF for static library." ON)
 option(UNITTEST "Build unittest binaries." OFF)
+option(HF_DATA "Build the HF data modes: OFDM modem, LDPC and FreeDV raw data API. With UNITTEST, also builds the HF data tests, which need GNU Octave." OFF)
 
 include(CheckIncludeFiles)
 check_include_files("stdlib.h" HAVE_STDLIB_H)
@@ -258,6 +259,10 @@ if(UNITTEST)
     include(CTest)
     enable_testing()
 
+    # -------------------------------------------------------------------------
+    #                       Codec 2 (default build)
+    # -------------------------------------------------------------------------
+
     add_test(NAME test_clang_format
              COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR};
                             clang-format --dry-run --Werror src/*.c src/*.h unittest/*.c demo/*.c")
@@ -269,6 +274,84 @@ if(UNITTEST)
 
     add_test(NAME test_codec2_get_hash
              COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/thash")
+
+    # install to a temporary prefix and check the result as a user of the
+    # installed library would see it
+    if(HF_DATA)
+        set(INSTALL_CHECK_HF_DATA ON)
+    else()
+        set(INSTALL_CHECK_HF_DATA OFF)
+    endif()
+    add_test(NAME test_install
+             COMMAND sh -c "${CMAKE_CURRENT_SOURCE_DIR}/unittest/install_check/check_install.sh ${CMAKE_CURRENT_BINARY_DIR} ${INSTALL_CHECK_HF_DATA}")
+             set_tests_properties(test_install PROPERTIES PASS_REGULAR_EXPRESSION "PASS")
+
+    # 700C (newamp1) C port against reference vectors saved by octave/tnewamp1.m,
+    # so no Octave is needed
+    add_test(NAME test_codec2_700c_port
+             COMMAND sh -c "
+               mkdir -p ${CMAKE_CURRENT_BINARY_DIR}/unittest/700c_port && cd ${CMAKE_CURRENT_BINARY_DIR}/unittest/700c_port &&
+               ${CMAKE_CURRENT_BINARY_DIR}/unittest/tnewamp1 ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw > /dev/null &&
+               python3 ${CMAKE_CURRENT_SOURCE_DIR}/unittest/tnewamp1_check.py ${CMAKE_CURRENT_SOURCE_DIR}/unittest/tnewamp1_ref.txt.gz tnewamp1_out.txt")
+
+    # -------------------------------------------------------------------------
+    #                                Codec 2 modes
+    # -------------------------------------------------------------------------
+
+     add_test(NAME test_codec2_mode_dot_c2
+             COMMAND sh -c "./c2enc 700C ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw hts1a.c2 && ./c2dec 1600 hts1a.c2 /dev/null"
+             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
+             )
+             set_tests_properties(test_codec2_mode_dot_c2 PROPERTIES PASS_REGULAR_EXPRESSION "mode 8")
+
+     # LPC -> LSP -> LPC round trip without quantisation: all roots found,
+     # LSPs ordered, stable filters, small spectral distortion
+     add_test(NAME test_lsp_round_trip
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tlsp ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw")
+
+     # quantisers: decode/encode round trips, closed loop predictors, VQ
+     # decoders and search, bit packing order and Gray code
+     add_test(NAME test_quantisers
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tquant")
+
+     # sinusoidal analysis: a contrived harmonic signal gives back its pitch,
+     # amplitudes and phases; harmonic bands tile the spectrum
+     add_test(NAME test_analysis
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tanalysis")
+
+     # sinusoidal synthesiser: contrived models give smooth sinusoids, no
+     # amplitude ripple or phase jumps at frame boundaries
+     add_test(NAME test_synthesis
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tsynth")
+
+     # each Codec 2 mode: c2enc and c2dec succeed, output length and energy match the input
+     add_test(NAME test_codec2_modes
+             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
+                            PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./test_codec2_modes.sh")
+
+     add_test(NAME test_vq_mbest
+             COMMAND sh -c "./tvq_mbest; \
+                            cat target.f32 | \
+                            ./vq_mbest -k 4 -q vq1.f32,vq2.f32 --st 1 --en 2 --mbest 2 -v > /dev/null;"
+             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/unittest
+             )
+             set_tests_properties(test_vq_mbest PROPERTIES PASS_REGULAR_EXPRESSION "MSE: 0.00")
+
+     add_test(NAME test_700c_eq
+             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
+                            PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./test_700c_eq.sh")
+
+     add_test(NAME test_demo_c2demo
+             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR};
+                             ./demo/c2demo ../raw/hts1a.raw hts1a_out.raw;
+                             ls -l hts1a_out.raw")
+             set_tests_properties(test_demo_c2demo PROPERTIES PASS_REGULAR_EXPRESSION "48000")
+
+    # -------------------------------------------------------------------------
+    #     HF data: OFDM modem, LDPC, FreeDV raw data API (-DHF_DATA=ON)
+    # -------------------------------------------------------------------------
+
+    if(HF_DATA)
 
     # Basic sanity check of Quisk complex band pass filter.  Note complex filtering cosw(wn) gives
     # just the +ve freq exp(jwn) so output power is 0.5 input power
@@ -303,14 +386,6 @@ if(UNITTEST)
                cd ${CMAKE_CURRENT_SOURCE_DIR}/octave;
                DISPLAY=\"\" octave-cli -qf --eval 'tnewamp1(\"${CMAKE_CURRENT_BINARY_DIR}/src/hts1a\", \"${CMAKE_CURRENT_BINARY_DIR}/unittest\")'")
              set_tests_properties(test_codec2_700c_octave_port PROPERTIES PASS_REGULAR_EXPRESSION "fails: 0")
-
-    # 700C (newamp1) C port against reference vectors saved by octave/tnewamp1.m,
-    # so no Octave is needed
-    add_test(NAME test_codec2_700c_port
-             COMMAND sh -c "
-               mkdir -p ${CMAKE_CURRENT_BINARY_DIR}/unittest/700c_port && cd ${CMAKE_CURRENT_BINARY_DIR}/unittest/700c_port &&
-               ${CMAKE_CURRENT_BINARY_DIR}/unittest/tnewamp1 ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw > /dev/null &&
-               python3 ${CMAKE_CURRENT_SOURCE_DIR}/unittest/tnewamp1_check.py ${CMAKE_CURRENT_SOURCE_DIR}/unittest/tnewamp1_ref.txt.gz tnewamp1_out.txt")
 
     # -------------------------------------------------------------------------
     #                                OFDM Modem
@@ -573,53 +648,6 @@ if (NOT APPLE)
 
 endif(NOT APPLE)
 
-    # -------------------------------------------------------------------------
-    #                                Codec 2 modes
-    # -------------------------------------------------------------------------
-
-     add_test(NAME test_codec2_mode_dot_c2
-             COMMAND sh -c "./c2enc 700C ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw hts1a.c2 && ./c2dec 1600 hts1a.c2 /dev/null"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
-             )
-             set_tests_properties(test_codec2_mode_dot_c2 PROPERTIES PASS_REGULAR_EXPRESSION "mode 8")
-
-     # LPC -> LSP -> LPC round trip without quantisation: all roots found,
-     # LSPs ordered, stable filters, small spectral distortion
-     add_test(NAME test_lsp_round_trip
-             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tlsp ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw")
-
-     # quantisers: decode/encode round trips, closed loop predictors, VQ
-     # decoders and search, bit packing order and Gray code
-     add_test(NAME test_quantisers
-             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tquant")
-
-     # sinusoidal analysis: a contrived harmonic signal gives back its pitch,
-     # amplitudes and phases; harmonic bands tile the spectrum
-     add_test(NAME test_analysis
-             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tanalysis")
-
-     # sinusoidal synthesiser: contrived models give smooth sinusoids, no
-     # amplitude ripple or phase jumps at frame boundaries
-     add_test(NAME test_synthesis
-             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tsynth")
-
-     # each Codec 2 mode: c2enc and c2dec succeed, output length and energy match the input
-     add_test(NAME test_codec2_modes
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
-                            PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./test_codec2_modes.sh")
-
-     add_test(NAME test_vq_mbest
-             COMMAND sh -c "./tvq_mbest; \
-                            cat target.f32 | \
-                            ./vq_mbest -k 4 -q vq1.f32,vq2.f32 --st 1 --en 2 --mbest 2 -v > /dev/null;"
-             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/unittest
-             )
-             set_tests_properties(test_vq_mbest PROPERTIES PASS_REGULAR_EXPRESSION "MSE: 0.00")
-
-     add_test(NAME test_700c_eq
-             COMMAND sh -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/unittest;
-                            PATH=$PATH:${CMAKE_CURRENT_BINARY_DIR}/src ./test_700c_eq.sh")
-
      # ---------------------------------------------------------
      # FreeDV API raw data
      # ---------------------------------------------------------
@@ -684,12 +712,6 @@ endif(NOT APPLE)
      # tests for demos
      # ---------------------------------------------------------
 
-     add_test(NAME test_demo_c2demo
-             COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR};
-                             ./demo/c2demo ../raw/hts1a.raw hts1a_out.raw;
-                             ls -l hts1a_out.raw")
-             set_tests_properties(test_demo_c2demo PROPERTIES PASS_REGULAR_EXPRESSION "48000")
-
       add_test(NAME test_demo_datac1
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR};
                             head -c $((510*10)) </dev/urandom > binaryIn.bin;
@@ -722,4 +744,6 @@ endif(NOT APPLE)
         PROPERTIES
         ENVIRONMENT "CML_PATH=${CMAKE_CURRENT_BINARY_DIR}/cml"
     )
+
+    endif(HF_DATA)
 endif(UNITTEST)
