@@ -26,6 +26,11 @@
 
       octave:1> tnewamp1("../build_linux/src/hts1a")
 
+       Optionally, a third argument saves the Octave vectors as the reference
+       file for the C only test (see unittest/tnewamp1_check.py):
+
+      octave:1> tnewamp1("../build_linux/src/hts1a", "../build_linux/unittest", "../unittest/tnewamp1_ref.txt.gz")
+
     5/ Optionally listen to output
 
      ~/codec2-dev/build_linux/src$ ./c2sim ../../raw/hts1a.raw --phase0 --postfilter \
@@ -34,7 +39,7 @@
                                       | play -q -t raw -r 8000 -s -2 -
 #}
 
-function tnewamp1(input_prefix, path_to_unittest="../build_linux/unittest/")
+function tnewamp1(input_prefix, path_to_unittest="../build_linux/unittest/", ref_file="")
   printf("starting tnewamp1.c input_prefix: %s\n", input_prefix);
 
   visible_flag = 'off';
@@ -194,6 +199,17 @@ function tnewamp1(input_prefix, path_to_unittest="../build_linux/unittest/")
   passes += check(model_(:,3:max_amp+2), model__c(:,3:max_amp+2), 'rate L Am surface ', 0.1); tests++;
   passes += check(H, H_c(:,1:max_amp), 'phase surface'); tests++;
   printf("passes: %d fails: %d\n", passes, tests - passes);
+
+  % optionally save the Octave vectors compared above, as the reference for
+  % the C only test (unittest/tnewamp1_check.py)
+  if length(ref_file)
+    Wo_ = model_(:,1);
+    rate_L_Am_ = model_(:,3:max_amp+2);
+    save_precision(8);  % enough for the single precision C port
+    save("-text", "-zip", ref_file, "eq", "rate_K_surface", "mean_f", "rate_K_surface_", ...
+         "interpolated_surface_", "Wo_", "voicing_", "rate_L_Am_", "H");
+    printf("reference vectors saved to %s\n", ref_file);
+  end
 
   #{
   % Save to disk to check synthesis is OK with c2sim  
