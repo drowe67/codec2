@@ -304,6 +304,14 @@ if(UNITTEST)
                DISPLAY=\"\" octave-cli -qf --eval 'tnewamp1(\"${CMAKE_CURRENT_BINARY_DIR}/src/hts1a\", \"${CMAKE_CURRENT_BINARY_DIR}/unittest\")'")
              set_tests_properties(test_codec2_700c_octave_port PROPERTIES PASS_REGULAR_EXPRESSION "fails: 0")
 
+    # 700C (newamp1) C port against reference vectors saved by octave/tnewamp1.m,
+    # so no Octave is needed
+    add_test(NAME test_codec2_700c_port
+             COMMAND sh -c "
+               mkdir -p ${CMAKE_CURRENT_BINARY_DIR}/unittest/700c_port && cd ${CMAKE_CURRENT_BINARY_DIR}/unittest/700c_port &&
+               ${CMAKE_CURRENT_BINARY_DIR}/unittest/tnewamp1 ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw > /dev/null &&
+               python3 ${CMAKE_CURRENT_SOURCE_DIR}/unittest/tnewamp1_check.py ${CMAKE_CURRENT_SOURCE_DIR}/unittest/tnewamp1_ref.txt.gz tnewamp1_out.txt")
+
     # -------------------------------------------------------------------------
     #                                OFDM Modem
     # -------------------------------------------------------------------------
