@@ -4,13 +4,13 @@ Codec 2 is an open source (LGPL 2.1) low bit rate speech codec: https://github.c
 
 Also included:
 
-  + The FreeDV raw data API for sending data over HF radio channels, using an OFDM modem and LDPC FEC [README_data](README_data.md)
+  + The FreeDV raw data API for sending data over HF radio channels, using an OFDM modem and LDPC FEC [README_data](README_data.md). This is optional, see [HF Data Modes](#hf-data-modes).
 
 ## Status and Older Versions
 
 Codec 2 is maintained, but is no longer under active development.
 
-Version 2.0.0 contains the Codec 2 speech codec and the FreeDV HF data modes. [Release 1.3.0](https://github.com/drowe67/codec2/releases/tag/1.3.0) is the final release containing the legacy FreeDV voice modes (1600, 700C, 700D, 700E, 2020), the VHF modes (2400A, 2400B, 800XA), the FSK modem and FSK_LDPC data mode, and the SM1000 firmware.
+Version 2.0.0 contains the Codec 2 speech codec and the FreeDV HF data modes. By default only the speech codec is built; the HF data modes are a build option. [Release 1.3.0](https://github.com/drowe67/codec2/releases/tag/1.3.0) is the final release containing the legacy FreeDV voice modes (1600, 700C, 700D, 700E, 2020), the VHF modes (2400A, 2400B, 800XA), the FSK modem and FSK_LDPC data mode, and the SM1000 firmware.
 
 ## Pull Requests, Feature Requests
 
@@ -49,7 +49,6 @@ The Codec 2 reference implementation in this repository is licensed under the LG
 
 1. Listen to Codec 2:
    ```
-   cd codec2/build_linux
    ./demo/c2demo ../raw/hts1a.raw hts1a_c2.raw
    aplay -f S16_LE ../raw/hts1a.raw
    aplay -f S16_LE hts1a_c2.raw
@@ -93,19 +92,32 @@ An algorithm description can be found in `doc/codec2.pdf`. The algorithm descrip
 
 + `c2sim` is a simulation/development version of Codec 2.  It allows selective use of the various Codec 2 algorithms.  For example switching phase modelling or quantisation on and off.
 
+The following are built with the HF data modes (`-DHF_DATA=ON`):
+
 + `freedv_data_raw_tx` & `freedv_data_raw_rx` are command line programs for the FreeDV raw data API (README_data).
 
 + `ldpc_*` are LDPC encoder/decoder command line programs, based on the CML library.
 
 + `ofdm_*` are OFDM PSK HF modem command line programs (README_ofdm).
 
++ `ch` is an HF channel simulator.
+
+## HF Data Modes
+
+The HF data modes (the OFDM modem, LDPC FEC and the FreeDV raw data API) are optional. To build them:
+```
+cmake -DHF_DATA=ON ..
+make
+```
+This adds the HF data modes to `libcodec2`, installs the `freedv_api.h`, `codec2_ofdm.h` and `codec2_modem_stats.h` headers, and builds the HF data command line programs and demos. Applications using the FreeDV raw data API need a `libcodec2` built with this option.
+
 ## Building and Running Unit Tests
 
-CTest is used as a test framework, with support from [GNU Octave](https://www.gnu.org/software/octave/) scripts.
+CTest is used as a test framework. The HF data mode tests also use [GNU Octave](https://www.gnu.org/software/octave/) scripts.
 
-1. Install GNU Octave and libraries on Ubuntu with:
+1. Install the packages needed by the Codec 2 tests on Ubuntu with:
    ```
-   sudo apt install octave octave-common octave-signal liboctave-dev gnuplot python3-numpy sox valgrind clang-format texmaker texlive-bibtex-extra texlive-science
+   sudo apt install python3 pkg-config clang-format texlive-latex-extra texlive-science texlive-font-utils
    ```
 1. To build and run the tests:
    ```
@@ -114,6 +126,16 @@ CTest is used as a test framework, with support from [GNU Octave](https://www.gn
    cd build_linux
    cmake -DUNITTEST=1 ..
    make
+   ctest
+   ```
+
+1. To also build and test the HF data modes, install GNU Octave and some more packages:
+   ```
+   sudo apt install octave octave-common octave-signal octave-dev gnuplot python3-numpy sox valgrind p7zip-full
+   ```
+   and configure with:
+   ```
+   cmake -DUNITTEST=1 -DHF_DATA=ON ..
    ```
 
 1. To just run tests without rebuilding:
@@ -128,7 +150,7 @@ CTest is used as a test framework, with support from [GNU Octave](https://www.gn
 
 1. To just run a single test:
    ```
-   ctest -R test_OFDM_modem_octave_port
+   ctest -R test_synthesis
    ```
 
 1. To list the available tests:
@@ -136,7 +158,7 @@ CTest is used as a test framework, with support from [GNU Octave](https://www.gn
    ctest -N
    ```
 
-1. Many Octave scripts rely on the CML LDPC library.  To run these from the Octave CLI, you need to set
+1. With `-DHF_DATA=ON`, many Octave scripts rely on the CML LDPC library.  To run these from the Octave CLI, you need to set
    the `CML_PATH` environment variable.  A convenient way to do this is using a `.octaverc` file
    in your `codec/octave` directory.  For example on a Linux machine, create a `.octaverc` file:
    ```
@@ -246,6 +268,7 @@ set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -ffunction-sections -fdata
 
 add_definitions(-DCORTEX_M7 -D__EMBEDDED__)
 add_definitions(-DFREEDV_MODE_EN_DEFAULT=0 -DFREEDV_MODE_DATAC1_EN=1 -DFREEDV_MODE_DATAC3_EN=1 -DCODEC2_MODE_EN_DEFAULT=0 -DCODEC2_MODE_3200_EN=1)
+set(HF_DATA ON) # only needed for the HF data modes
                     
 FetchContent_Declare(codec2
     GIT_REPOSITORY https://github.com/drowe67/codec2.git

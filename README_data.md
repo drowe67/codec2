@@ -4,6 +4,8 @@
 
 FreeDV can be used to send raw frames of modem data over HF radio channels.
 
+The HF data modes are a build option, see [README](README.md#hf-data-modes). Build with `cmake -DHF_DATA=ON ..`
+
 ## Quickstart
 
 Raw modem frame API:

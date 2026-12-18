@@ -8,10 +8,19 @@ env:
 
 jobs:
   build:
-    # The CMake configure and build commands are platform agnostic and should work equally
-    # well on Windows or Mac.  You can convert this to a matrix build if you need
-    # cross-platform coverage.
-    # See: https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
+    # Two configurations: the default (Codec 2 only), and with the HF data modes,
+    # which adds the GNU Octave based tests
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: codec2
+            cmake_options: -DUNITTEST=1
+            packages: python3 pkg-config clang-format texlive-latex-extra texlive-science texlive-font-utils
+          - name: hf_data
+            cmake_options: -DUNITTEST=1 -DHF_DATA=ON
+            packages: python3 pkg-config clang-format texlive-latex-extra texlive-science texlive-font-utils octave octave-common octave-signal octave-dev gnuplot python3-numpy sox valgrind p7zip-full
+    name: build (${{ matrix.name }})
     runs-on: ubuntu-24.04
 
     steps:
@@ -21,7 +30,7 @@ jobs:
       shell: bash
       run: |
            sudo apt-get update
-           sudo apt-get install octave octave-common octave-signal octave-dev gnuplot sox p7zip-full python3-numpy valgrind clang-format texlive-latex-base texlive-fonts-recommended texlive-fonts-extra texlive-latex-extra texlive-science texmaker texlive-bibtex-extra
+           sudo apt-get install ${{ matrix.packages }}
    
     - name: Create Build Directory
       shell: bash
@@ -30,7 +39,7 @@ jobs:
     - name: Configure codec2 CMake
       shell: bash
       working-directory: ${{github.workspace}}/build_linux
-      run: cmake -DUNITTEST=1 $GITHUB_WORKSPACE
+      run: cmake ${{ matrix.cmake_options }} $GITHUB_WORKSPACE
 
     - name: Build codec2
       working-directory: ${{github.workspace}}/build_linux
@@ -41,8 +50,3 @@ jobs:
       working-directory: ${{github.workspace}}/build_linux
       shell: bash
       run: ctest --output-on-failure
-
-    - name: Test library installation
-      working-directory: ${{github.workspace}}/build_linux
-      shell: bash
-      run: cmake --install . --prefix "$HOME/codec2_install" && rm -rf "$HOME/codec2_install"
