@@ -36,11 +36,8 @@ extern "C" {
 
 #define MODEM_STATS_NC_MAX 50
 #define MODEM_STATS_NR_MAX 320
-#define MODEM_STATS_ET_MAX 8
-#define MODEM_STATS_EYE_IND_MAX 160
 #define MODEM_STATS_NSPEC 512
 #define MODEM_STATS_MAX_F_HZ 4000
-#define MODEM_STATS_MAX_F_EST 4
 
 struct MODEM_STATS {
   int Nc;
@@ -58,20 +55,7 @@ struct MODEM_STATS {
   int pre, post;      /* preamble/postamble det counters for burst data     */
   int uw_fails;       /* Failed to detect Unique word (burst data)          */
 
-  /* FSK eye diagram traces */
-  /* Eye diagram plot -- first dim is trace number, second is the trace idx */
-#ifndef __EMBEDDED__
-  float rx_eye[MODEM_STATS_ET_MAX][MODEM_STATS_EYE_IND_MAX];
-  int neyetr;   /* How many eye traces are plotted */
-  int neyesamp; /* How many samples in the eye diagram */
-
-  /* optional for FSK modems - est tone freqs */
-
-  float f_est[MODEM_STATS_MAX_F_EST];
-#endif
-
-  /* Buf for FFT/waterfall */
-
+  /* Buf for FFT/waterfall, used by modem_stats_get_rx_spectrum() */
 #ifndef __EMBEDDED__
   float fft_buf[2 * MODEM_STATS_NSPEC];
   void *fft_cfg;
