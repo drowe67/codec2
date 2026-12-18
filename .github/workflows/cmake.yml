@@ -19,7 +19,7 @@ jobs:
             packages: python3 pkg-config clang-format texlive-latex-extra texlive-fonts-extra texlive-science texlive-bibtex-extra
           - name: hf_data
             cmake_options: -DUNITTEST=1 -DHF_DATA=ON
-            packages: python3 pkg-config clang-format texlive-latex-extra texlive-fonts-extra texlive-science texlive-bibtex-extra octave octave-common octave-signal liboctave-dev gnuplot python3-numpy sox valgrind p7zip-full
+            packages: python3 pkg-config clang-format texlive-latex-extra texlive-fonts-extra texlive-science texlive-bibtex-extra octave octave-common octave-signal octave-dev gnuplot python3-numpy sox valgrind p7zip-full
     name: build (${{ matrix.name }})
     runs-on: ubuntu-24.04
 

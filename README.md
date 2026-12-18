@@ -131,7 +131,7 @@ CTest is used as a test framework. The HF data mode tests also use [GNU Octave](
 
 1. To also build and test the HF data modes, install GNU Octave and some more packages:
    ```
-   sudo apt install octave octave-common octave-signal liboctave-dev gnuplot python3-numpy sox valgrind p7zip-full
+   sudo apt install octave octave-common octave-signal octave-dev gnuplot python3-numpy sox valgrind p7zip-full
    ```
    and configure with:
    ```
