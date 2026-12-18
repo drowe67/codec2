@@ -36,6 +36,7 @@
 #include <assert.h>
 #include <math.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -566,13 +567,11 @@ int freedv_set_tuning_range(struct freedv *freedv, float val_fmin,
 void freedv_get_modem_extended_stats(struct freedv *f,
                                      struct MODEM_STATS *stats) {
   if (is_ofdm_data_mode(f)) {
-    // OFDM modem stats updated when demod runs, so copy last update
-    // We need to avoid over writing the FFT states which are updated by a
-    // different function
-    // TODO we need a better design here: Issue #182
+    // OFDM modem stats updated when demod runs, so copy last update.  The
+    // copy stops at fft_buf, so the caller's FFT/waterfall state (updated by
+    // modem_stats_get_rx_spectrum()) is not over written.
 #ifndef __EMBEDDED__
-    size_t ncopy = (void *)stats->rx_eye - (void *)stats;
-    memcpy(stats, &f->stats, ncopy);
+    memcpy(stats, &f->stats, offsetof(struct MODEM_STATS, fft_buf));
 #endif
     stats->snr_est = f->snr_est;
     stats->sync = f->sync;
