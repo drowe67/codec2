@@ -117,7 +117,7 @@ CTest is used as a test framework. The HF data mode tests also use [GNU Octave](
 
 1. Install the packages needed by the Codec 2 tests on Ubuntu with:
    ```
-   sudo apt install python3 pkg-config clang-format texlive-latex-extra texlive-fonts-extra texlive-science texlive-bibtex-extra texlive-font-utils
+   sudo apt install python3 pkg-config clang-format texlive-latex-extra texlive-science texlive-font-utils
    ```
 1. To build and run the tests:
    ```
