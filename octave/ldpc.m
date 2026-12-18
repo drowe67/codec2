@@ -6,7 +6,7 @@
 
   To install and compile CML support:
   
-  $ sudo apt-get install liboctave-dev
+  $ sudo apt-get install octave-dev
   $ git clone git@github.com:drowe67/cml.git
   $ cd cml
   $ make
