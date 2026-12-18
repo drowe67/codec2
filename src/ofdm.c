@@ -35,8 +35,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "codec2_comp.h"
 #include "codec2_ofdm.h"
-#include "comp.h"
 #include "debug_alloc.h"
 #include "filter.h"
 #include "machdep.h"

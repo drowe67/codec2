@@ -31,7 +31,7 @@
 #ifndef __GP_INTERLEAVER__
 #define __GP_INTERLEAVER__
 
-#include "comp.h"
+#include "codec2_comp.h"
 
 void gp_interleave_comp(COMP interleaved_frame[], COMP frame[], int Nbits);
 void gp_deinterleave_comp(COMP frame[], COMP interleaved_frame[], int Nbits);

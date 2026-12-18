@@ -31,7 +31,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "comp.h"
+#include "codec2_comp.h"
 #include "defines.h"
 
 #ifdef DUMP

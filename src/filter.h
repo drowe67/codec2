@@ -31,8 +31,6 @@ struct quisk_cfFilter {     // Structure to hold the static data for FIR filters
   complex float *cBuf;      // auxiliary buffer for interpolation
 };
 
-extern int quisk_cfInterpDecim(complex float *, int, struct quisk_cfFilter *,
-                               int, int);
 extern void quisk_filt_cfInit(struct quisk_cfFilter *, float *, int);
 extern void quisk_filt_destroy(struct quisk_cfFilter *);
 extern void quisk_cfTune(struct quisk_cfFilter *, float);

@@ -94,6 +94,9 @@ int codec2_samples_per_frame(struct CODEC2 *codec2_state);
 int codec2_bits_per_frame(struct CODEC2 *codec2_state);
 int codec2_bytes_per_frame(struct CODEC2 *codec2_state);
 
+/* Git hash of the source used to build the library */
+const char *codec2_get_hash(void);
+
 void codec2_set_lpc_post_filter(struct CODEC2 *codec2_state, int enable,
                                 int bass_boost, float beta, float gamma);
 int codec2_get_spare_bit_index(struct CODEC2 *codec2_state);

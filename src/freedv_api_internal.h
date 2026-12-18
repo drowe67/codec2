@@ -36,8 +36,8 @@
 
 #include <stdint.h>
 
+#include "codec2_modem_stats.h"
 #include "freedv_api.h"
-#include "modem_stats.h"
 
 #ifdef __cplusplus
 extern "C" {

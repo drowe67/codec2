@@ -1,6 +1,6 @@
 /*---------------------------------------------------------------------------*\
 
-  FILE........: modem_stats.h
+  FILE........: codec2_modem_stats.h
   AUTHOR......: David Rowe
   DATE CREATED: June 2015
 
@@ -25,10 +25,10 @@
   along with this program; if not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef __MODEM_STATS__
-#define __MODEM_STATS__
+#ifndef CODEC2_MODEM_STATS_H
+#define CODEC2_MODEM_STATS_H
 
-#include "comp.h"
+#include "codec2_comp.h"
 
 #ifdef __cplusplus
 extern "C" {

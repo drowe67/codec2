@@ -28,8 +28,8 @@
 #ifndef __SINE__
 #define __SINE__
 
+#include "codec2_comp.h"
 #include "codec2_fft.h"
-#include "comp.h"
 #include "defines.h"
 
 C2CONST c2const_create(int Fs, float framelength_ms);

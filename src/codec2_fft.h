@@ -21,7 +21,7 @@
 #include "arm_math.h"
 #endif
 
-#include "comp.h"
+#include "codec2_comp.h"
 #include "defines.h"
 
 typedef COMP codec2_fft_cpx;

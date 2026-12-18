@@ -38,7 +38,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "comp.h"
+#include "codec2_comp.h"
 
 #define SQUARE(x) ((x) * (x))
 

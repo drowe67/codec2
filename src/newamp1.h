@@ -38,8 +38,8 @@
 #define NEWAMP1_VQ_MBEST_DEPTH \
   5 /* how many candidates we keep for each stage of mbest search */
 
+#include "codec2_comp.h"
 #include "codec2_fft.h"
-#include "comp.h"
 
 void interp_para(float y[], float xp[], float yp[], int np, float x[], int n);
 float ftomel(float fHz);

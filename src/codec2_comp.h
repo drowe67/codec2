@@ -1,15 +1,15 @@
 /*---------------------------------------------------------------------------*\
 
-  FILE........: linreg.h
+  FILE........: codec2_comp.h
   AUTHOR......: David Rowe
-  DATE CREATED: April 2015
+  DATE CREATED: 24/08/09
 
-  Linear regression C module based
+  Complex number definition.
 
 \*---------------------------------------------------------------------------*/
 
 /*
-  Copyright (C) 2015 David Rowe
+  Copyright (C) 2009 David Rowe
 
   All rights reserved.
 
@@ -25,11 +25,14 @@
   along with this program; if not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef __LINREG__
-#define __LINREG__
+#ifndef CODEC2_COMP_H
+#define CODEC2_COMP_H
 
-#include "comp.h"
+/* Complex number */
 
-void linreg(COMP *m, COMP *b, float x[], COMP y[], int n);
+typedef struct {
+  float real;
+  float imag;
+} COMP;
 
 #endif

@@ -28,7 +28,7 @@
 #ifndef __NLP__
 #define __NLP__
 
-#include "comp.h"
+#include "codec2_comp.h"
 #include "defines.h"
 
 void *nlp_create(C2CONST *c2const);

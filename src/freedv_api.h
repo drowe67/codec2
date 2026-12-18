@@ -37,7 +37,7 @@
 #include <stdbool.h>
 #include <sys/types.h>
 // This declares a single-precision (float) complex number
-#include "comp.h"
+#include "codec2_comp.h"
 
 #ifdef __cplusplus
 extern "C" {

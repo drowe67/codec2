@@ -33,7 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "comp.h"
+#include "codec2_comp.h"
 #include "comp_prim.h"
 #include "defines.h"
 #include "kiss_fft.h"
