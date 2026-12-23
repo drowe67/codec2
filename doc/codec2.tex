@@ -71,14 +71,14 @@ Key feature includes:
 \item Modest CPU (a few 10s of MIPs) and memory (a few 10s of kbytes of RAM) requirements such that it can run on stm32 class microcontrollers with hardware FPU.
 \item Codec 2 has been designed for digital voice over radio applications, and retains intelligible speech at a few percent bit error rate.
 \item An open source reference implementation in the C language for C99/gcc compilers, and a \emph{cmake} build and test framework that runs on Linux.
-\item Ports to non-C99 compilers (e.g. MSVC, some microcontrollers, native builds on Windows) are left to third party developers - we recommend the tests also be ported and pass before considering the port successful.
+\item Ports to non-C99 compilers (e.g. MSVC, some microcontrollers, native builds on Windows) are left to third party developers - we recommend the tests also be ported and pass before considering the port successful (see Appendix \ref{sect:testing}).
 \end{enumerate}
 
-The Codec 2 reference implementation is licensed under the LGPL 2.1. Developers of third party implementations of Codec 2, including AI assisted implementations, are responsible for the licensing and legal status of their own work. No advice on, or endorsement of, any particular approach is given. Claims that a third party implementation is compatible with Codec 2 are also the responsibility of its developers. Verifying the interoperability of a speech codec is not straightforward, and no such claims have been reviewed or endorsed.
+The Codec 2 reference implementation is licensed under the LGPL 2.1. Developers of third party implementations of Codec 2, including AI assisted implementations, are responsible for the licensing and legal status of their own work. No advice on, or endorsement of, any particular approach is given. Claims that a third party implementation is compatible with Codec 2 are also the responsibility of its developers. Verifying the interoperability of a speech codec is not straightforward, and no such claims have been reviewed or endorsed. Appendix \ref{sect:testing} describes unit tests for the Codec 2 signal processing that may be useful when testing an implementation.
 
 The Codec 2 project was started in 2009 in response to the problem of closed source, patented, proprietary voice codecs in the sub-5 kbit/s range, in particular for use in the Amateur Radio service.
 
-This document describes Codec 2 at two levels.  Section \ref{sect:overview} is a high level description aimed at the Radio Amateur, while Section \ref{sect:details} contains a more detailed description using math and signal processing theory.  Combined with the C source code, it is intended to give the reader enough information to understand the operation of Codec 2 in detail and embark on source code level projects, such as improvements, ports to other languages, student or academic research projects.  Issues with the current algorithms and topics for further work are also included.  Section {\ref{sect:codec2_modes} provides a summary of the Codec 2 modes, and Section \ref{sect:source_files} a guide to the C source files.  A glossary of terms and symbols is provided in Section \ref{sect:glossary}, and Appendix \ref{sect:quantiser_tables} describes the quantisation and bit packing of the 3200 and 700C modes.
+This document describes Codec 2 at two levels.  Section \ref{sect:overview} is a high level description aimed at the Radio Amateur, while Section \ref{sect:details} contains a more detailed description using math and signal processing theory.  Combined with the C source code, it is intended to give the reader enough information to understand the operation of Codec 2 in detail and embark on source code level projects, such as improvements, ports to other languages, student or academic research projects.  Issues with the current algorithms and topics for further work are also included.  Section {\ref{sect:codec2_modes} provides a summary of the Codec 2 modes, and Section \ref{sect:source_files} a guide to the C source files.  A glossary of terms and symbols is provided in Section \ref{sect:glossary}, Appendix \ref{sect:quantiser_tables} describes the quantisation and bit packing of the 3200 and 700C modes, and Appendix \ref{sect:testing} unit tests for the Codec 2 signal processing.
 
 The production of this document was supported by an ARDC grant \cite{ardc2023}.  As an open source project, many people have contributed to Codec 2 over the years - we deeply appreciate all of your support.
 
@@ -279,6 +279,7 @@ Some features of the Codec 2 Design:
 \end{enumerate}
 
 \subsection{Sinusoidal Analysis}
+\label{sect:analysis}
 
 Both voiced and unvoiced speech is represented using a harmonic sinusoidal model:
 \begin{equation}
@@ -354,6 +355,7 @@ The DFT indexes $a_m, b_m$ select the band of $S_w(k)$ containing the $m$-th har
 The phase is sampled at the centre of the band.  For all practical Codec 2 modes, the phase is not transmitted to the decoder, so it does not need to be computed.  However, speech synthesised using the phase is useful as a control during development and is available using the \emph{c2sim} utility.
 
 \subsection{Sinusoidal Synthesis}
+\label{sect:synthesis}
 
 Synthesis is achieved by constructing an estimate of the original speech spectrum using the sinusoidal model parameters for the current frame. This information is then transformed to the time domain using an Inverse DFT (IDFT). To produce a continuous time domain waveform the IDFTs from adjacent frames are smoothly interpolated using a weighted overlap add procedure \cite{mcaulay1986speech}.
 
@@ -1145,6 +1147,135 @@ The two stage VQ of the mean removed rate $K=20$ vector, and the quantisation $Q
 \input{codebook_700c.tex}
 
 The VQ tables \texttt{train\_120\_1.txt} and \texttt{train\_120\_2.txt} each contain $m=512$ vectors of $k=20$ values (dB). They are too large to typeset, and are embedded in this PDF as file attachments, which can be found in the attachments panel of most PDF viewers, or extracted with \texttt{pdfdetach -saveall codec2.pdf}. The file format is a header line containing $k$ and $m$, followed by $m$ lines of $k$ values.
+
+\section{Testing an Implementation}
+\label{sect:testing}
+
+This appendix describes unit tests for the Codec 2 signal processing, so they can be reproduced in any language, for example when porting Codec 2 to another language or to fixed point arithmetic. The reference implementation of each test is in the \emph{unittest} directory of the Codec 2 repository, and they run as part of the \emph{ctest} suite. The tests are separate programs that run on a development system (or an emulator of the target), and are not part of the implementation being tested, for example the firmware of a radio.
+
+Each test uses contrived or real signals with a known right answer, measures the error, and compares it to a threshold. The thresholds were set by measuring the reference (floating point) implementation, understanding the mechanism behind the measured error, and then deliberately injecting faults typical of a port (for example off-by-one errors, wrong scaling, wrong sign conventions and reduced precision) and confirming each fault fails the test. Thresholds are placed in the gap between the reference and the faults. The measured reference values are given below so an implementation can see how much margin it has. Passing these tests is a useful check of the building blocks, but it is not a measure of speech quality or of interoperability.
+
+\subsection{LSP Conversion}
+
+LPCs are converted to LSPs and back without quantisation (Section \ref{sect:mode_lpc_lsp}), and we check that all $p=10$ roots are found, that the LSPs are strictly increasing in $(0,\pi)$, that the LPC synthesis filter from the round trip is stable (all reflection coefficients of magnitude less than 1), and that the spectral distortion between the original and round trip LPC spectra is small:
+\begin{equation}
+SD = \sqrt{\frac{1}{N_{dft}}\sum_{k=0}^{N_{dft}-1}\left(10\log_{10}\frac{|A_2(k)|^2}{|A_1(k)|^2}\right)^2} \ \mathrm{dB}
+\end{equation}
+where $A_1(k)$ and $A_2(k)$ are the $N_{dft}=512$ point DFTs of the original and round trip LPC coefficients. The LPCs come from the encoder's LPC analysis of a speech file (\emph{hts1a}, 300 frames), and from the contrived filters in Table \ref{tab:test_lsp_filters}, built from 5 conjugate pole pairs to stress the root search: poles close to the unit circle, poles close together, and poles near 0 and $F_s/2$.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l l l r}
+\hline
+Filter & Pole frequencies (Hz) & Pole radii & SD (dB) \\
+\hline
+vowel & 300, 1200, 2500, 3300, 3700 & 0.97, 0.97, 0.95, 0.9, 0.9 & 0.026 \\
+sharp & 500, 1500, 2500, 3000, 3500 & 0.999 (all) & 0.052 \\
+close & 1000, 1060, 2000, 2050, 3000 & 0.99, 0.99, 0.99, 0.99, 0.95 & 0.012 \\
+edges & 60, 800, 2000, 3200, 3940 & 0.995, 0.95, 0.95, 0.95, 0.995 & 0.211 \\
+flat & 500, 1000, 2000, 3000, 3500 & 0.3 (all) & 0.009 \\
+\hline
+\end{tabular}
+\caption{Contrived filters for the LSP conversion test, and the measured SD of the reference.}
+\label{tab:test_lsp_filters}
+\end{table}
+
+The reference root search evaluates the LSP polynomials on a grid of spacing 0.01 in $x=\cos\omega$, and refines each sign change by bisection (six halvings). The SD is set by the precision of the root search. On speech the reference gives a mean SD of 0.014~dB (worst frame 0.045~dB), and the thresholds are a mean SD below 0.05~dB on speech and an SD below 0.5~dB for any frame or filter. For comparison, about 1~dB SD is a typical target for an LSP quantiser. Lost roots are the typical failure of a coarse root search or of reduced precision LPCs, and are most likely with the ``edges" and ``sharp" filters.
+
+\subsection{Sinusoidal Synthesis}
+
+Contrived models are synthesised (Section \ref{sect:synthesis}) over 150 frames with overlap add, and the output should be a smooth sum of sinusoids with no amplitude ripple or phase jumps at frame boundaries. Each model has constant amplitudes $A_m=1000/m$ and starting phases $\theta_m=0.7m^2$, and after each frame the phases are advanced by $m\omega_0N$, as the decoder does. The first 4 frames are excluded from the measurements.
+
+A least squares fit of $a_m\cos(m\omega_0n)+b_m\sin(m\omega_0n)$ for each harmonic is made to the output, over a whole number of $N_{dft}$ sample periods (so harmonics on DFT bins are orthogonal). We check the SNR of the output against the fit for the worst frame (a glitch at a frame boundary shows up as a low frame SNR), the gain of each harmonic $\sqrt{a_m^2+b_m^2}/A_m$, which is 2 as a one sided spectrum is synthesised, and the phase of each harmonic, $\mathrm{atan2}(-b_m,a_m)$. The model phases apply at sample $N-1$ of the $N$ output samples of each frame, so the expected phase is $\theta_m - m\omega_0(N-1)$, with $\theta_m$ the starting phase.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l l r r r r r}
+\hline
+Case & $\omega_0$ & $L$ & \multicolumn{2}{c}{Worst frame SNR (dB)} & Gain & Phase \\
+ & & & measured & threshold & tol. (dB) & tol. (rad) \\
+\hline
+one sine & $32 \cdot 2\pi/N_{dft}$ & 1 & 76.1 & 65 & 0.05 & 0.01 \\
+on bins & $13 \cdot 2\pi/N_{dft}$ & 19 & 72.2 & 65 & 0.05 & 0.01 \\
+low pitch & $2\pi\,101.3/F_s$ & 39 & 39.1 & 30 & 0.5 & 0.05 \\
+high pitch & $2\pi\,233.7/F_s$ & 17 & 55.7 & 30 & 0.5 & 0.05 \\
+\hline
+\end{tabular}
+\caption{Synthesis test cases and thresholds.}
+\label{tab:test_synth}
+\end{table}
+
+Harmonics that fall exactly on a DFT bin are synthesised almost exactly. Other frequencies are rounded to the nearest bin, which limits the SNR of the ``low pitch" and ``high pitch" cases. Typical faults caught are an off-by-one in the overlap add, errors in the synthesis window ramps, IDFT scaling, the phase sign or time reference, and the harmonic to bin rounding.
+
+\subsection{Sinusoidal Analysis}
+
+A contrived harmonic signal with known fundamental $\omega_0=2\pi F_0/F_s$, amplitudes and phases is analysed as the encoder does (Section \ref{sect:analysis}): windowing and DFT, pitch refinement (\ref{eq:pitch_refinement}) starting from an initial pitch a few samples from the true value (as a pitch estimator would provide), and amplitude and phase estimation (\ref{eq:mag_est}). The signal is
+\begin{equation}
+s(n) = \sum_{m=1}^{L} a(mF_0) \cos(m\omega_0 n + \phi_m), \quad n=0,\ldots,319
+\end{equation}
+with harmonics up to $F_s/2$, phases $\phi_m=0.7m^2$, and an amplitude profile $a(f)=1000\,(1+3e^{-((f-700)/300)^2})/(1+f/500)$ that falls with frequency like voiced speech, with a formant-like peak. We check the pitch error in samples, $2\pi/\hat{\omega}_0-F_s/F_0$; that $L$ follows the codec's rule ($L=\lfloor\pi/\omega_0\rfloor$, less one if $L\omega_0 \ge 0.95\pi$); the amplitude error of each harmonic, where the estimate is half the time domain amplitude; and the phase error of each harmonic within 20~dB of the strongest, against the true phase at the centre of the 320 sample analysis buffer, $\phi_m+160\,m\omega_0$.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l r r r r r r}
+\hline
+Case & $F_0$ & Start & \multicolumn{2}{c}{Pitch (samples)} & Amplitude (dB) & Phase (rad) \\
+ & (Hz) & offset & error & tol. & error / tol. & error / tol. \\
+\hline
+low & 85.3 & 3.4 & -0.10 & 0.2 & 0.30 / 1.0 & 0.021 / 0.1 \\
+male & 121.7 & -2.6 & -0.10 & 0.2 & 0.01 / 0.2 & 0.005 / 0.03 \\
+female & 213.4 & 2.2 & -0.05 & 0.2 & 0.00 / 0.2 & 0.001 / 0.01 \\
+high & 377.9 & -1.3 & -0.05 & 0.2 & 0.00 / 0.2 & 0.0003 / 0.01 \\
+top & 372.2 & -2.93 & -0.18 & 0.25 & 0.00 / 0.2 & 0.0003 / 0.01 \\
+\hline
+\end{tabular}
+\caption{Analysis test cases, measured errors and thresholds.}
+\label{tab:test_analysis}
+\end{table}
+
+The pitch refinement searches in steps of 0.25 samples of pitch period, so the refined pitch is within about 0.2 samples of the true pitch. As the step is in samples, the relative error grows with pitch, to about 0.9\% of $\omega_0$ near 370~Hz; the ``top" case is the worst case found in a sweep from 50 to 400~Hz. At low pitch the window main lobe is wider than the harmonic spacing, so neighbouring harmonics leak into each other's estimates, and the thresholds of the ``low" case allow for this. Below about 75~Hz the $N_w=279$ sample window holds fewer than two pitch periods and the harmonics are not resolved: pitch errors grow to about 2 samples and amplitude errors to about 4~dB near 50~Hz. This is a property of the analysis window, and a correct implementation will show it too.
+
+A second check uses a flat spectrum (every DFT bin equal to 1) to test the harmonic band edges used for amplitude estimation. $A_m^2$ is then the number of bins in band $m$, and the bands must tile the spectrum, with no bin counted twice or missed, and each band within one bin of the harmonic spacing $\omega_0 N_{dft}/2\pi$. This matters for unvoiced speech, where the energy is spread across each band. Typical faults caught are an off centre or unnormalised analysis window, the phase sign, the pitch refinement step and search range, harmonic bin rounding, band edges, amplitude scaling, and reduced precision input.
+
+\subsection{Pitch Estimation}
+
+Contrived harmonic signals with a known fundamental $F_0$ are passed through the NLP pitch estimator (Section \ref{sect:nlp}) frame by frame, as the encoder does, and the estimated pitch period is compared to the true period $F_s/F_0$ at the centre of the analysis buffer. NLP only needs to be close enough for the pitch refinement that follows it, which searches $\pm 5$ samples of pitch period (\ref{eq:pitch_refinement}), so the threshold is a period error of less than 4 samples for every frame after 8 start up frames. Gross errors, such as reporting double or half the pitch, fail by a large margin. The signals use the amplitude profile $a(f)$ of the analysis test, and the harmonic phases of a two formant minimum phase filter (poles at 700 and 1200~Hz, radius 0.95), as for voiced speech. NLP depends on the harmonic phases, as the cross products that create the $F_0$ component of the squared signal can add in anti phase and cancel \cite{rowe1997techniques}, so contrived signals with phases unlike speech can fail.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l l r}
+\hline
+Case & Signal & Worst error \\
+\hline
+speech & $F_0$ 80 to 400~Hz, 1.13~Hz steps & 2.40 \\
+missing $F_0$ & as above, no harmonics below 300~Hz & 2.40 \\
+strong $2F_0$ & as above, 2nd harmonic +18~dB & 2.40 \\
+strong even & as above, even harmonics +6~dB & 2.40 \\
+glides & $F_0$ 100 to 200~Hz and back, over 2~s & 1.32 \\
+\hline
+\end{tabular}
+\caption{Pitch estimation test cases, and the worst period error of the reference in samples (threshold 4 samples). Harmonic levels are relative to the envelope $a(f)$.}
+\label{tab:test_nlp}
+\end{table}
+
+The missing fundamental case checks that the square law non-linearity regenerates $F_0$ from band limited speech, and the strong harmonic cases are octave traps that test the sub-multiple post processing; the reference starts to fail the strong $2F_0$ case when the 2nd harmonic is about 21~dB above the envelope. NLP estimates $F_0$ in 3.125~Hz steps, so the period error grows at low $F_0$, to 2.4 samples at 80~Hz. Below about 70~Hz the estimate breaks down, with octave errors and errors of tens of samples, as the DC notch filter attenuates the $F_0$ component of the squared signal, and the 40~ms window holds only a few pitch periods. A correct implementation will show this too. Typical faults caught are a missing or changed DC notch filter, a missing decimation filter, wrong scaling of DFT bins to $F_0$, and changes to the sub-multiple post processing (its threshold or search interval).
+
+\subsection{Quantisers and Bit Packing}
+
+Each quantiser is checked by decoding indexes to values, encoding those values, and comparing the indexes. For Codec 2 3200 these are the quantisers of Appendix \ref{sect:quantiser_tables}:
+\begin{enumerate}
+\item Scalar quantisers ($\omega_0$, energy): every index round trips, the decoded values increase with the index, and random values in range are quantised to within half a step of the decoded value (the nearest level).
+\item Differential LSPs: random index vectors round trip (1000 trials). This checks that the encoder uses the previously quantised LSP $\hat{f}_{i-1}$, as the decoder does. The check is repeated with small random perturbations added to the decoded LSPs, so the encoder inputs are off the quantiser grid, which separates a closed loop predictor from an open loop one.
+\item Bit packing: random fields round trip through packing and unpacking in natural and Gray code; consecutive Gray coded values differ in one bit; and a known answer checks the bit order, most significant bit first.
+\end{enumerate}
+
+The other modes are checked in the same way. Their LSP scalar quantisers and the 700C pitch and energy quantisers are checked as in 1. The joint pitch/energy VQ (2400, 1400 and 1200) is checked from a range of predictor states: every index round trips, except where the decoded energy is below the encoder's lower limit, which checks that the encoder and decoder update their predictor states the same way.
+
+The multi stage VQs (the 1200 LSP VQ, and the 700C VQ of Section \ref{sect:mode_newamp1}) are checked with vectors that are the sum of one codevector from each stage, and the decoder must rebuild the encoded vectors from the indexes. Not every combination is recovered exactly, as the stages are searched one at a time (LSP VQ) or with an m-best search of depth 5 (700C VQ). The fraction recovered is a property of the search: the reference recovers 64\% of combinations for the LSP VQ (threshold 50\%, and every stage 1 codevector on its own must be found), and 99.6\% of 1000 combinations for the 700C VQ (threshold 98\%). A reduced m-best search depth, or a wrong decoder stride or index order, lowers these fractions.
 
 \addcontentsline{toc}{chapter}{References}
 \bibliographystyle{plain}

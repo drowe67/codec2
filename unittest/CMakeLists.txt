@@ -20,6 +20,9 @@ target_link_libraries(tanalysis codec2 m)
 add_executable(tquant tquant.c)
 target_link_libraries(tquant codec2 m)
 
+add_executable(tnlp tnlp.c)
+target_link_libraries(tnlp codec2 m)
+
 add_executable(tvq_mbest tvq_mbest.c)
 
 add_executable(thash thash.c)
