@@ -23,6 +23,9 @@ target_link_libraries(tquant codec2 m)
 add_executable(tnlp tnlp.c)
 target_link_libraries(tnlp codec2 m)
 
+add_executable(tcodec2 tcodec2.c)
+target_link_libraries(tcodec2 codec2 m)
+
 add_executable(tvq_mbest tvq_mbest.c)
 
 add_executable(thash thash.c)

@@ -546,6 +546,7 @@ v = \begin{cases}
 The voicing decision is post processed by several experimentally derived rules to prevent common voicing errors, see the C source code in \emph{sine.c} for details.
 
 \subsection{Phase Synthesis}
+\label{sect:phase_synthesis}
 
 In Codec 2 the harmonic phases $\{\theta_m\}$ are not transmitted, instead they are synthesised at the decoder from the remaining model parameters, $\{A_m\}$, $\omega_0$, and $v$.  The phase model described in this section is referred to as ``zero order" or \emph{phase0} in the source code, as it requires zero model parameters to be transmitted over the channel.
 
@@ -1151,7 +1152,7 @@ The VQ tables \texttt{train\_120\_1.txt} and \texttt{train\_120\_2.txt} each con
 \section{Testing an Implementation}
 \label{sect:testing}
 
-This appendix describes unit tests for the Codec 2 signal processing, so they can be reproduced in any language, for example when porting Codec 2 to another language or to fixed point arithmetic. The reference implementation of each test is in the \emph{unittest} directory of the Codec 2 repository, and they run as part of the \emph{ctest} suite. The tests are separate programs that run on a development system (or an emulator of the target), and are not part of the implementation being tested, for example the firmware of a radio.
+This appendix describes unit tests for the Codec 2 signal processing, and an end to end test of Codec 2 3200 (Section \ref{sect:test_end_to_end}), so they can be reproduced in any language, for example when porting Codec 2 to another language or to fixed point arithmetic. The reference implementation of each test is in the \emph{unittest} directory of the Codec 2 repository, and they run as part of the \emph{ctest} suite. The tests are separate programs that run on a development system (or an emulator of the target), and are not part of the implementation being tested, for example the firmware of a radio.
 
 Each test uses contrived or real signals with a known right answer, measures the error, and compares it to a threshold. The thresholds were set by measuring the reference (floating point) implementation, understanding the mechanism behind the measured error, and then deliberately injecting faults typical of a port (for example off-by-one errors, wrong scaling, wrong sign conventions and reduced precision) and confirming each fault fails the test. Thresholds are placed in the gap between the reference and the faults. The measured reference values are given below so an implementation can see how much margin it has. Passing these tests is a useful check of the building blocks, but it is not a measure of speech quality or of interoperability.
 
@@ -1276,6 +1277,50 @@ Each quantiser is checked by decoding indexes to values, encoding those values, 
 The other modes are checked in the same way. Their LSP scalar quantisers and the 700C pitch and energy quantisers are checked as in 1. The joint pitch/energy VQ (2400, 1400 and 1200) is checked from a range of predictor states: every index round trips, except where the decoded energy is below the encoder's lower limit, which checks that the encoder and decoder update their predictor states the same way.
 
 The multi stage VQs (the 1200 LSP VQ, and the 700C VQ of Section \ref{sect:mode_newamp1}) are checked with vectors that are the sum of one codevector from each stage, and the decoder must rebuild the encoded vectors from the indexes. Not every combination is recovered exactly, as the stages are searched one at a time (LSP VQ) or with an m-best search of depth 5 (700C VQ). The fraction recovered is a property of the search: the reference recovers 64\% of combinations for the LSP VQ (threshold 50\%, and every stage 1 codevector on its own must be found), and 99.6\% of 1000 combinations for the 700C VQ (threshold 98\%). A reduced m-best search depth, or a wrong decoder stride or index order, lowers these fractions.
+
+\subsection{End to End (Codec 2 3200)}
+\label{sect:test_end_to_end}
+
+The unit tests check each block, and the end to end test checks the blocks are joined up correctly: the scaling of parameters between stages, bit packing and Gray coding, the post filters and voicing. Contrived signals are encoded and decoded with only the public API (\emph{codec2\_encode()} and \emph{codec2\_decode()}), and the decoded speech is analysed, so the test can be applied to any implementation of the encoder and decoder without access to its internals. Bit exact output is not the criterion. It is a first pass that looks for gross errors in each case, plus averages over all the cases that are sensitive to small systematic errors.
+
+The voiced signals are contrived vowels: a sum of harmonics of $F_0$ with the amplitudes and phases of an all pole filter $1/A(z)$, with two formants (pole radii 0.95 and 0.93) and a spectral tilt pole (at 0.8). The vowels have formants (F1, F2) of (700, 1200), (450, 1900), (300, 2300), (450, 850) and (350, 900)~Hz. $F_0$ is swept from 80~Hz in 11.3~Hz steps, to 380~Hz for the first vowel and to 230~Hz for the others, at an RMS level of 2000. The first vowel is also tested at $F_0=140$~Hz at levels of 0, $-12$ and $-24$~dB (RMS 5000, 1250 and 312). Each case holds $F_0$ and the filter steady for 1 second, and the decoded speech is analysed over the second half, so the codec delay and start up do not matter. The decoded speech is analysed in 40~ms Hann windows with a 20~ms hop, which follow the frame to frame changes of the quantised parameters, and the results are averaged over the windows:
+\begin{enumerate}
+\item $F_0$: the $F_0$ of each window, found by maximising the energy at the harmonics below 1~kHz of a trial $F_0$ within 3\% of the input $F_0$.
+\item Voicing: the fraction of the energy at the harmonics of $F_0$, and the periodicity, the largest normalised autocorrelation over lags of 20 to 160 samples after centre clipping at 30\% of the peak, which removes most of the correlation due to the formants.
+\item Spectral envelope: the decoded harmonic powers are compared with the expected powers, which are the input powers shaped by the LPC post filter (\ref{eq:lpc_lsp_pf}) as the decoder applies it by default: multiplied by $(|A(e^{j\omega}/\gamma)|/|A(e^{j\omega})|)^{2\beta}$, normalised to the same total power, and boosted by 3~dB below 1~kHz. The SD is the RMS difference in dB with the mean removed, from 200~Hz up, for harmonics within 25~dB of the largest. The phases of lower level harmonics are randomised by the decoder's background noise post filter (Section \ref{sect:phase_synthesis}), which the coherent measurement does not follow.
+\item Level: the decoded harmonic energy compared with the expected energy.
+\item First harmonic: for $F_0 < 150$~Hz the decoder attenuates it by 30~dB, which is included in the expected power.
+\end{enumerate}
+The unvoiced signals are white noise through the same filters (RMS 1000), and the decoded speech must have a low periodicity, the expected level, and the expected spectral envelope (16 bands from 200 to 3600~Hz, from averaged periodograms). Silence must decode to near silence. Table \ref{tab:test_end_to_end} gives the thresholds and the reference values.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l c c}
+\hline
+Check & Threshold & Reference \\
+\hline
+$F_0$ error, worst window & $< 1.5$~Hz $+ 2\%$ of $F_0$ & 59\% of threshold \\
+Harmonic energy fraction & $> 0.9$ & $\geq 0.98$ \\
+Periodicity & $> 0.8$ & $\geq 0.95$ \\
+SD & $< 4$~dB & $\leq 2.8$~dB \\
+Level & $\pm 4$~dB & within $\pm 2.9$~dB \\
+First harmonic ($F_0<150$~Hz) & $\pm 12$~dB & $-7.9$ to $-0.7$~dB \\
+Mean SD, all voiced cases & $< 1.7$~dB & 1.38~dB \\
+Mean level, all voiced cases & $-0.9 \pm 0.75$~dB & $-0.90$~dB \\
+Mean $F_0$ error, all voiced cases & $\pm 0.3\%$ & $-0.09\%$ \\
+Unvoiced periodicity & $< 0.65$ & 0.38 to 0.49 \\
+Unvoiced SD & $< 4$~dB & $\leq 1.7$~dB \\
+Unvoiced level & $\pm 3$~dB & within $\pm 0.4$~dB \\
+Silence, output RMS & $< 20$ & 7.9 \\
+\hline
+\end{tabular}
+\caption{End to end test of Codec 2 3200: thresholds and the values measured on the reference.}
+\label{tab:test_end_to_end}
+\end{table}
+
+The $F_0$ threshold allows for the $\omega_0$ quantiser step (2.8~Hz) and the pitch refinement step of 0.25 samples (\ref{eq:pitch_refinement}), which is a larger frequency step at high $F_0$. The mean level threshold is centred on the reference, which decodes 0.9~dB below the expected level, and its tolerance is half a step of the 5 bit energy quantiser (1.56~dB). The signals were chosen where the reference is well behaved. At higher $F_0$, the low F1 vowels have a single harmonic near F1 holding most of the energy, and the reference represents the formant peak 3 to 8~dB too low. The Codec 2 3200 energy is the LPC prediction error energy, which for peaky spectra also depends on where the analysis window falls in the pitch cycle, so on these exactly periodic signals the energy of some cases changes by several quantiser steps from frame to frame. The level steps stay within the range of the energy quantiser ($-10$ to 40~dB), which for this vowel reaches its lower limit about 30~dB below RMS 5000; below this the decoded level is held up.
+
+Faults caught include a missing LPC post filter or bass boost, log/linear energy errors in the encoder or decoder, an energy index off by one, $\omega_0$ quantiser step and rounding errors, missing Gray decoding, LSP differences not accumulated, a missing LPC analysis window, inverted voicing, 10~ms sub-frames synthesised in the wrong order, a missing first harmonic correction, and a wrong initial background noise estimate. As the signals are steady, the test does not catch faults that only show when the speech changes within a 20~ms frame, such as the two voicing bits swapped or no LSP interpolation.
 
 \addcontentsline{toc}{chapter}{References}
 \bibliographystyle{plain}

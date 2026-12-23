@@ -319,6 +319,11 @@ if(UNITTEST)
      add_test(NAME test_quantisers
              COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tquant")
 
+     # end to end 3200: contrived vowels, noise and silence through the
+     # encoder and decoder, decoded F0, voicing, spectral envelope and level
+     add_test(NAME test_codec2_end_to_end
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tcodec2")
+
      # sinusoidal analysis: a contrived harmonic signal gives back its pitch,
      # amplitudes and phases; harmonic bands tile the spectrum
      add_test(NAME test_analysis
