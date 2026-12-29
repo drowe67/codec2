@@ -309,10 +309,20 @@ if(UNITTEST)
      add_test(NAME test_lsp_round_trip
              COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tlsp ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw")
 
+     # NLP pitch estimator: contrived harmonic signals (F0 sweeps, missing
+     # fundamental, octave traps, glides) give back their pitch period
+     add_test(NAME test_nlp
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tnlp")
+
      # quantisers: decode/encode round trips, closed loop predictors, VQ
      # decoders and search, bit packing order and Gray code
      add_test(NAME test_quantisers
              COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tquant")
+
+     # end to end 3200: contrived vowels, noise and silence through the
+     # encoder and decoder, decoded F0, voicing, spectral envelope and level
+     add_test(NAME test_codec2_end_to_end
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tcodec2")
 
      # sinusoidal analysis: a contrived harmonic signal gives back its pitch,
      # amplitudes and phases; harmonic bands tile the spectrum
