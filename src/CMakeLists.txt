@@ -128,7 +128,7 @@ set(CODEC2_SRCS
     dump.c
     lpc.c
     nlp.c
-    postfilter.c
+    declick.c
     sine.c
     codec2.c
     codec2_fft.c

@@ -53,7 +53,7 @@ struct CODEC2 {
   codec2_fftr_cfg fftr_inv_cfg; /* inverse FFT config                        */
   float *Sn_;                   /* [2*n_samp] synthesised output speech      */
   float ex_phase;               /* excitation model phase track              */
-  float bg_est;                 /* background noise estimate for post filter */
+  float bg_est;                 /* background noise estimate for declicker */
   float prev_f0_enc;            /* previous frame's f0    estimate           */
   MODEL prev_model_dec;         /* previous frame's model parameters         */
   float prev_lsps_dec[LPC_ORD]; /* previous frame's LSPs                     */

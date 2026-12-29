@@ -15,7 +15,7 @@
 
     2/ Generate dump files using c2sim (just need to do this once)
        $ cd codec2-dev/build_linux/src
-       $ ./c2sim ../../raw/hts1a.raw --phase0 --postfilter --dump hts1a --lpc 10 --dump_pitch_e hts1a_pitche.txt
+       $ ./c2sim ../../raw/hts1a.raw --phase0 --declick --dump hts1a --lpc 10 --dump_pitch_e hts1a_pitche.txt
 
     3/ Run C version which generates a file of Octave test vectors as output:
 
@@ -33,7 +33,7 @@
 
     5/ Optionally listen to output
 
-     ~/codec2-dev/build_linux/src$ ./c2sim ../../raw/hts1a.raw --phase0 --postfilter \
+     ~/codec2-dev/build_linux/src$ ./c2sim ../../raw/hts1a.raw --phase0 --declick \
                                    --amread hts1a_am.out --hmread hts1a_hm.out \
                                    --Woread hts1a_Wo.out --hand_voicing hts1a_v.txt -o - \
                                       | play -q -t raw -r 8000 -s -2 -

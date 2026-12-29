@@ -38,6 +38,7 @@
 
 #include "bpf.h"
 #include "bpfb.h"
+#include "declick.h"
 #include "defines.h"
 #include "dump.h"
 #include "interp.h"
@@ -47,7 +48,6 @@
 #include "newamp1.h"
 #include "nlp.h"
 #include "phase.h"
-#include "postfilter.h"
 #include "quantise.h"
 #include "sd.h"
 #include "sine.h"
@@ -73,7 +73,7 @@ int main(int argc, char *argv[]) {
   int lsp = 0, lspd = 0, lspvq = 0;
   int lspjmv = 0;
   int prede = 0;
-  int postfilt;
+  int declick;
   int hand_voicing = 0, hi = 0, simlpcpf = 0, modelin = 0, modelout = 0;
   int lpcpf = 0;
   FILE *fvoicing = 0;
@@ -136,7 +136,7 @@ int main(int argc, char *argv[]) {
       {"lspvq", no_argument, &lspvq, 1},
       {"lspjmv", no_argument, &lspjmv, 1},
       {"phase0", no_argument, &phase0, 1},
-      {"postfilter", no_argument, &postfilt, 1},
+      {"declick", no_argument, &declick, 1},
       {"hand_voicing", required_argument, &hand_voicing, 1},
       {"dec", required_argument, &dec, 1},
       {"hi", no_argument, &hi, 1},
@@ -300,7 +300,7 @@ int main(int argc, char *argv[]) {
           /* set up a bunch of arguments instead of having to enter them on cmd
            * line every time */
 
-          phase0 = postfilt = amread = hmread = Woread = 1;
+          phase0 = declick = amread = hmread = Woread = 1;
           char file_name[MAX_STR];
           sprintf(file_name, "%s_am.out", optarg);
           fprintf(stderr, "reading %s", file_name);
@@ -381,7 +381,7 @@ int main(int argc, char *argv[]) {
             scalar_quant_Wo_e = 1;
             lspd = 1;
             phase0 = 1;
-            postfilt = 1;
+            declick = 1;
             decimate = 1;
             lpcpf = 1;
           } else if (strcmp(optarg, "2400") == 0) {
@@ -389,7 +389,7 @@ int main(int argc, char *argv[]) {
             vector_quant_Wo_e = 1;
             lsp = 1;
             phase0 = 1;
-            postfilt = 1;
+            declick = 1;
             decimate = 2;
             lpcpf = 1;
           } else if (strcmp(optarg, "1400") == 0) {
@@ -397,7 +397,7 @@ int main(int argc, char *argv[]) {
             vector_quant_Wo_e = 1;
             lsp = 1;
             phase0 = 1;
-            postfilt = 1;
+            declick = 1;
             decimate = 4;
             lpcpf = 1;
           } else if (strcmp(optarg, "1300") == 0) {
@@ -405,7 +405,7 @@ int main(int argc, char *argv[]) {
             scalar_quant_Wo_e = 1;
             lsp = 1;
             phase0 = 1;
-            postfilt = 1;
+            declick = 1;
             decimate = 4;
             lpcpf = 1;
           } else if (strcmp(optarg, "1200") == 0) {
@@ -413,7 +413,7 @@ int main(int argc, char *argv[]) {
             scalar_quant_Wo_e = 1;
             lspjmv = 1;
             phase0 = 1;
-            postfilt = 1;
+            declick = 1;
             decimate = 4;
             lpcpf = 1;
           } else {
@@ -1064,7 +1064,7 @@ int main(int argc, char *argv[]) {
           phase_synth_zero_order(n_samp, &model_dec[i], ex_phase, H);
         }
 
-        if (postfilt) postfilter(&model_dec[i], &bg_est);
+        if (declick) background_noise_declick(&model_dec[i], &bg_est);
         synth_one_frame(n_samp, fftr_inv_cfg, buf, &model_dec[i], Sn_, Pn,
                         prede, &de_mem, gain);
         if (fout != NULL) fwrite(buf, sizeof(short), N_SAMP, fout);

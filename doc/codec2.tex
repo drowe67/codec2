@@ -591,10 +591,6 @@ For unvoiced speech $E(z)$ is a white noise signal.  At each frame, we sample a 
 
 The second phase component is provided by sampling the phase of $H(z)$ at the harmonic centres.  The phase spectra of $H(z)$ is derived from the magnitude response using minimum phase techniques.  The method for deriving the phase spectra of $H(z)$ differs between Codec 2 modes and is described below in Sections \ref{sect:mode_lpc_lsp} and \ref{sect:mode_newamp1}.  This component of the phase tends to disperse the pitch pulse energy in time, especially around spectral peaks (formants).
 
-The zero phase model tends to make speech with background noise sound "clicky".  With high levels of background noise the low level inter-formant parts of the spectrum will contain noise rather than speech harmonics, so modelling them as voiced (i.e. a continuous, non-random phase track) is inaccurate. Some codecs (like MBE) have a mixed voicing model that breaks the spectrum into voiced and unvoiced regions.  However 5-12 bits/frame are required to transmit the frequency selective voicing information.  Mixed excitation also requires accurate voicing estimation (parameter estimators always break occasionally under exceptional conditions).
-
-In our case we use a post processing approach which requires no additional bits to be transmitted.  The decoder measures the average level of the background noise during unvoiced frames.  If a harmonic is less than this level it is made unvoiced by randomising its phases.  See the C source code for implementation details.
-
 Comparing to speech synthesised using original phases $\{\theta_m\}$ the following observations have been made:
 \begin{enumerate}
 \item Through headphones speech synthesised with this model drops in quality. Through a small loudspeaker it is very close to original phases.
@@ -603,6 +599,17 @@ Comparing to speech synthesised using original phases $\{\theta_m\}$ the followi
 \item This synthesis model (e.g. a pulse train exciting a LPC filter) is effectively the same as a simple LPC-10 vocoders, and yet (especially when $arg[H(z)]$ is derived from unquantised $\{A_m\}$) sounds much better.  Conventional wisdom (AMBE, MELP) says mixed voicing is required for high quality speech.
 \item If $H(z)$ is changing rapidly between frames, its phase contribution may also change rapidly. This approach could cause some discontinuities in the phase at the edge of synthesis frames, as no attempt is made to make sure that the phase tracks are continuous (the excitation phases are continuous, but not the final phases after filtering by $H(z)$).
 \end{enumerate}
+
+\subsection{Background Noise Declicker}
+\label{sect:declick}
+
+The zero phase model of Section \ref{sect:phase_synthesis} tends to make speech with background noise sound "clicky".  With high levels of background noise the low level inter-formant parts of the spectrum will contain noise rather than speech harmonics, so modelling them as voiced (i.e. a continuous, non-random phase track) is inaccurate. Some codecs (like MBE) have a mixed voicing model that breaks the spectrum into voiced and unvoiced regions.  However 5-12 bits/frame are required to transmit the frequency selective voicing information.  Mixed excitation also requires accurate voicing estimation (parameter estimators always break occasionally under exceptional conditions).
+
+In our case the decoder uses a background noise declicker (\emph{declick.c}), which requires no additional bits to be transmitted. The decoder estimates the background noise level $b$ (dB) from unvoiced frames with a low level, $e < 40$~dB, where $e=10\log_{10}\left(\frac{1}{L}\sum_{m=1}^{L} A_m^2\right)$ is the average harmonic energy of the frame:
+\begin{equation}
+b \leftarrow (1-\beta_b) b + \beta_b e
+\end{equation}
+with $\beta_b = 0.1$ and an initial value $b=0$. In voiced frames, any harmonic with $20\log_{10}A_m < b + 6$~dB is made unvoiced by replacing its phase with a random value. The declicker is applied in every mode, after the phases have been synthesised.
 
 \subsection{LPC/LSP based modes}
 \label{sect:mode_lpc_lsp}
@@ -989,6 +996,7 @@ c2sim & Simulation and development application \\
 codebook & Directory containing quantiser tables \\
 codec2.c & Quantised encoder and decoder functions that implement each mode \\
 codec2\_fft.c & Wrapper for FFT (usually kiss FFT) \\
+declick.c & Background noise declicker \\
 defines.h & Constants \\
 lpc.c & LPC functions \\
 mbest.c & Multistage VQ search \\
@@ -1287,7 +1295,7 @@ The voiced signals are contrived vowels: a sum of harmonics of $F_0$ with the am
 \begin{enumerate}
 \item $F_0$: the $F_0$ of each window, found by maximising the energy at the harmonics below 1~kHz of a trial $F_0$ within 3\% of the input $F_0$.
 \item Voicing: the fraction of the energy at the harmonics of $F_0$, and the periodicity, the largest normalised autocorrelation over lags of 20 to 160 samples after centre clipping at 30\% of the peak, which removes most of the correlation due to the formants.
-\item Spectral envelope: the decoded harmonic powers are compared with the expected powers, which are the input powers shaped by the LPC post filter (\ref{eq:lpc_lsp_pf}) as the decoder applies it by default: multiplied by $(|A(e^{j\omega}/\gamma)|/|A(e^{j\omega})|)^{2\beta}$, normalised to the same total power, and boosted by 3~dB below 1~kHz. The SD is the RMS difference in dB with the mean removed, from 200~Hz up, for harmonics within 25~dB of the largest. The phases of lower level harmonics are randomised by the decoder's background noise post filter (Section \ref{sect:phase_synthesis}), which the coherent measurement does not follow.
+\item Spectral envelope: the decoded harmonic powers are compared with the expected powers, which are the input powers shaped by the LPC post filter (\ref{eq:lpc_lsp_pf}) as the decoder applies it by default: multiplied by $(|A(e^{j\omega}/\gamma)|/|A(e^{j\omega})|)^{2\beta}$, normalised to the same total power, and boosted by 3~dB below 1~kHz. The SD is the RMS difference in dB with the mean removed, from 200~Hz up, for harmonics within 25~dB of the largest. The phases of lower level harmonics are randomised by the decoder's background noise declicker (Section \ref{sect:declick}), which the coherent measurement does not follow.
 \item Level: the decoded harmonic energy compared with the expected energy.
 \item First harmonic: for $F_0 < 150$~Hz the decoder attenuates it by 30~dB, which is included in the expected power.
 \end{enumerate}
