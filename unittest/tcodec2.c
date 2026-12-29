@@ -35,7 +35,7 @@
        (SD) is the RMS difference in dB, with the mean (level) removed, from
        200 Hz up and for harmonics within 25 dB of the largest.  Lower level
        harmonics have their phases randomised by the decoder's background
-       noise post filter.
+       noise declicker.
     4. level: the decoded harmonic energy compared with the expected energy.
     5. first harmonic: for F0 < 150 Hz the decoder attenuates it by 30 dB.
 

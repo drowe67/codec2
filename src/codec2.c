@@ -40,6 +40,7 @@
 #include "codec2_fft.h"
 #include "codec2_internal.h"
 #include "debug_alloc.h"
+#include "declick.h"
 #include "defines.h"
 #include "dump.h"
 #include "interp.h"
@@ -48,7 +49,6 @@
 #include "machdep.h"
 #include "nlp.h"
 #include "phase.h"
-#include "postfilter.h"
 #include "quantise.h"
 #include "sine.h"
 
@@ -1666,7 +1666,7 @@ void synthesise_one_frame(struct CODEC2 *c2, short speech[], MODEL *model,
     phase_synth_zero_order(c2->n_samp, model, &c2->ex_phase, H);
   }
 
-  postfilter(model, &c2->bg_est);
+  background_noise_declick(model, &c2->bg_est);
   synthesise(c2->n_samp, c2->fftr_inv_cfg, c2->Sn_, model, c2->Pn, 1);
 
   for (i = 0; i < c2->n_samp; i++) {

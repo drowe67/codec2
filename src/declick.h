@@ -1,10 +1,10 @@
 /*---------------------------------------------------------------------------*\
 
-  FILE........: postfilter.h
+  FILE........: declick.h
   AUTHOR......: David Rowe
   DATE CREATED: 13/09/09
 
-  Postfilter header file.
+  Background noise declicker header file.
 
 \*---------------------------------------------------------------------------*/
 
@@ -25,11 +25,11 @@
   along with this program; if not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef __POSTFILTER__
-#define __POSTFILTER__
+#ifndef __DECLICK__
+#define __DECLICK__
 
 #include "defines.h"
 
-void postfilter(MODEL *model, float *bg_est);
+void background_noise_declick(MODEL *model, float *bg_est);
 
 #endif
