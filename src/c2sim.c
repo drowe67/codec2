@@ -503,10 +503,6 @@ int main(int argc, char *argv[]) {
 
   void *nlp_states;
   float hpf_states[2];
-#if 0
-    struct PEXP *pexp = NULL;
-    struct AEXP *aexp = NULL;
-#endif
   float bpf_buf[BPF_N + N_SAMP];
 
   COMP Aw[FFT_ENC];

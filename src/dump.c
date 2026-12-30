@@ -428,23 +428,4 @@ void dump_E(float E) {
   fprintf(fE, "%f\n", 10.0 * log10(E));
 }
 
-#if 0
-void dump_Rk(float Rk[]) {
-    int i;
-    char s[MAX_STR];
-
-    if (!dumpon) return;
-
-    if (frk == NULL) {
-	sprintf(s,"%s_rk.txt", prefix);
-	frk = fopen(s, "wt");
-	assert(frk != NULL);
-    }
-
-    for(i=0; i<P_MAX; i++)
-	fprintf(frk,"%f\t",Rk[i]);
-    fprintf(frk,"\n");
-}
-#endif
-
 #endif

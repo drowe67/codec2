@@ -60,9 +60,6 @@ void dump_phase(float phase[], int L);
 void dump_sq(int m_pitch, float sq[]);
 void dump_dec(COMP Fw[]);
 void dump_Fw(COMP Fw[]);
-#if 0
-void dump_Rk(float Rk[]);
-#endif
 
 /* post filter */
 
