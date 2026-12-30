@@ -82,11 +82,8 @@ static inline void codec2_fft(codec2_fft_cfg cfg, codec2_fft_cpx* in,
 #else
   memcpy(out, in, cfg->instance->fftLen * 2 * sizeof(float));
   arm_cfft_f32(cfg->instance, (float*)out, cfg->inverse, 1);
-  // TODO: this is not nice, but for now required to keep changes minimal
-  // however, since main goal is to reduce the memory usage
-  // we should convert to an in place interface
-  // on PC like platforms the overhead of using the "inplace" kiss_fft calls
-  // is negligible compared to the gain in memory usage on STM32 platforms
+  // The CMSIS FFT is in place, so the input is copied to out first.  Callers
+  // can use codec2_fft_inplace() to avoid the copy and save memory.
   if (cfg->inverse) {
     arm_scale_f32((float*)out, cfg->instance->fftLen, (float*)out,
                   cfg->instance->fftLen * 2);
