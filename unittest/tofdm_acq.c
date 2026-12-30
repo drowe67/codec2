@@ -2,9 +2,9 @@
 
   FILE........: tofdm_acq.c
   AUTHORS.....: David Rowe
-  DATE CREATED: Mar 2021
+  DATE CREATED: 2021-03
 
-  Tests for the acquistion (sync) parts of the C version of the OFDM modem.
+  Tests for the acquisition (sync) parts of the C version of the OFDM modem.
   This program outputs a file of Octave vectors that are loaded and
   automatically tested against the Octave version of the modem by the Octave
   script tofdm_acq.m

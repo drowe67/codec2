@@ -2,7 +2,7 @@
 
   FILE........: modem_stats.c
   AUTHOR......: David Rowe
-  DATE CREATED: June 2015
+  DATE CREATED: 2015-06
 
   Common functions for returning demod stats from the modems.
 
@@ -60,7 +60,7 @@ void modem_stats_close(struct MODEM_STATS *f) {
 
   FUNCTION....: modem_stats_get_rx_spectrum()
   AUTHOR......: David Rowe
-  DATE CREATED: 9 June 2012
+  DATE CREATED: 2012-06-09
 
   Returns the MODEM_STATS_NSPEC point magnitude spectrum of the rx signal in
   dB. The spectral samples are scaled so that 0dB is the peak, a good

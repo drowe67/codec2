@@ -2,7 +2,7 @@
 
   FILE........: quantise.c
   AUTHOR......: David Rowe
-  DATE CREATED: 31/5/92
+  DATE CREATED: 1992-05-31
 
   Quantisation functions for the sinusoidal coder.
 
@@ -539,7 +539,7 @@ void aks_to_M2(codec2_fftr_cfg fftr_fwd_cfg, float ak[], /* LPC's */
 
   FUNCTION....: encode_Wo()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/2010
+  DATE CREATED: 2010-08-22
 
   Encodes Wo using a WO_LEVELS quantiser.
 
@@ -563,7 +563,7 @@ int encode_Wo(C2CONST *c2const, float Wo, int bits) {
 
   FUNCTION....: decode_Wo()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/2010
+  DATE CREATED: 2010-08-22
 
   Decodes Wo using a WO_LEVELS quantiser.
 
@@ -586,7 +586,7 @@ float decode_Wo(C2CONST *c2const, int index, int bits) {
 
   FUNCTION....: encode_log_Wo()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/2010
+  DATE CREATED: 2010-08-22
 
   Encodes Wo in the log domain using a WO_LEVELS quantiser.
 
@@ -610,7 +610,7 @@ int encode_log_Wo(C2CONST *c2const, float Wo, int bits) {
 
   FUNCTION....: decode_log_Wo()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/2010
+  DATE CREATED: 2010-08-22
 
   Decodes Wo using a WO_LEVELS quantiser in the log domain.
 
@@ -633,7 +633,7 @@ float decode_log_Wo(C2CONST *c2const, int index, int bits) {
 
   FUNCTION....: speech_to_uq_lsps()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/2010
+  DATE CREATED: 2010-08-22
 
   Analyse a windowed frame of time domain speech to determine LPCs
   which are the converted to LSPs for quantisation and transmission
@@ -687,7 +687,7 @@ float speech_to_uq_lsps(float lsp[], float ak[], float Sn[], float w[],
 
   FUNCTION....: encode_lsps_scalar()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/2010
+  DATE CREATED: 2010-08-22
 
   Scalar LSP quantiser. From a vector of unquantised (floating point)
   LSPs finds the quantised LSP indexes.
@@ -721,7 +721,7 @@ void encode_lsps_scalar(int indexes[], float lsp[], int order) {
 
   FUNCTION....: decode_lsps_scalar()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/2010
+  DATE CREATED: 2010-08-22
 
   From a vector of quantised LSP indexes, returns the quantised
   (floating point) LSPs.
@@ -748,7 +748,7 @@ void decode_lsps_scalar(float lsp[], int indexes[], int order) {
 
   FUNCTION....: encode_lsps_vq()
   AUTHOR......: David Rowe
-  DATE CREATED: 15 Feb 2012
+  DATE CREATED: 2012-02-15
 
   Multi-stage VQ LSP quantiser developed by Jean-Marc Valin.
 
@@ -792,7 +792,7 @@ void encode_lsps_vq(int *indexes, float *x, float *xq, int order) {
 
   FUNCTION....: decode_lsps_vq()
   AUTHOR......: David Rowe
-  DATE CREATED: 15 Feb 2012
+  DATE CREATED: 2012-02-15
 
 \*---------------------------------------------------------------------------*/
 
@@ -822,7 +822,7 @@ void decode_lsps_vq(int *indexes, float *xq, int order, int stages) {
 
   FUNCTION....: bw_expand_lsps()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/2010
+  DATE CREATED: 2010-08-22
 
   Applies Bandwidth Expansion (BW) to a vector of LSPs.  Prevents any
   two LSPs getting too close together after quantisation.  We know
@@ -842,7 +842,7 @@ void bw_expand_lsps(float lsp[], int order, float min_sep_low,
 
   /* As quantiser gaps increased, larger BW expansion was required
      to prevent twinkly noises.  This may need more experiment for
-     different quanstisers.
+     different quantisers.
   */
 
   for (i = 4; i < order; i++) {
@@ -855,7 +855,7 @@ void bw_expand_lsps(float lsp[], int order, float min_sep_low,
 
   FUNCTION....: apply_lpc_correction()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/2010
+  DATE CREATED: 2010-08-22
 
   Apply first harmonic LPC correction at decoder.  This helps improve
   low pitch males after LPC modelling, like hts1a and morig.
@@ -872,7 +872,7 @@ void apply_lpc_correction(MODEL *model) {
 
   FUNCTION....: encode_energy()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/2010
+  DATE CREATED: 2010-08-22
 
   Encodes LPC energy using an E_LEVELS quantiser.
 
@@ -897,7 +897,7 @@ int encode_energy(float e, int bits) {
 
   FUNCTION....: decode_energy()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/2010
+  DATE CREATED: 2010-08-22
 
   Decodes energy using a E_LEVELS quantiser.
 
@@ -959,7 +959,7 @@ void compute_weights2(const float *x, const float *xp, float *w) {
 
   FUNCTION....: quantise_WoE()
   AUTHOR......: Jean-Marc Valin & David Rowe
-  DATE CREATED: 29 Feb 2012
+  DATE CREATED: 2012-02-29
 
   Experimental joint Wo and LPC energy vector quantiser developed by
   Jean-Marc Valin.  Exploits correlations between the difference in
@@ -1028,7 +1028,7 @@ void quantise_WoE(C2CONST *c2const, MODEL *model, float *e, float xq[]) {
 
   FUNCTION....: encode_WoE()
   AUTHOR......: Jean-Marc Valin & David Rowe
-  DATE CREATED: 11 May 2012
+  DATE CREATED: 2012-05-11
 
   Joint Wo and LPC energy vector quantiser developed my Jean-Marc
   Valin.  Returns index, and updated states xq[].
@@ -1069,7 +1069,7 @@ int encode_WoE(MODEL *model, float e, float xq[]) {
 
   FUNCTION....: decode_WoE()
   AUTHOR......: Jean-Marc Valin & David Rowe
-  DATE CREATED: 11 May 2012
+  DATE CREATED: 2012-05-11
 
   Joint Wo and LPC energy vector quantiser developed my Jean-Marc
   Valin.  Given index and states xq[], returns Wo & E, and updates

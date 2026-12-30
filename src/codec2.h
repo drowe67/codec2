@@ -2,7 +2,7 @@
 
   FILE........: codec2.h
   AUTHOR......: David Rowe
-  DATE CREATED: 21 August 2010
+  DATE CREATED: 2010-08-21
 
   Codec 2 fully quantised encoder and decoder functions.  If you want use
   Codec 2, these are the functions you need to call.

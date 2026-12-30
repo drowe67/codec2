@@ -2,7 +2,7 @@
 
   FILE........: interp.h
   AUTHOR......: David Rowe
-  DATE CREATED: 9/10/09
+  DATE CREATED: 2009-10-09
 
   Interpolation of 20ms frames to 10ms frames.
 

@@ -2,7 +2,7 @@
 
   FILE........: tanalysis.c
   AUTHOR......: David Rowe
-  DATE CREATED: December 2026
+  DATE CREATED: 2026-12
 
   Sinusoidal analysis test.  A contrived harmonic signal with known
   fundamental Wo, amplitudes A[m] and phases phi[m] is analysed as the

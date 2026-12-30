@@ -2,7 +2,7 @@
 
   FILE........: c2sim.c
   AUTHOR......: David Rowe
-  DATE CREATED: 20/8/2010
+  DATE CREATED: 2010-08-20
 
   Codec2 simulation.  Combines encoder and decoder and allows
   switching in and out various algorithms and quantisation steps. Used

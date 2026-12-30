@@ -2,7 +2,7 @@
 
   FILE........: nlp.c
   AUTHOR......: David Rowe
-  DATE CREATED: 23/3/93
+  DATE CREATED: 1993-03-23
 
   Non Linear Pitch (NLP) estimation functions.
 

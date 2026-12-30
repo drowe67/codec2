@@ -2,7 +2,7 @@
 
   FILE........: mbest.c
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Multistage vector quantiser search algorithm that keeps multiple
   candidates from each stage.
@@ -111,7 +111,7 @@ void mbest_print(char title[], struct MBEST *mbest) {
 
   mbest_search
 
-  Searches vec[] to a codebbook of vectors, and maintains a list of the mbest
+  Searches vec[] to a codebook of vectors, and maintains a list of the mbest
   closest matches.
 
 \*---------------------------------------------------------------------------*/

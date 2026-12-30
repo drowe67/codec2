@@ -2,7 +2,7 @@
 
   FILE........: machdep.h
   AUTHOR......: David Rowe
-  DATE CREATED: May 2 2013
+  DATE CREATED: 2013-05-02
 
   Machine dependent functions, e.g. profiling that requires access to a clock
   counter register.

@@ -2,7 +2,7 @@
 
   FILE........: lpc.c
   AUTHOR......: David Rowe
-  DATE CREATED: 30 Sep 1990 (!)
+  DATE CREATED: 1990-09-30 (!)
 
   Linear Prediction functions written in C.
 

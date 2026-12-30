@@ -2,7 +2,7 @@
 
         FILE........: sd.c
         AUTHOR......: David Rowe
-        DATE CREATED: 20/7/93
+        DATE CREATED: 1993-07-20
 
         Function to determine spectral distortion between two sets of LPCs.
 
@@ -34,9 +34,9 @@
         FUNCTION....: spectral_dist()
 
         AUTHOR......: David Rowe
-        DATE CREATED: 20/7/93
+        DATE CREATED: 1993-07-20
 
-        This function returns the spectral distoertion between two
+        This function returns the spectral distortion between two
         sets of LPCs.
 
 \*---------------------------------------------------------------------------*/

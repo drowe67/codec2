@@ -2,7 +2,7 @@
 
   FILE........: freedv_700.c
   AUTHOR......: David Rowe
-  DATE CREATED: May 2020
+  DATE CREATED: 2020-05
 
   Functions that implement the FreeDV OFDM data modes.
 

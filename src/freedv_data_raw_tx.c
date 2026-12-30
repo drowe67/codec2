@@ -2,7 +2,7 @@
 
   FILE........: freedv_data_raw_tx.c
   AUTHOR......: David Rowe
-  DATE CREATED: May 2020
+  DATE CREATED: 2020-05
 
   Demonstrates transmitting frames of raw data bytes (instead of
   compressed speech) using the FreeDV API.

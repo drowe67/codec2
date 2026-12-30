@@ -2,7 +2,7 @@
 
         FILE........: sd.h
         AUTHOR......: David Rowe
-        DATE CREATED: 22/7/93
+        DATE CREATED: 1993-07-22
 
         Function to determine spectral distortion between two sets of LPCs.
 

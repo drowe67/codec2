@@ -2,7 +2,7 @@
 
   FILE........: newamp1.h
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Quantisation functions for the sinusoidal coder, using "newamp1"
   algorithm that resamples variable rate L [Am} to a fixed rate K then

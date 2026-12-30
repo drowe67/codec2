@@ -2,7 +2,7 @@
 
   FILE........: codec2.c
   AUTHOR......: David Rowe
-  DATE CREATED: 21/8/2010
+  DATE CREATED: 2010-08-21
 
   Codec2 fully quantised encoder and decoder functions.  If you want use
   codec2, the codec2_xxx functions are for you.
@@ -94,11 +94,11 @@ static void ear_protection(float in_out[], int n);
 
   FUNCTION....: codec2_create
   AUTHOR......: David Rowe
-  DATE CREATED: 21/8/2010
+  DATE CREATED: 2010-08-21
 
   Create and initialise an instance of the codec.  Returns a pointer
   to the codec states or NULL on failure.  One set of states is
-  sufficient for a full duuplex codec (i.e. an encoder and decoder).
+  sufficient for a full duplex codec (i.e. an encoder and decoder).
   You don't need separate states for encoders and decoders.  See
   c2enc.c and c2dec.c for examples.
 
@@ -274,7 +274,7 @@ struct CODEC2 *codec2_create(int mode) {
 
   FUNCTION....: codec2_destroy
   AUTHOR......: David Rowe
-  DATE CREATED: 21/8/2010
+  DATE CREATED: 2010-08-21
 
   Destroy an instance of the codec.
 
@@ -302,7 +302,7 @@ void codec2_destroy(struct CODEC2 *c2) {
 
   FUNCTION....: codec2_bits_per_frame
   AUTHOR......: David Rowe
-  DATE CREATED: Nov 14 2011
+  DATE CREATED: 2011-11-14
 
   Returns the number of bits per frame.
 
@@ -323,7 +323,7 @@ int codec2_bits_per_frame(struct CODEC2 *c2) {
 /*---------------------------------------------------------------------------*\
 
   FUNCTION....: codec2_bytes_per_frame
-  DATE CREATED: April 2021
+  DATE CREATED: 2021-04
 
   Returns the number of bytes per frame.  Useful for allocated storage for
   codec2_encode()/codec2_decode().  Note the number of bits may not be a
@@ -344,7 +344,7 @@ const char *codec2_get_hash(void) { return codec2_git_hash; }
 
   FUNCTION....: codec2_samples_per_frame
   AUTHOR......: David Rowe
-  DATE CREATED: Nov 14 2011
+  DATE CREATED: 2011-11-14
 
   Returns the number of speech samples per frame.
 
@@ -365,7 +365,7 @@ int codec2_samples_per_frame(struct CODEC2 *c2) {
 
   FUNCTION....: codec2_encode
   AUTHOR......: David Rowe
-  DATE CREATED: Nov 14 2011
+  DATE CREATED: 2011-11-14
 
   Take an input buffer of speech samples, and compress them to a packed buffer
   of bytes.
@@ -383,7 +383,7 @@ void codec2_encode(struct CODEC2 *c2, unsigned char *bytes, short speech[]) {
 
   FUNCTION....: codec2_decode
   AUTHOR......: David Rowe
-  DATE CREATED: Nov 14 2011
+  DATE CREATED: 2011-11-14
 
   Take an input packed buffer of bytes, and decode them to a buffer of speech
   samples.
@@ -411,7 +411,7 @@ void codec2_decode_ber(struct CODEC2 *c2, short speech[],
 
   FUNCTION....: codec2_encode_3200
   AUTHOR......: David Rowe
-  DATE CREATED: 13 Sep 2012
+  DATE CREATED: 2012-09-13
 
   Encodes 160 speech samples (20ms of speech) into 64 bits.
 
@@ -426,7 +426,7 @@ void codec2_decode_ber(struct CODEC2 *c2, short speech[],
 
     Parameter                                   bits/frame
     ------------------------------------------------------
-    Harmonic magnitudes (LSP differerences)     50
+    Harmonic magnitudes (LSP differences)       50
     Pitch (Wo)                                   7
     Energy                                       5
     Voicing (10ms update)                        2
@@ -476,7 +476,7 @@ void codec2_encode_3200(struct CODEC2 *c2, unsigned char *bits,
 
   FUNCTION....: codec2_decode_3200
   AUTHOR......: David Rowe
-  DATE CREATED: 13 Sep 2012
+  DATE CREATED: 2012-09-13
 
   Decodes a frame of 64 bits into 160 samples (20ms) of speech.
 
@@ -555,7 +555,7 @@ void codec2_decode_3200(struct CODEC2 *c2, short speech[],
 
   FUNCTION....: codec2_encode_2400
   AUTHOR......: David Rowe
-  DATE CREATED: 21/8/2010
+  DATE CREATED: 2010-08-21
 
   Encodes 160 speech samples (20ms of speech) into 48 bits.
 
@@ -619,7 +619,7 @@ void codec2_encode_2400(struct CODEC2 *c2, unsigned char *bits,
 
   FUNCTION....: codec2_decode_2400
   AUTHOR......: David Rowe
-  DATE CREATED: 21/8/2010
+  DATE CREATED: 2010-08-21
 
   Decodes frames of 48 bits into 160 samples (20ms) of speech.
 
@@ -707,7 +707,7 @@ void codec2_decode_2400(struct CODEC2 *c2, short speech[],
 
   FUNCTION....: codec2_encode_1600
   AUTHOR......: David Rowe
-  DATE CREATED: Feb 28 2013
+  DATE CREATED: 2013-02-28
 
   Encodes 320 speech samples (40ms of speech) into 64 bits.
 
@@ -793,7 +793,7 @@ void codec2_encode_1600(struct CODEC2 *c2, unsigned char *bits,
 
   FUNCTION....: codec2_decode_1600
   AUTHOR......: David Rowe
-  DATE CREATED: 11 May 2012
+  DATE CREATED: 2012-05-11
 
   Decodes frames of 64 bits into 320 samples (40ms) of speech.
 
@@ -888,7 +888,7 @@ void codec2_decode_1600(struct CODEC2 *c2, short speech[],
 
   FUNCTION....: codec2_encode_1400
   AUTHOR......: David Rowe
-  DATE CREATED: May 11 2012
+  DATE CREATED: 2012-05-11
 
   Encodes 320 speech samples (40ms of speech) into 56 bits.
 
@@ -968,7 +968,7 @@ void codec2_encode_1400(struct CODEC2 *c2, unsigned char *bits,
 
   FUNCTION....: codec2_decode_1400
   AUTHOR......: David Rowe
-  DATE CREATED: 11 May 2012
+  DATE CREATED: 2012-05-11
 
   Decodes frames of 56 bits into 320 samples (40ms) of speech.
 
@@ -1055,7 +1055,7 @@ void codec2_decode_1400(struct CODEC2 *c2, short speech[],
 
   FUNCTION....: codec2_encode_1300
   AUTHOR......: David Rowe
-  DATE CREATED: March 14 2013
+  DATE CREATED: 2013-03-14
 
   Encodes 320 speech samples (40ms of speech) into 52 bits.
 
@@ -1133,7 +1133,7 @@ void codec2_encode_1300(struct CODEC2 *c2, unsigned char *bits,
 
   FUNCTION....: codec2_decode_1300
   AUTHOR......: David Rowe
-  DATE CREATED: 11 May 2012
+  DATE CREATED: 2012-05-11
 
   Decodes frames of 52 bits into 320 samples (40ms) of speech.
 
@@ -1242,7 +1242,7 @@ void codec2_decode_1300(struct CODEC2 *c2, short speech[],
 
   FUNCTION....: codec2_encode_1200
   AUTHOR......: David Rowe
-  DATE CREATED: Nov 14 2011
+  DATE CREATED: 2011-11-14
 
   Encodes 320 speech samples (40ms of speech) into 48 bits.
 
@@ -1326,7 +1326,7 @@ void codec2_encode_1200(struct CODEC2 *c2, unsigned char *bits,
 
   FUNCTION....: codec2_decode_1200
   AUTHOR......: David Rowe
-  DATE CREATED: 14 Feb 2012
+  DATE CREATED: 2012-02-14
 
   Decodes frames of 48 bits into 320 samples (40ms) of speech.
 
@@ -1413,7 +1413,7 @@ void codec2_decode_1200(struct CODEC2 *c2, short speech[],
 
   FUNCTION....: codec2_encode_700c
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Version c of 700 bit/s codec that uses newamp1 fixed rate VQ of amplitudes.
 
@@ -1494,7 +1494,7 @@ void codec2_encode_700c(struct CODEC2 *c2, unsigned char *bits,
 
   FUNCTION....: codec2_decode_700c
   AUTHOR......: David Rowe
-  DATE CREATED: August 2015
+  DATE CREATED: 2015-08
 
   Decodes frames of 28 bits into 320 samples (40ms) of speech.
 
@@ -1553,7 +1553,7 @@ void codec2_decode_700c(struct CODEC2 *c2, short speech[],
 
   FUNCTION....: codec2_energy_700c
   AUTHOR......: Jeroen Vreeken
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Decodes energy value from encoded bits.
 
@@ -1583,7 +1583,7 @@ float codec2_energy_700c(struct CODEC2 *c2, const unsigned char *bits) {
 
   FUNCTION....: codec2_get_energy()
   AUTHOR......: Jeroen Vreeken
-  DATE CREATED: 08/03/2016
+  DATE CREATED: 2016-03-08
 
   Extract energy value from an encoded frame.
 
@@ -1645,7 +1645,7 @@ float codec2_get_energy(struct CODEC2 *c2, const unsigned char *bits) {
 
   FUNCTION....: synthesise_one_frame()
   AUTHOR......: David Rowe
-  DATE CREATED: 23/8/2010
+  DATE CREATED: 2010-08-23
 
   Synthesise 80 speech samples (10ms) from model parameters.
 
@@ -1689,7 +1689,7 @@ void synthesise_one_frame(struct CODEC2 *c2, short speech[], MODEL *model,
 
   FUNCTION....: analyse_one_frame()
   AUTHOR......: David Rowe
-  DATE CREATED: 23/8/2010
+  DATE CREATED: 2010-08-23
 
   Extract sinusoidal model parameters from 80 speech samples (10ms of
   speech).
@@ -1733,7 +1733,7 @@ void analyse_one_frame(struct CODEC2 *c2, MODEL *model, short speech[]) {
 
   FUNCTION....: ear_protection()
   AUTHOR......: David Rowe
-  DATE CREATED: Nov 7 2012
+  DATE CREATED: 2012-11-07
 
   Limits output level to protect ears when there are bit errors or the input
   is overdriven.  This doesn't correct or mask bit errors, just reduces the

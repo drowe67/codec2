@@ -2,7 +2,7 @@
 
   FILE........: c2enc.c
   AUTHOR......: David Rowe
-  DATE CREATED: 23/8/2010
+  DATE CREATED: 2010-08-23
 
   Encodes a file of raw speech samples using codec2 and outputs a file
   of bits.

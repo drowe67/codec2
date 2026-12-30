@@ -2,7 +2,7 @@
 
   FILE........: ch_fdmdv.h
   AUTHOR......: David Rowe
-  DATE CREATED: May 2015
+  DATE CREATED: 2015-05
 
   Header for the frequency shift function used by the ch channel simulation
   tool.

@@ -2,7 +2,7 @@
 
   FILE........: tesno_est.c
   AUTHORS.....: David Rowe
-  DATE CREATED: Mar 2021
+  DATE CREATED: 2021-03
 
   Test for C port of Es/No estimator.
 

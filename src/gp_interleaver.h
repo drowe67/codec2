@@ -2,12 +2,12 @@
 
   FILE........: gp_interleaver.h
   AUTHOR......: David Rowe
-  DATE CREATED: April 2018
+  DATE CREATED: 2018-04
 
-  Golden Prime Interleaver. My interprestation of "On the Analysis and
+  Golden Prime Interleaver. My interpretation of "On the Analysis and
   Design of Good Algebraic Interleavers", Xie et al,eq (5).
 
-  See also octvae/gp_interleaver.m
+  See also octave/gp_interleaver.m
 
 \*---------------------------------------------------------------------------*/
 

@@ -2,7 +2,7 @@
 
   FILE........: codec2_internal.h
   AUTHOR......: David Rowe
-  DATE CREATED: April 16 2012
+  DATE CREATED: 2012-04-16
 
   Header file for Codec2 internal states, exposed via this header
   file to assist in testing.

@@ -36,7 +36,7 @@
 
   FUNCTIONS...: quisk_filt_cfInit
   AUTHOR......: Jim Ahlstrom
-  DATE CREATED: 27 August 2015
+  DATE CREATED: 2015-08-27
   MODIFIED: 4 June 2018
 
   Initialize a FIR filter that has complex samples, and either real or complex
@@ -62,7 +62,7 @@ void quisk_filt_cfInit(struct quisk_cfFilter *filter, float *coefs, int taps) {
 
   FUNCTIONS...: quisk_filt_destroy
   AUTHOR......: Jim Ahlstrom
-  DATE CREATED: 27 August 2015
+  DATE CREATED: 2015-08-27
   MODIFIED: 4 June 2018
 
   Destroy the FIR filter and free all resources.
@@ -90,7 +90,7 @@ void quisk_filt_destroy(struct quisk_cfFilter *filter) {
 
   FUNCTIONS...: quisk_cfTune
   AUTHOR......: Jim Ahlstrom
-  DATE CREATED: 4 June 2018
+  DATE CREATED: 2018-06-04
 
   Tune a low pass filter with float coefficients into an analytic I/Q bandpass
 filter with complex coefficients.  The "freq" is the center frequency / sample
@@ -120,7 +120,7 @@ void quisk_cfTune(struct quisk_cfFilter *filter, float freq) {
 
   FUNCTIONS...: quisk_ccfFilter
   AUTHOR......: Jim Ahlstrom
-  DATE CREATED: 4 June 2018
+  DATE CREATED: 2018-06-04
 
   Filter complex samples using complex coefficients. The inSamples and
 outSamples may be the same array. The loop runs forward over coefficients but

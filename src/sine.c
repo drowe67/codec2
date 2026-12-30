@@ -2,7 +2,7 @@
 
   FILE........: sine.c
   AUTHOR......: David Rowe
-  DATE CREATED: 19/8/2010
+  DATE CREATED: 2010-08-19
 
   Sinusoidal analysis and synthesis functions.
 
@@ -93,7 +93,7 @@ C2CONST c2const_create(int Fs, float framelength_s) {
 
   FUNCTION....: make_analysis_window
   AUTHOR......: David Rowe
-  DATE CREATED: 11/5/94
+  DATE CREATED: 1994-05-11
 
   Init function that generates the time domain analysis window and it's DFT.
 
@@ -115,7 +115,7 @@ void make_analysis_window(C2CONST *c2const, codec2_fft_cfg fft_fwd_cfg,
         |-------|-------|
             nw samples
 
-     All our analysis/synthsis is centred on the M/2 sample.
+     All our analysis/synthesis is centred on the M/2 sample.
   */
 
   m = 0.0;
@@ -200,7 +200,7 @@ void make_analysis_window(C2CONST *c2const, codec2_fft_cfg fft_fwd_cfg,
 
   FUNCTION....: hpf
   AUTHOR......: David Rowe
-  DATE CREATED: 16 Nov 2010
+  DATE CREATED: 2010-11-16
 
   High pass filter with a -3dB point of about 160Hz.
 
@@ -219,7 +219,7 @@ float hpf(float x, float states[]) {
 
   FUNCTION....: dft_speech
   AUTHOR......: David Rowe
-  DATE CREATED: 27/5/94
+  DATE CREATED: 1994-05-27
 
   Finds the DFT of the current speech input speech frame.
 
@@ -287,7 +287,7 @@ void dft_speech(codec2_fftr_cfg fftr_fwd_cfg, COMP Sw[], float Sn[],
 
   FUNCTION....: two_stage_pitch_refinement
   AUTHOR......: David Rowe
-  DATE CREATED: 27/5/94
+  DATE CREATED: 1994-05-27
 
   Refines the current pitch estimate using the harmonic sum pitch
   estimation technique.
@@ -318,7 +318,8 @@ void two_stage_pitch_refinement(C2CONST *c2const, MODEL *model, COMP Sw[]) {
 
   model->L = floorf(PI / model->Wo);
 
-  /* trap occasional round off issues with floorf() */
+  /* keep the highest harmonic below 0.95*PI (3800 Hz), clear of the band
+     edge */
   if (model->Wo * model->L >= 0.95 * PI) {
     model->L--;
   }
@@ -329,7 +330,7 @@ void two_stage_pitch_refinement(C2CONST *c2const, MODEL *model, COMP Sw[]) {
 
  FUNCTION....: hs_pitch_refinement
  AUTHOR......: David Rowe
- DATE CREATED: 27/5/94
+ DATE CREATED: 1994-05-27
 
  Harmonic sum pitch refinement function.
 
@@ -349,7 +350,7 @@ void hs_pitch_refinement(MODEL *model, COMP Sw[], float pmin, float pmax,
   float E;           /* energy for current pitch*/
   float Wo;          /* current "test" fundamental freq. */
   float Wom;         /* Wo that maximises E */
-  float Em;          /* mamimum energy */
+  float Em;          /* maximum energy */
   float r, one_on_r; /* number of rads/bin */
   float p;           /* current pitch */
 
@@ -391,7 +392,7 @@ void hs_pitch_refinement(MODEL *model, COMP Sw[], float pmin, float pmax,
 
   FUNCTION....: estimate_amplitudes
   AUTHOR......: David Rowe
-  DATE CREATED: 27/5/94
+  DATE CREATED: 1994-05-27
 
   Estimates the complex amplitudes of the harmonics.
 
@@ -406,7 +407,7 @@ void estimate_amplitudes(MODEL *model, COMP Sw[], float W[], int est_phase) {
   float one_on_r = 1.0 / r;
 
   for (m = 1; m <= model->L; m++) {
-    /* Estimate ampltude of harmonic */
+    /* Estimate amplitude of harmonic */
 
     den = 0.0;
     am = (int)((m - 0.5) * model->Wo * one_on_r + 0.5);
@@ -423,7 +424,7 @@ void estimate_amplitudes(MODEL *model, COMP Sw[], float W[], int est_phase) {
                     0.5); /* DFT bin of centre of current harmonic */
 
       /* Estimate phase of harmonic, this is expensive in CPU for
-         embedded devicesso we make it an option */
+         embedded devices so we make it an option */
 
       model->phi[m] = atan2f(Sw[b].imag, Sw[b].real);
     }
@@ -434,7 +435,7 @@ void estimate_amplitudes(MODEL *model, COMP Sw[], float W[], int est_phase) {
 
   est_voicing_mbe()
 
-  Returns the error of the MBE cost function for a fiven F0.
+  Returns the error of the MBE cost function for a given F0.
 
   Note: I think a lot of the operations below can be simplified as
   W[].imag = 0 and has been normalised such that den always equals 1.
@@ -535,7 +536,7 @@ float est_voicing_mbe(C2CONST *c2const, MODEL *model, COMP Sw[], float W[]) {
 
     /* A common source of Type 2 errors is the pitch estimator
        gives a low (50Hz) estimate for UV speech, which gives a
-       good match with noise due to the close harmoonic spacing.
+       good match with noise due to the close harmonic spacing.
        These errors are much more common than people with 50Hz3
        pitch, so we have just a small eratio threshold. */
 
@@ -551,7 +552,7 @@ float est_voicing_mbe(C2CONST *c2const, MODEL *model, COMP Sw[], float W[]) {
 
   FUNCTION....: make_synthesis_window
   AUTHOR......: David Rowe
-  DATE CREATED: 11/5/94
+  DATE CREATED: 1994-05-11
 
   Init function that generates the trapezoidal (Parzen) synthesis window.
 
@@ -582,10 +583,10 @@ void make_synthesis_window(C2CONST *c2const, float Pn[]) {
 
   FUNCTION....: synthesise
   AUTHOR......: David Rowe
-  DATE CREATED: 20/2/95
+  DATE CREATED: 1995-02-20
 
   Synthesise a speech signal in the frequency domain from the
-  sinusodal model parameters.  Uses overlap-add with a trapezoidal
+  sinusoidal model parameters.  Uses overlap-add with a trapezoidal
   window to smoothly interpolate between frames.
 
 \*---------------------------------------------------------------------------*/

@@ -2,7 +2,7 @@
 
   FILE........: codec2_comp.h
   AUTHOR......: David Rowe
-  DATE CREATED: 24/08/09
+  DATE CREATED: 2009-08-24
 
   Complex number definition.
 

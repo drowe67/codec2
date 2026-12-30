@@ -2,7 +2,7 @@
 
   FILE........: comp_prim.h
   AUTHOR......: David Rowe
-  DATE CREATED: Marh 2015
+  DATE CREATED: 2015-03
 
   Complex number maths primitives.
 

@@ -2,7 +2,7 @@
 
   FILE........: tlsp.c
   AUTHOR......: David Rowe
-  DATE CREATED: December 2026
+  DATE CREATED: 2026-12
 
   LPC -> LSP -> LPC round trip test, without quantisation.  For each set
   of LPCs checks that:

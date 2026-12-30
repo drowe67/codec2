@@ -2,7 +2,7 @@
 
   FILE........: tnlp.c
   AUTHOR......: David Rowe
-  DATE CREATED: December 2026
+  DATE CREATED: 2026-12
 
   Non-Linear Pitch (NLP) estimator test.  Contrived harmonic signals with a
   known fundamental F0 are passed through nlp() frame by frame, as the

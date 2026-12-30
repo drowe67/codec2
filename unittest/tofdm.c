@@ -2,7 +2,7 @@
 
   FILE........: tofdm.c
   AUTHORS.....: David Rowe & Steve Sampson
-  DATE CREATED: June 2017
+  DATE CREATED: 2017-06
 
   Tests for the C version of the OFDM modem.  This program outputs a
   file of Octave vectors that are loaded and automatically tested
@@ -90,7 +90,7 @@ static int ofdm_nuwbits; /* Unique word, used for positive indication of lock */
 
   FUNCTION....: fs_offset()
   AUTHOR......: David Rowe
-  DATE CREATED: May 2015
+  DATE CREATED: 2015-05
 
   Simulates small Fs offset between mod and demod.
   (Note: Won't work with float, works OK with double)
@@ -127,7 +127,7 @@ static int fs_offset(COMP out[], COMP in[], int n, float sample_rate_ppm) {
 
   FUNCTION....: freq_shift()
   AUTHOR......: David Rowe
-  DATE CREATED: 26/4/2012
+  DATE CREATED: 2012-04-26
 
   Frequency shift modem signal.  The use of complex input and output allows
   single sided frequency shifting (no images).

@@ -2,7 +2,7 @@
 
   FILE........: ofdm_mode.c
   AUTHORS.....: David Rowe & Steve Sampson
-  DATE CREATED: July 2020
+  DATE CREATED: 2020-07
 
   Mode specific configuration for OFDM modem.
 

@@ -2,7 +2,7 @@
 
   FILE........: quantise.h
   AUTHOR......: David Rowe
-  DATE CREATED: 31/5/92
+  DATE CREATED: 1992-05-31
 
   Quantisation functions for the sinusoidal coder.
 

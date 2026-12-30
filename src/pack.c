@@ -33,9 +33,8 @@ static const unsigned int ShiftRight = 3;
 /** Pack a bit field into a bit string, encoding the field in Gray code.
  *
  * The output is an array of unsigned char data. The fields are efficiently
- * packed into the bit string. The Gray coding is a naive attempt to reduce
- * the effect of single-bit errors, we expect to do a better job as the
- * codec develops.
+ * packed into the bit string. Gray coding reduces the effect of single bit
+ * errors: adjacent quantiser indexes differ in only one bit.
  *
  * This code would be simpler if it just set one bit at a time in the string,
  * but would hit the same cache line more often. I'm not sure the complexity
@@ -117,7 +116,7 @@ int unpack_natural_or_gray(
   } while (fieldWidth != 0);
 
   if (gray) {
-    /* Convert from Gray code to binary. Works for maximum 8-bit fields. */
+    /* Convert from Gray code to binary. Works for fields of up to 16 bits. */
     t = field ^ (field >> 8);
     t ^= (t >> 4);
     t ^= (t >> 2);

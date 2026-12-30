@@ -2,7 +2,7 @@
 
   FILE........: freedv_api.c
   AUTHOR......: David Rowe
-  DATE CREATED: August 2014
+  DATE CREATED: 2014-08
 
   Library of API functions that implement the FreeDV API, useful for
   embedding FreeDV in other programs.  Please see:
@@ -92,7 +92,7 @@ char *rx_sync_flags_to_text[] = {"----", "---T", "--S-", "--ST", "-B--", "-B-T",
 
   FUNCTION....: freedv_open
   AUTHOR......: David Rowe
-  DATE CREATED: 3 August 2014
+  DATE CREATED: 2014-08-03
 
   Call this first to initialise.  Returns NULL if initialisation
   fails. If a malloc() or calloc() fails in general asserts() will
@@ -143,7 +143,7 @@ struct freedv *freedv_open_advanced(int mode, struct freedv_advanced *adv) {
 
   FUNCTION....: freedv_close
   AUTHOR......: David Rowe
-  DATE CREATED: 3 August 2014
+  DATE CREATED: 2014-08-03
 
   Call to shut down a freedv instance and free memory.
 
@@ -369,7 +369,7 @@ int freedv_rawdatacomprx(struct freedv *f, unsigned char *packed_payload_bits,
 
   FUNCTION....: freedv_get_version
   AUTHOR......: Jim Ahlstrom
-  DATE CREATED: 28 July 2015
+  DATE CREATED: 2015-07-28
 
   Return the version of the FreeDV API.  This is meant to help API
   users determine when incompatible changes have occurred.
@@ -382,7 +382,7 @@ int freedv_get_version(void) { return VERSION; }
 
   FUNCTION....: freedv_get_hash
   AUTHOR......: David Rowe
-  DATE CREATED: July 2020
+  DATE CREATED: 2020-07
 
   Return the a string with the Git hash of the repo used to build this code.
 
@@ -395,7 +395,7 @@ char *freedv_get_hash(void) { return git_hash; }
 
   FUNCTION....: freedv_get_modem_stats
   AUTHOR......: Jim Ahlstrom
-  DATE CREATED: 28 July 2015
+  DATE CREATED: 2015-07-28
 
   Return data from the modem.  The arguments are pointers to the data
   items.  The pointers can be NULL if the data item is not wanted.
@@ -411,7 +411,7 @@ void freedv_get_modem_stats(struct freedv *f, int *sync, float *snr_est) {
 
   FUNCTIONS...: freedv_set_*
   AUTHOR......: Jim Ahlstrom
-  DATE CREATED: 28 July 2015
+  DATE CREATED: 2015-07-28
 
   Set some parameters used by FreeDV.  It is possible to write a macro
   using ## for this, but I wasn't sure it would be 100% portable.
@@ -464,7 +464,7 @@ void freedv_set_verbose(struct freedv *f, int verbosity) {
 
   FUNCTIONS...: freedv_set_sync
   AUTHOR......: David Rowe
-  DATE CREATED: May 2018
+  DATE CREATED: 2018-05
 
   Extended control of sync state machines for OFDM modes.
 
@@ -494,7 +494,7 @@ void freedv_set_frames_per_burst(struct freedv *freedv, int framesperburst) {
 
   FUNCTIONS...: freedv_get_*
   AUTHOR......: Jim Ahlstrom
-  DATE CREATED: 28 July 2015
+  DATE CREATED: 2015-07-28
 
   Get some parameters from FreeDV.
 
@@ -541,7 +541,7 @@ int freedv_get_rx_status(struct freedv *f) { return f->rx_status; }
 
   FUNCTIONS...: freedv_set_tuning_range
   AUTHOR......: Simon Lang - DJ2LS
-  DATE CREATED: 18 feb 2022
+  DATE CREATED: 2022-02-18
   DEFAULT.....: fmin: -50.0Hz fmax: 50.0Hz
   DESCRIPTION.:
 

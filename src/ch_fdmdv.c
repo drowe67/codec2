@@ -2,7 +2,7 @@
 
   FILE........: ch_fdmdv.c
   AUTHOR......: David Rowe
-  DATE CREATED: May 2015
+  DATE CREATED: 2015-05
 
   Frequency shift function used by the ch channel simulation tool.
 
@@ -36,7 +36,7 @@
 
   FUNCTION....: fdmdv_freq_shift_coh()
   AUTHOR......: David Rowe
-  DATE CREATED: May 2015
+  DATE CREATED: 2015-05
 
   Frequency shift modem signal.  The use of complex input and output allows
   single sided frequency shifting (no images).

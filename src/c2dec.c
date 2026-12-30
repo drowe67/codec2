@@ -2,7 +2,7 @@
 
   FILE........: c2dec.c
   AUTHOR......: David Rowe
-  DATE CREATED: 23/8/2010
+  DATE CREATED: 2010-08-23
 
   Decodes a file of bits to a file of raw speech samples using codec2.
 

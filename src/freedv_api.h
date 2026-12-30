@@ -2,7 +2,7 @@
 
   FILE........: freedv_api.h
   AUTHOR......: David Rowe
-  DATE CREATED: August 2014
+  DATE CREATED: 2014-08
 
   Library of API functions that implement the FreeDV API, useful for
   embedding FreeDV in other programs.  Please see:

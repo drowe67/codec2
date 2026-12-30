@@ -2,7 +2,7 @@
 
   FILE........: codec2_modem_stats.h
   AUTHOR......: David Rowe
-  DATE CREATED: June 2015
+  DATE CREATED: 2015-06
 
   Common structure for returning demod stats from the modems.
 

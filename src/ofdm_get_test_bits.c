@@ -2,7 +2,7 @@
 
   FILE........: ofdm_get_test_bits.c
   AUTHOR......: David Rowe
-  DATE CREATED: Mar 2018
+  DATE CREATED: 2018-03
 
   Generate input for the OFDM modem in either coded or uncoded mode.
 

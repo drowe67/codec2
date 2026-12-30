@@ -2,7 +2,7 @@
 
   FILE........: interldpc.c
   AUTHOR......: David Rowe
-  DATE CREATED: April 2018
+  DATE CREATED: 2018-04
 
   Helper functions for LDPC-based waveforms.
 
@@ -165,7 +165,7 @@ void ldpc_decode_frame(struct LDPC *ldpc, int *parityCheckCount, int *iter,
 }
 
 /* Count uncoded (raw) bit errors over frame, note we don't include UW
-   of txt bits as this is done after we dissassemmble the frame */
+   of txt bits as this is done after we disassemble the frame */
 
 int count_uncoded_errors(struct LDPC *ldpc, struct OFDM_CONFIG *config,
                          COMP codeword_symbols_de[], int crc16) {

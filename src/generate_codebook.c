@@ -2,7 +2,7 @@
 
   FILE........: generate_codebook.c
   AUTHOR......: Bruce Perens
-  DATE CREATED: 29 Sep 2010
+  DATE CREATED: 2010-09-29
 
   Generate header files containing quantisers, runs at compile time.
 

@@ -2,7 +2,7 @@
 
   FILE........: lsp.c
   AUTHOR......: David Rowe
-  DATE CREATED: 24/2/93
+  DATE CREATED: 1993-02-24
 
 
   This file contains functions for LPC to LSP conversion and LSP to
@@ -77,7 +77,7 @@
 
   FUNCTION....: cheb_poly_eva()
   AUTHOR......: David Rowe
-  DATE CREATED: 24/2/93
+  DATE CREATED: 1993-02-24
 
   This function evaluates a series of chebyshev polynomials
 
@@ -122,7 +122,7 @@ static float cheb_poly_eva(float *coef, float x, int order)
 
   FUNCTION....: lpc_to_lsp()
   AUTHOR......: David Rowe
-  DATE CREATED: 24/2/93
+  DATE CREATED: 1993-02-24
 
   This function converts LPC coefficients to LSP coefficients.
 
@@ -149,14 +149,14 @@ int lpc_to_lsp(float *a, int order, float *freq, int nb, float delta)
   float P[order + 1];
 
   flag = 1;
-  m = order / 2; /* order of P'(z) & Q'(z) polynimials 	*/
+  m = order / 2; /* order of P'(z) & Q'(z) polynomials 	*/
 
   /* Allocate memory space for polynomials */
 
   /* determine P'(z)'s and Q'(z)'s coefficients where
     P'(z) = P(z)/(1 + z^(-1)) and Q'(z) = Q(z)/(1-z^(-1)) */
 
-  px = P; /* initilaise ptrs */
+  px = P; /* initialise ptrs */
   qx = Q;
   p = px;
   q = qx;
@@ -248,7 +248,7 @@ int lpc_to_lsp(float *a, int order, float *freq, int nb, float delta)
 
   FUNCTION....: lsp_to_lpc()
   AUTHOR......: David Rowe
-  DATE CREATED: 24/2/93
+  DATE CREATED: 1993-02-24
 
   This function converts LSP coefficients to LPC coefficients.  In the
   Speex code we worked out a way to simplify this significantly.
