@@ -94,7 +94,8 @@
 
 \*---------------------------------------------------------------------------*/
 
-void background_noise_declick(MODEL *model, float *bg_est) {
+void background_noise_declick(MODEL *model, float *bg_est,
+                              uint32_t *rand_state) {
   int m, uv;
   float e, thresh;
 
@@ -121,7 +122,8 @@ void background_noise_declick(MODEL *model, float *bg_est) {
   if (model->voiced)
     for (m = 1; m <= model->L; m++)
       if (model->A[m] < thresh) {
-        model->phi[m] = (TWO_PI / CODEC2_RAND_MAX) * (float)codec2_rand();
+        model->phi[m] =
+            (TWO_PI / CODEC2_RAND_MAX) * (float)codec2_rand(rand_state);
         uv++;
       }
 

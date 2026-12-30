@@ -911,7 +911,7 @@ float decode_energy(int index, int bits) {
   return e;
 }
 
-static float ge_coeff[2] = {0.8, 0.9};
+static const float ge_coeff[2] = {0.8, 0.9};
 
 void compute_weights2(const float *x, const float *xp, float *w) {
   w[0] = 30;

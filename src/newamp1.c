@@ -440,8 +440,8 @@ void determine_autoc(C2CONST *c2const, float Rk[], int order, MODEL *model,
 
 /* update and optionally run "front eq" equaliser on before VQ */
 void newamp1_eq(float rate_K_vec_no_mean[], float eq[], int K, int eq_en) {
-  static float ideal[] = {8,  10, 12, 14, 14, 14, 14, 14, 14, 14,
-                          14, 14, 14, 14, 14, 14, 14, 14, 14, -20};
+  static const float ideal[] = {8,  10, 12, 14, 14, 14, 14, 14, 14, 14,
+                                14, 14, 14, 14, 14, 14, 14, 14, 14, -20};
   float gain = 0.02;
   float update;
 

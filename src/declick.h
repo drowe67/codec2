@@ -28,8 +28,11 @@
 #ifndef __DECLICK__
 #define __DECLICK__
 
+#include <stdint.h>
+
 #include "defines.h"
 
-void background_noise_declick(MODEL *model, float *bg_est);
+void background_noise_declick(MODEL *model, float *bg_est,
+                              uint32_t *rand_state);
 
 #endif

@@ -489,6 +489,7 @@ int main(int argc, char *argv[]) {
   float ex_phase[MAX_AMP + 1];
 
   float bg_est = 0.0;
+  uint32_t rand_state = CODEC2_RAND_SEED;
 
   MODEL prev_model;
   float lsps[order];
@@ -1057,10 +1058,12 @@ int main(int argc, char *argv[]) {
             determine_phase(&c2const, H, &model_dec[i], NEWAMP1_PHASE_NFFT,
                             phase_fft_fwd_cfg, phase_fft_inv_cfg);
           }
-          phase_synth_zero_order(n_samp, &model_dec[i], ex_phase, H);
+          phase_synth_zero_order(n_samp, &model_dec[i], ex_phase, H,
+                                 &rand_state);
         }
 
-        if (declick) background_noise_declick(&model_dec[i], &bg_est);
+        if (declick)
+          background_noise_declick(&model_dec[i], &bg_est, &rand_state);
         synth_one_frame(n_samp, fftr_inv_cfg, buf, &model_dec[i], Sn_, Pn,
                         prede, &de_mem, gain);
         if (fout != NULL) fwrite(buf, sizeof(short), N_SAMP, fout);

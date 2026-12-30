@@ -158,9 +158,9 @@ void sample_phase(MODEL *model, COMP H[],
 
 void phase_synth_zero_order(
     int n_samp, MODEL *model,
-    float *ex_phase, /* excitation phase of fundamental        */
-    COMP H[]         /* L synthesis filter freq domain samples */
-
+    float *ex_phase,     /* excitation phase of fundamental        */
+    COMP H[],            /* L synthesis filter freq domain samples */
+    uint32_t *rand_state /* codec2_rand() state */
 ) {
   int m;
   float new_phi;
@@ -190,7 +190,7 @@ void phase_synth_zero_order(
          phase is not needed in the unvoiced case, but no harm in
          keeping it.
       */
-      float phi = TWO_PI * (float)codec2_rand() / CODEC2_RAND_MAX;
+      float phi = TWO_PI * (float)codec2_rand(rand_state) / CODEC2_RAND_MAX;
       Ex[m].real = cosf(phi);
       Ex[m].imag = sinf(phi);
     }

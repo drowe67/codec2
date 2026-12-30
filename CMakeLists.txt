@@ -324,6 +324,11 @@ if(UNITTEST)
      add_test(NAME test_codec2_end_to_end
              COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tcodec2")
 
+     # codec instances are independent (no shared state, thread safe): one
+     # instance gives bit exact output with a second running interleaved
+     add_test(NAME test_codec2_instances
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tinstances ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw")
+
      # sinusoidal analysis: a contrived harmonic signal gives back its pitch,
      # amplitudes and phases; harmonic bands tile the spectrum
      add_test(NAME test_analysis
