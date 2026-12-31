@@ -29,6 +29,7 @@
 #ifndef __CODEC2_INTERNAL__
 #define __CODEC2_INTERNAL__
 #include <stdbool.h>
+#include <stdint.h>
 
 #include "codec2_fft.h"
 #include "newamp1.h"
@@ -54,6 +55,7 @@ struct CODEC2 {
   float *Sn_;                   /* [2*n_samp] synthesised output speech      */
   float ex_phase;               /* excitation model phase track              */
   float bg_est;                 /* background noise estimate for declicker */
+  uint32_t rand_state;          /* codec2_rand() state */
   float prev_f0_enc;            /* previous frame's f0    estimate           */
   MODEL prev_model_dec;         /* previous frame's model parameters         */
   float prev_lsps_dec[LPC_ORD]; /* previous frame's LSPs                     */

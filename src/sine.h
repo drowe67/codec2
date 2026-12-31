@@ -28,6 +28,8 @@
 #ifndef __SINE__
 #define __SINE__
 
+#include <stdint.h>
+
 #include "codec2_comp.h"
 #include "codec2_fft.h"
 #include "defines.h"
@@ -47,6 +49,7 @@ void synthesise(int n_samp, codec2_fftr_cfg fftr_inv_cfg, float Sn_[],
                 MODEL *model, float Pn[], int shift);
 
 #define CODEC2_RAND_MAX 32767
-int codec2_rand(void);
+#define CODEC2_RAND_SEED 1
+int codec2_rand(uint32_t *state);
 
 #endif

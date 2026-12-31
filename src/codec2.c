@@ -167,6 +167,7 @@ struct CODEC2 *codec2_create(int mode) {
   c2->fftr_inv_cfg = codec2_fftr_alloc(FFT_DEC, 1, NULL, NULL);
   c2->prev_f0_enc = 1 / P_MAX_S;
   c2->bg_est = 0.0;
+  c2->rand_state = CODEC2_RAND_SEED;
   c2->ex_phase = 0.0;
 
   for (l = 1; l <= MAX_AMP; l++) c2->prev_model_dec.A[l] = 0.0;
@@ -1658,15 +1659,17 @@ void synthesise_one_frame(struct CODEC2 *c2, short speech[], MODEL *model,
   if (CODEC2_MODE_ACTIVE(CODEC2_MODE_700C, c2->mode)) {
     /* newamp1, we've already worked out rate L phase */
     COMP *H = Aw;
-    phase_synth_zero_order(c2->n_samp, model, &c2->ex_phase, H);
+    phase_synth_zero_order(c2->n_samp, model, &c2->ex_phase, H,
+                           &c2->rand_state);
   } else {
     /* LPC based phase synthesis */
     COMP H[MAX_AMP + 1];
     sample_phase(model, H, Aw);
-    phase_synth_zero_order(c2->n_samp, model, &c2->ex_phase, H);
+    phase_synth_zero_order(c2->n_samp, model, &c2->ex_phase, H,
+                           &c2->rand_state);
   }
 
-  background_noise_declick(model, &c2->bg_est);
+  background_noise_declick(model, &c2->bg_est, &c2->rand_state);
   synthesise(c2->n_samp, c2->fftr_inv_cfg, c2->Sn_, model, c2->Pn, 1);
 
   for (i = 0; i < c2->n_samp; i++) {
