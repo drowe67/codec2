@@ -358,7 +358,7 @@ if(UNITTEST)
 
      add_test(NAME test_demo_c2demo
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR};
-                             ./demo/c2demo ../raw/hts1a.raw hts1a_out.raw;
+                             ./demo/c2demo ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw hts1a_out.raw;
                              ls -l hts1a_out.raw")
              set_tests_properties(test_demo_c2demo PROPERTIES PASS_REGULAR_EXPRESSION "48000")
 
