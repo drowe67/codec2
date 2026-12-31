@@ -2,7 +2,7 @@
 
   FILE........: phase.c
   AUTHOR......: David Rowe
-  DATE CREATED: 1/2/09
+  DATE CREATED: 2009-02-01
 
   Functions for modelling and synthesising phase.
 
@@ -83,7 +83,7 @@ void sample_phase(MODEL *model, COMP H[],
    repeated at a rate of Wo, the fundamental frequency.  A pulse train
    in the time domain is equivalent to harmonics in the frequency
    domain.  We can make an excitation pulse train using a sum of
-   sinsusoids:
+   sinusoids:
 
      for(m=1; m<=L; m++)
        ex[n] = cos(m*Wo*n)
@@ -211,7 +211,7 @@ void phase_synth_zero_order(
 
   FUNCTION....: mag_to_phase
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Algorithm for http://www.dsprelated.com/showcode/20.php ported to C.  See
   also Octave function mag_to_phase.m

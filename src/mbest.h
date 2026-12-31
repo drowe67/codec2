@@ -2,7 +2,7 @@
 
   FILE........: mbest.h
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Multistage vector quantiser search algorithm that keeps multiple
   candidates from each stage.

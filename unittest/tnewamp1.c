@@ -2,7 +2,7 @@
 
   FILE........: tnewamp1.c
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Tests for the C version of the newamp1 amplitude modelling used for
   700c.  This program outputs a file of Octave vectors that are loaded

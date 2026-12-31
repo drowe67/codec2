@@ -2,7 +2,7 @@
 
   FILE........: interldpc.h
   AUTHOR......: David Rowe
-  DATE CREATED: April 2018
+  DATE CREATED: 2018-04
 
   Helper functions for interleaved LDPC modems.
 

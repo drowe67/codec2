@@ -2,7 +2,7 @@
 
   FILE........: nlp.c
   AUTHOR......: David Rowe
-  DATE CREATED: 23/3/93
+  DATE CREATED: 1993-03-23
 
   Non Linear Pitch (NLP) estimation functions.
 
@@ -365,7 +365,7 @@ float nlp(
 
   post_process_sub_multiples()
 
-  Given the global maximma of Fw[] we search integer submultiples for
+  Given the global maxima of Fw[] we search integer submultiples for
   local maxima.  If local maxima exist and they are above an
   experimentally derived threshold (OK a magic number I pulled out of
   the air) we choose the submultiple as the F0 estimate.
@@ -437,7 +437,7 @@ float post_process_sub_multiples(COMP Fw[], int pmin, int pmax, float gmax,
 
   FUNCTION....: fdmdv_16_to_8()
   AUTHOR......: David Rowe
-  DATE CREATED: 9 May 2012
+  DATE CREATED: 2012-05-09
 
   Changes the sample rate of a signal from 16 to 8 kHz.
 

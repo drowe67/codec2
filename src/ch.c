@@ -2,7 +2,7 @@
 
   FILE........: ch.c
   AUTHOR......: David Rowe
-  DATE CREATED: May 2015
+  DATE CREATED: 2015-05
 
   Channel simulation program for testing command line versions of modems.
 

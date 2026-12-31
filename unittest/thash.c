@@ -2,7 +2,7 @@
 
   FILE........: thash.c
   AUTHOR......: David Rowe
-  DATE CREATED: July 2020
+  DATE CREATED: 2020-07
 
   Simple test program for codec2_get_hash()
 

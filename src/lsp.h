@@ -2,7 +2,7 @@
 
   FILE........: lsp.c
   AUTHOR......: David Rowe
-  DATE CREATED: 24/2/93
+  DATE CREATED: 1993-02-24
 
 
   This file contains functions for LPC to LSP conversion and LSP to

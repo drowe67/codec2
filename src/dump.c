@@ -2,7 +2,7 @@
 
   FILE........: dump.c
   AUTHOR......: David Rowe
-  DATE CREATED: 25/8/09
+  DATE CREATED: 2009-08-25
 
   Routines to dump data to text files for Octave analysis.
 

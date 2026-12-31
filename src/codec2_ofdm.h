@@ -2,7 +2,7 @@
 
   FILE........: codec2_ofdm.h
   AUTHORS.....: David Rowe & Steve Sampson
-  DATE CREATED: June 2017
+  DATE CREATED: 2017-06
 
   External user references to the modem library.
 

@@ -2,7 +2,7 @@
 
   FILE........: declick.h
   AUTHOR......: David Rowe
-  DATE CREATED: 13/09/09
+  DATE CREATED: 2009-09-13
 
   Background noise declicker header file.
 

@@ -2,7 +2,7 @@
 
   FILE........: interp.c
   AUTHOR......: David Rowe
-  DATE CREATED: 9/10/09
+  DATE CREATED: 2009-10-09
 
   Interpolation of 20ms frames to 10ms frames.
 
@@ -43,7 +43,7 @@ float sample_log_amp(MODEL *model, float w);
 
   FUNCTION....: interp()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/10
+  DATE CREATED: 2010-08-22
 
   Given two frames described by model parameters 20ms apart, determines
   the model parameters of the 10ms frame between them.  Assumes
@@ -100,7 +100,7 @@ void interpolate(
 
   FUNCTION....: sample_log_amp()
   AUTHOR......: David Rowe
-  DATE CREATED: 22/8/10
+  DATE CREATED: 2010-08-22
 
   Samples the amplitude envelope at an arbitrary frequency w.  Uses
   linear interpolation in the log domain to sample between harmonic
@@ -137,7 +137,7 @@ float sample_log_amp(MODEL *model, float w) {
 
   FUNCTION....: interp_lsp()
   AUTHOR......: David Rowe
-  DATE CREATED: 10 Nov 2010
+  DATE CREATED: 2010-11-10
 
   Given two frames described by model parameters 20ms apart, determines
   the model parameters of the 10ms frame between them.  Assumes
@@ -209,7 +209,7 @@ void interpolate_lsp(codec2_fft_cfg fft_fwd_cfg,
 
   FUNCTION....: interp_Wo()
   AUTHOR......: David Rowe
-  DATE CREATED: 22 May 2012
+  DATE CREATED: 2012-05-22
 
   Interpolates centre 10ms sample of Wo and L samples given two
   samples 20ms apart. Assumes voicing is available for centre
@@ -228,7 +228,7 @@ void interp_Wo(MODEL *interp, /* interpolated model params */
 
   FUNCTION....: interp_Wo2()
   AUTHOR......: David Rowe
-  DATE CREATED: 22 May 2012
+  DATE CREATED: 2012-05-22
 
   Weighted interpolation of two Wo samples.
 
@@ -261,7 +261,7 @@ void interp_Wo2(MODEL *interp, /* interpolated model params */
 
   FUNCTION....: interp_energy()
   AUTHOR......: David Rowe
-  DATE CREATED: 22 May 2012
+  DATE CREATED: 2012-05-22
 
   Interpolates centre 10ms sample of energy given two samples 20ms
   apart.
@@ -278,7 +278,7 @@ float interp_energy(float prev_e, float next_e) {
 
   FUNCTION....: interp_energy2()
   AUTHOR......: David Rowe
-  DATE CREATED: 22 May 2012
+  DATE CREATED: 2012-05-22
 
   Interpolates centre 10ms sample of energy given two samples 20ms
   apart.
@@ -293,7 +293,7 @@ float interp_energy2(float prev_e, float next_e, float weight) {
 
   FUNCTION....: interpolate_lsp_ver2()
   AUTHOR......: David Rowe
-  DATE CREATED: 22 May 2012
+  DATE CREATED: 2012-05-22
 
   Weighted interpolation of LSPs.
 

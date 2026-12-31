@@ -2,7 +2,7 @@
 
   FILE........: declick.c
   AUTHOR......: David Rowe
-  DATE CREATED: 13/09/09
+  DATE CREATED: 2009-09-13
 
   Background noise declicker.  Improves the quality of background noise
   passed through the codec, without sending any extra bits.

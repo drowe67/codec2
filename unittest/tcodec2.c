@@ -2,7 +2,7 @@
 
   FILE........: tcodec2.c
   AUTHOR......: David Rowe
-  DATE CREATED: December 2026
+  DATE CREATED: 2026-12
 
   End to end test of Codec 2 3200.  Contrived signals with known spectra are
   encoded and decoded with the public API (codec2_encode(), codec2_decode())

@@ -2,7 +2,7 @@
 
   FILE........: newamp1.c
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Quantisation functions for the sinusoidal coder, using "newamp1"
   algorithm that resamples variable rate L [Am} to a fixed rate K then
@@ -45,7 +45,7 @@
 
   FUNCTION....: interp_para()
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   General 2nd order parabolic interpolator.  Used splines originally,
   but this is much simpler and we don't need much accuracy.  Given two
@@ -90,7 +90,7 @@ void interp_para(float y[], float xp[], float yp[], int np, float x[], int n) {
 
   FUNCTION....: ftomel()
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Non linear sampling of frequency axis, reducing the "rate" is a
   first step before VQ
@@ -119,7 +119,7 @@ void mel_sample_freqs_kHz(float rate_K_sample_freqs_kHz[], int K,
 
   FUNCTION....: resample_const_rate_f()
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Resample Am from time-varying rate L=floor(pi/Wo) to fixed rate K.
 
@@ -159,7 +159,7 @@ void resample_const_rate_f(C2CONST *c2const, MODEL *model, float rate_K_vec[],
 
   FUNCTION....: rate_K_mbest_encode
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Two stage rate K newamp1 VQ quantiser using mbest search.
 
@@ -218,7 +218,7 @@ float rate_K_mbest_encode(int *indexes, float *x, float *xq, int ndim,
 
   FUNCTION....: post_filter
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Post Filter, has a big impact on speech quality after VQ.  When used
   on a mean removed rate K vector, it raises formants, and suppresses
@@ -264,7 +264,7 @@ void post_filter_newamp1(float vec[], float sample_freq_kHz[], int K,
 
   FUNCTION....: interp_Wo_v
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Decoder side interpolation of Wo and voicing, to go from 25 Hz
   sample rate used over channel to 100Hz internal sample rate of Codec 2.
@@ -311,7 +311,7 @@ void interp_Wo_v(float Wo_[], int L_[], int voicing_[], float Wo1, float Wo2,
 
   FUNCTION....: resample_rate_L
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Decoder side conversion of rate K vector back to rate L.
 
@@ -353,7 +353,7 @@ void resample_rate_L(C2CONST *c2const, MODEL *model, float rate_K_vec[],
 
   FUNCTION....: determine_phase
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   Given a magnitude spectrum determine a phase spectrum, used for
   phase synthesis with newamp1.
@@ -393,7 +393,7 @@ void determine_phase(C2CONST *c2const, COMP H[], MODEL *model, int Nfft,
 
   FUNCTION....: determine_autoc
   AUTHOR......: David Rowe
-  DATE CREATED: April 2020
+  DATE CREATED: 2020-04
 
   Determine autocorrelation coefficients from model params, for machine
   learning experiments.
@@ -457,9 +457,9 @@ void newamp1_eq(float rate_K_vec_no_mean[], float eq[], int K, int eq_en) {
 
   FUNCTION....: newamp1_model_to_indexes
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
-  newamp1 encoder for amplitdues {Am}.  Given the rate L model
+  newamp1 encoder for amplitudes {Am}.  Given the rate L model
   parameters, outputs VQ and energy quantiser indexes.
 
 \*---------------------------------------------------------------------------*/
@@ -516,7 +516,7 @@ void newamp1_model_to_indexes(C2CONST *c2const, int indexes[], MODEL *model,
 
   FUNCTION....: newamp1_interpolate
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
 \*---------------------------------------------------------------------------*/
 
@@ -540,7 +540,7 @@ void newamp1_interpolate(float interpolated_surface_[], float left_vec[],
 
   FUNCTION....: newamp1_indexes_to_rate_K_vec
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   newamp1 decoder for amplitudes {Am}.  Given the rate K VQ and energy
   indexes, outputs rate K vector.
@@ -585,7 +585,7 @@ void newamp1_indexes_to_rate_K_vec(float rate_K_vec_[],
 
   FUNCTION....: newamp1_indexes_to_model
   AUTHOR......: David Rowe
-  DATE CREATED: Jan 2017
+  DATE CREATED: 2017-01
 
   newamp1 decoder.
 

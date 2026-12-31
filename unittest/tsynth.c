@@ -2,7 +2,7 @@
 
   FILE........: tsynth.c
   AUTHOR......: David Rowe
-  DATE CREATED: December 2026
+  DATE CREATED: 2026-12
 
   Sinusoidal synthesiser test.  Contrived models (harmonics with constant
   amplitudes, phases advanced by l*Wo*N each frame as the decoder does)

@@ -2,7 +2,7 @@
 
   FILE........: ofdm_demod.c
   AUTHOR......: David Rowe
-  DATE CREATED: Mar 2018
+  DATE CREATED: 2018-03
 
   Demodulates an input file of raw file (8kHz, 16 bit shorts) OFDM modem
   samples.  Runs in uncoded or LDPC coded modes.
@@ -596,7 +596,7 @@ int main(int argc, char *argv[]) {
     if (verbose >= 2) {
       if (ofdm->last_sync_state != search) {
         if ((ofdm->modem_frame == 0) && (ofdm->last_sync_state != trial)) {
-          /* weve just received a complete packet, so print all stats */
+          /* we've just received a complete packet, so print all stats */
           fprintf(stderr,
                   "euw: %2d %1d mf: %2d f: %5.1f pbw: %d eraw: %3d ecdd: %3d "
                   "iter: %3d pcc: %3d snr: %5.2f\n",
@@ -604,7 +604,7 @@ int main(int argc, char *argv[]) {
                   ofdm->foff_est_hz, ofdm->phase_est_bandwidth, Nerrs_raw,
                   Nerrs_coded, iter, parityCheckCount, SNR3kdB);
         } else {
-          /* weve just received a modem frame, abbreviated stats */
+          /* we've just received a modem frame, abbreviated stats */
           fprintf(stderr, "euw: %2d %1d mf: %2d f: %5.1f pbw: %d\n",
                   ofdm->uw_errors, ofdm->sync_counter, ofdm->modem_frame,
                   ofdm->foff_est_hz, ofdm->phase_est_bandwidth);

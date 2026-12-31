@@ -2,7 +2,7 @@
 
   FILE........: freedv_api_internal.h
   AUTHOR......: David Rowe
-  DATE CREATED: August 2014
+  DATE CREATED: 2014-08
 
   This declares the structure freedv.  A pointer to this structure is
   returned by the FreeDV API freedv_open() function.  The pointer is used

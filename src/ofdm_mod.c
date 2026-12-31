@@ -2,7 +2,7 @@
 
   FILE........: ofdm_mod.c
   AUTHOR......: David Rowe
-  DATE CREATED: March 2018
+  DATE CREATED: 2018-03
 
   Given an input file of bits (note one bit per char format), outputs
   a raw file (8kHz, 16 bit shorts) of OFDM modem samples ready to send

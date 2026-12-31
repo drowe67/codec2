@@ -2,7 +2,7 @@
 
   FILE........: tquant.c
   AUTHOR......: David Rowe
-  DATE CREATED: December 2026
+  DATE CREATED: 2026-12
 
   Quantiser round trip tests.  Each quantiser is checked by decoding
   indexes to values, encoding those values, and comparing the indexes:

@@ -2,7 +2,7 @@
 
   FILE........: freedv_data_raw_rx.c
   AUTHOR......: David Rowe
-  DATE CREATED: May 2020
+  DATE CREATED: 2020-05
 
   Demonstrates receiving frames of raw data bytes (instead of
   compressed speech) using the FreeDV API.
@@ -228,7 +228,7 @@ int main(int argc, char *argv[]) {
     nin = freedv_nin(freedv);
 
     if (nbytes) {
-      // dont output CRC
+      // don't output CRC
       fwrite(bytes_out, sizeof(uint8_t), nbytes - 2, fout);
 
       // log some stats

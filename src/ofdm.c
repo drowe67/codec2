@@ -2,7 +2,7 @@
 
   FILE........: ofdm.c
   AUTHORS.....: David Rowe & Steve Sampson
-  DATE CREATED: June 2017
+  DATE CREATED: 2017-06
 
   A Library of functions that implement a PSK OFDM modem, C port of
   the Octave functions in ofdm_lib.m
@@ -2174,7 +2174,7 @@ void ofdm_sync_state_machine(struct OFDM *ofdm, uint8_t *rx_uw) {
 
   FUNCTIONS...: ofdm_set_sync
   AUTHOR......: David Rowe
-  DATE CREATED: May 2018
+  DATE CREATED: 2018-05
 
   External control of sync state machine.
   Ensure this is called in the same thread as ofdm_sync_state_machine().
@@ -2218,7 +2218,7 @@ void ofdm_set_sync(struct OFDM *ofdm, int sync_cmd) {
 
   FUNCTION....: ofdm_get_demod_stats()
   AUTHOR......: David Rowe
-  DATE CREATED: May 2018
+  DATE CREATED: 2018-05
 
   Fills stats structure with a bunch of demod information. Call once per
   packet.

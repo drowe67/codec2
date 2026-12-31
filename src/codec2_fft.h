@@ -86,7 +86,7 @@ static inline void codec2_fft(codec2_fft_cfg cfg, codec2_fft_cpx* in,
   // however, since main goal is to reduce the memory usage
   // we should convert to an in place interface
   // on PC like platforms the overhead of using the "inplace" kiss_fft calls
-  // is neglectable compared to the gain in memory usage on STM32 platforms
+  // is negligible compared to the gain in memory usage on STM32 platforms
   if (cfg->inverse) {
     arm_scale_f32((float*)out, cfg->instance->fftLen, (float*)out,
                   cfg->instance->fftLen * 2);

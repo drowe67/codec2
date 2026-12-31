@@ -2,7 +2,7 @@
 
   FILE........: defines.h
   AUTHOR......: David Rowe
-  DATE CREATED: 23/4/93
+  DATE CREATED: 1993-04-23
 
   Defines and structures used throughout the codec.
 
@@ -86,7 +86,7 @@ typedef struct {
 typedef struct {
   float Wo;               /* fundamental frequency estimate in radians  */
   int L;                  /* number of harmonics                        */
-  float A[MAX_AMP + 1];   /* amplitiude of each harmonic                */
+  float A[MAX_AMP + 1];   /* amplitude of each harmonic                */
   float phi[MAX_AMP + 1]; /* phase of each harmonic                     */
   int voiced;             /* non-zero if this frame is voiced           */
 } MODEL;

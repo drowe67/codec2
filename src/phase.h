@@ -2,7 +2,7 @@
 
   FILE........: phase.h
   AUTHOR......: David Rowe
-  DATE CREATED: 1/2/09
+  DATE CREATED: 2009-02-01
 
   Functions for modelling phase.
 

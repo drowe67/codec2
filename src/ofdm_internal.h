@@ -2,7 +2,7 @@
 
   FILE........: ofdm_internal.h
   AUTHORS.....: David Rowe & Steve Sampson
-  DATE CREATED: June 2017
+  DATE CREATED: 2017-06
 
   OFDM Internal definitions.
 
@@ -157,7 +157,7 @@ struct OFDM {
   char *data_mode;     /* "", "streaming", "burst"  */
   int packetsperburst; /* for OFDM data modes, how many packets before we reset
                           state machine */
-  int amp_est_mode;    /* amplitude estimtor algorithm */
+  int amp_est_mode;    /* amplitude estimator algorithm */
   int tx_bpf_proto_n;  /* number of taps in low pass prototype */
   float amp_scale;
   float clip_gain1;

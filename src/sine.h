@@ -2,7 +2,7 @@
 
   FILE........: sine.h
   AUTHOR......: David Rowe
-  DATE CREATED: 1/11/94
+  DATE CREATED: 1994-11-01
 
   Header file for sinusoidal analysis and synthesis functions.
 
