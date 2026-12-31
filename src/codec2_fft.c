@@ -11,54 +11,6 @@
 
 #ifdef USE_KISS_FFT
 #include "_kiss_fft_guts.h"
-
-#else
-#if 0
-// caching constants in RAM did not seem to have an effect on performance
-// TODO: Decide what to with this code
-#define FFT_INIT_CACHE_SIZE 4
-const arm_cfft_instance_f32* fft_init_cache[FFT_INIT_CACHE_SIZE];
-
-static const arm_cfft_instance_f32* arm_fft_instance2ram(const arm_cfft_instance_f32* in)
-{
-
-    arm_cfft_instance_f32* out = malloc(sizeof(arm_cfft_instance_f32));
-
-    if (out) {
-        memcpy(out,in,sizeof(arm_cfft_instance_f32));
-        out->pBitRevTable = malloc(out->bitRevLength * sizeof(uint16_t));
-        out->pTwiddle = malloc(out->fftLen * sizeof(float32_t));
-        memcpy((void*)out->pBitRevTable,in->pBitRevTable,out->bitRevLength * sizeof(uint16_t));
-        memcpy((void*)out->pTwiddle,in->pTwiddle,out->fftLen * sizeof(float32_t));
-    }
-    return out;
-}
-
-
-static const arm_cfft_instance_f32* arm_fft_cache_get(const arm_cfft_instance_f32* romfft)
-{
-    const arm_cfft_instance_f32* retval = NULL;
-    static int used = 0;
-    for (int i = 0; fft_init_cache[i] != NULL && i < used; i++)
-    {
-        if (romfft->fftLen == fft_init_cache[i]->fftLen)
-        {
-            retval = fft_init_cache[i];
-            break;
-        }
-    }
-    if (retval == NULL && used < FFT_INIT_CACHE_SIZE)
-    {
-         retval = arm_fft_instance2ram(romfft);
-         fft_init_cache[used++] = retval;
-    }
-    if (retval == NULL)
-    {
-        retval = romfft;
-    }
-    return retval;
-}
-#endif
 #endif
 
 void codec2_fft_free(codec2_fft_cfg cfg) {

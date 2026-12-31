@@ -109,8 +109,7 @@ int main(int argc, char *argv[]) {
       out_hdr.mode = mode;
       out_hdr.version_major = CODEC2_VERSION_MAJOR;
       out_hdr.version_minor = CODEC2_VERSION_MINOR;
-      // TODO: Handle flags (this block needs to be moved down)
-      out_hdr.flags = 0;
+      out_hdr.flags = 0; /* no flags are defined */
       fwrite(&out_hdr, sizeof(out_hdr), 1, fout);
     };
   };

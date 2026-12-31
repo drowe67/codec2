@@ -302,11 +302,8 @@ int check_lsp_order(float lsp[], int order) {
    between the synthesis stage and updating these coeffs.  A smaller
    FFT size might also be acceptable to save CPU.
 
-   TODO:
-   [ ] sync var names between Octave and C version
-   [ ] doc gain normalisation
-   [ ] I think the first FFT is not rqd as we do the same
-       thing in aks_to_M2().
+   The algorithm, including the gain normalisation, is described in the
+   Codec 2 algorithm description (doc/codec2.pdf).
 
 \*---------------------------------------------------------------------------*/
 
@@ -500,11 +497,8 @@ void aks_to_M2(codec2_fftr_cfg fftr_fwd_cfg, float ak[], /* LPC's */
     am = (int)((m - 0.5) * model->Wo / r + 0.5);
     bm = (int)((m + 0.5) * model->Wo / r + 0.5);
 
-    // FIXME: With arm_rfft_fast_f32 we have to use this
-    // otherwise sometimes a to high bm is calculated
-    // which causes trouble later in the calculation
-    // chain
-    // it seems for some reason model->Wo is calculated somewhat too high
+    /* L = floor(PI/Wo), so the upper band edge of the highest harmonic
+       can be above PI; keep bm inside Pw[] */
     if (bm > FFT_ENC / 2) {
       bm = FFT_ENC / 2;
     }

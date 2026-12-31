@@ -308,8 +308,6 @@ float nlp(
   dump_dec(Fw);
 #endif
 
-  // FIXME: check if this can be converted to a real fft
-  // since all imag inputs are 0
   codec2_fft_inplace(nlp->fft_cfg, Fw);
   PROFILE_SAMPLE_AND_LOG(fft, window, "      fft");
 
@@ -321,8 +319,6 @@ float nlp(
   dump_sq(m, nlp->sq);
   dump_Fw(Fw);
 #endif
-
-  /* todo: express everything in f0, as pitch in samples is dep on Fs */
 
   int pmin = floor(SAMPLE_RATE * P_MIN_S);
   int pmax = floor(SAMPLE_RATE * P_MAX_S);

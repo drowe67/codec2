@@ -225,10 +225,6 @@ float hpf(float x, float states[]) {
 
 \*---------------------------------------------------------------------------*/
 
-// TODO: we can either go for a faster FFT using fftr and some stack usage
-// or we can reduce stack usage to almost zero on STM32 by switching to
-// fft_inplace
-#if 1
 void dft_speech(C2CONST *c2const, codec2_fft_cfg fft_fwd_cfg, COMP Sw[],
                 float Sn[], float w[]) {
   int i;
@@ -256,32 +252,6 @@ void dft_speech(C2CONST *c2const, codec2_fft_cfg fft_fwd_cfg, COMP Sw[],
 
   codec2_fft_inplace(fft_fwd_cfg, Sw);
 }
-#else
-void dft_speech(codec2_fftr_cfg fftr_fwd_cfg, COMP Sw[], float Sn[],
-                float w[]) {
-  int i;
-  float sw[FFT_ENC];
-
-  for (i = 0; i < FFT_ENC; i++) {
-    sw[i] = 0.0;
-  }
-
-  /* Centre analysis window on time axis, we need to arrange input
-     to FFT this way to make FFT phases correct */
-
-  /* move 2nd half to start of FFT input vector */
-
-  for (i = 0; i < nw / 2; i++) sw[i] = Sn[i + m_pitch / 2] * w[i + m_pitch / 2];
-
-  /* move 1st half to end of FFT input vector */
-
-  for (i = 0; i < nw / 2; i++)
-    sw[FFT_ENC - nw / 2 + i] =
-        Sn[i + m_pitch / 2 - nw / 2] * w[i + m_pitch / 2 - nw / 2];
-
-  codec2_fftr(fftr_fwd_cfg, sw, Sw);
-}
-#endif
 
 /*---------------------------------------------------------------------------*\
 
