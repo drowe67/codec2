@@ -204,7 +204,11 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(long_options[option_index].name, "loadcb") == 0) {
           /* load VQ stage (700C only) */
           // fprintf(stderr, "%s\n", optarg+1);
-          codec2_load_codebook(codec2, atoi(optarg) - 1, argv[optind]);
+          if (optind >= argc) {
+            fprintf(stderr, "Error: --loadcb requires stage and filename\n");
+            exit(1);
+          }
+          codec2_load_codebook(codec2, atoi(optarg) - 1, argv[optind++]);
         } else if (strcmp(long_options[option_index].name, "loadratek") == 0) {
           /* load rate K vectors (by passing quantisation) for 700C VQ tests */
           fprintf(stderr, "%s\n", optarg);

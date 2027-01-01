@@ -1882,21 +1882,32 @@ void codec2_load_codebook(struct CODEC2 *codec2_state, int num,
                           char *filename) {
   FILE *f;
 
+  if (num < 0 || num >= 2 || filename == NULL) {
+    fprintf(stderr, "error: invalid codebook index %d or filename\n", num);
+    exit(1);
+  }
   if ((f = fopen(filename, "rb")) == NULL) {
     fprintf(stderr, "error opening codebook file: %s\n", filename);
     exit(1);
   }
   // fprintf(stderr, "reading newamp1vq_cb[%d] k=%d m=%d\n", num,
   // newamp1vq_cb[num].k, newamp1vq_cb[num].m);
-  float tmp[newamp1vq_cb[num].k * newamp1vq_cb[num].m];
-  int nread =
-      fread(tmp, sizeof(float), newamp1vq_cb[num].k * newamp1vq_cb[num].m, f);
+  size_t count = (size_t)newamp1vq_cb[num].k * (size_t)newamp1vq_cb[num].m;
+  float *tmp = (float *)malloc(count * sizeof(float));
+  if (tmp == NULL) {
+    fprintf(stderr, "error allocating codebook buffer\n");
+    fclose(f);
+    exit(1);
+  }
+  if (fread(tmp, sizeof(float), count, f) != count) {
+    fprintf(stderr, "error reading codebook file: %s\n", filename);
+    free(tmp);
+    fclose(f);
+    exit(1);
+  }
   float *p = (float *)newamp1vq_cb[num].cb;
-  for (int i = 0; i < newamp1vq_cb[num].k * newamp1vq_cb[num].m; i++)
-    p[i] = tmp[i];
-  // fprintf(stderr, "nread = %d %f %f\n", nread, newamp1vq_cb[num].cb[0],
-  // newamp1vq_cb[num].cb[1]);
-  assert(nread == newamp1vq_cb[num].k * newamp1vq_cb[num].m);
+  for (size_t i = 0; i < count; i++) p[i] = tmp[i];
+  free(tmp);
   fclose(f);
 }
 #endif
