@@ -102,8 +102,8 @@ void freedv_comptx_ofdm(struct freedv *f, COMP mod_out[]) {
   int i;
 
   /* data modes don't use the txt bits, send zeros if a config has any */
-  uint8_t txt_bits[f->ofdm_ntxtbits];
-  memset(txt_bits, 0, sizeof(txt_bits));
+  uint8_t txt_bits[f->ofdm_ntxtbits > 0 ? f->ofdm_ntxtbits : 1];
+  if (f->ofdm_ntxtbits > 0) memset(txt_bits, 0, f->ofdm_ntxtbits);
 
   /* optionally replace payload bits with test frames known to rx */
   if (f->test_frames) {
@@ -145,7 +145,7 @@ int freedv_comp_short_rx_ofdm(struct freedv *f, void *demod_in_8kHz,
   float *rx_amps = f->rx_amps;
 
   int rx_bits[Nbitsperframe];
-  short txt_bits[f->ofdm_ntxtbits];
+  short txt_bits[f->ofdm_ntxtbits > 0 ? f->ofdm_ntxtbits : 1];
   COMP payload_syms[Npayloadsymsperpacket];
   float payload_amps[Npayloadsymsperpacket];
 
