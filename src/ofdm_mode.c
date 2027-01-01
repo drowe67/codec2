@@ -9,6 +9,7 @@
 \*---------------------------------------------------------------------------*/
 
 #include <assert.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "codec2_ofdm.h"
@@ -18,8 +19,7 @@ void ofdm_init_mode(char mode[], struct OFDM_CONFIG *config) {
   assert(mode != NULL);
   assert(config != NULL);
 
-  assert(strlen(mode) < 16);
-  strcpy(config->mode, mode);
+  snprintf(config->mode, sizeof(config->mode), "%s", mode);
 
   /* Fill in default values - 700D */
 

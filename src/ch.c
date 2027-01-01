@@ -244,7 +244,7 @@ int main(int argc, char *argv[]) {
     char fname[256];
 
     if (fading_en == 1) {
-      sprintf(fname, "%s/%s", fading_dir, MPG_FADING_FILE_NAME);
+      snprintf(fname, sizeof(fname), "%s/%s", fading_dir, MPG_FADING_FILE_NAME);
       ffading = fopen(fname, "rb");
       if (ffading == NULL) {
       cant_load_fading_file:
@@ -275,14 +275,14 @@ int main(int argc, char *argv[]) {
     }
 
     if (fading_en == 2) {
-      sprintf(fname, "%s/%s", fading_dir, MPP_FADING_FILE_NAME);
+      snprintf(fname, sizeof(fname), "%s/%s", fading_dir, MPP_FADING_FILE_NAME);
       ffading = fopen(fname, "rb");
       if (ffading == NULL) goto cant_load_fading_file;
       nhfdelay = floor(MPP_DELAY_MS * Fs / 1000);
     }
 
     if (fading_en == 3) {
-      sprintf(fname, "%s/%s", fading_dir, MPD_FADING_FILE_NAME);
+      snprintf(fname, sizeof(fname), "%s/%s", fading_dir, MPD_FADING_FILE_NAME);
       ffading = fopen(fname, "rb");
       if (ffading == NULL) goto cant_load_fading_file;
       nhfdelay = floor(MPD_DELAY_MS * Fs / 1000);

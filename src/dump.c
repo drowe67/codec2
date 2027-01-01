@@ -71,7 +71,7 @@ static char prefix[MAX_STR];
 
 void dump_on(char p[]) {
   dumpon = 1;
-  strcpy(prefix, p);
+  snprintf(prefix, sizeof(prefix), "%s", p);
 }
 
 void dump_off() {

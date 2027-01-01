@@ -189,7 +189,7 @@ int main(int argc, char *argv[]) {
         Nsec = atoi(options.optarg);
         break;
       case 'g':
-        strcpy(mode, options.optarg);
+        snprintf(mode, sizeof(mode), "%s", options.optarg);
         ofdm_init_mode(mode, ofdm_config);
         break;
       case 'n':

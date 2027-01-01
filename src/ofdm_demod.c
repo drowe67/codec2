@@ -243,7 +243,7 @@ int main(int argc, char *argv[]) {
         phase_est_bandwidth_mode = atoi(options.optarg);
         break;
       case 'r':
-        strcpy(mode, options.optarg);
+        snprintf(mode, sizeof(mode), "%s", options.optarg);
         ofdm_init_mode(mode, ofdm_config);
         break;
       case 'v':
