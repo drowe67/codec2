@@ -434,8 +434,9 @@ int main(int argc, char *argv[]) {
     fseek(fin, offset, SEEK_SET);
   }
 
-  while ((fread(rx_scaled, sizeof(short), nin_frame, fin) == nin_frame) &&
-         !finish) {
+  while (!finish && nin_frame >= 0 && nin_frame <= Nmaxsamperframe &&
+         (fread(rx_scaled, sizeof(short), nin_frame, fin) ==
+          (size_t)nin_frame)) {
     if (verbose >= 2)
       fprintf(stderr, "%3d nin: %4d st: %-6s ", f, nin_frame,
               statemode[ofdm->sync_state]);

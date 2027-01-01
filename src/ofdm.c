@@ -1322,6 +1322,10 @@ static int ofdm_sync_search_burst(struct OFDM *ofdm) {
   } else
     ofdm->nin = ofdm->samplesperframe;
 
+  if (ofdm->nin < 0) ofdm->nin = 0;
+  if (ofdm->nin > ofdm->max_samplesperframe)
+    ofdm->nin = ofdm->max_samplesperframe;
+
   ofdm->ct_est = ct_est;
   ofdm->foff_est_hz = foff_est;
   ofdm->timing_mx = timing_mx;
