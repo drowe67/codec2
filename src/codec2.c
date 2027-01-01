@@ -136,17 +136,20 @@ struct CODEC2 *codec2_create(int mode) {
 
   c2->Pn = (float *)MALLOC(2 * n_samp * sizeof(float));
   if (c2->Pn == NULL) {
+    FREE(c2);
     return NULL;
   }
   c2->Sn_ = (float *)MALLOC(2 * n_samp * sizeof(float));
   if (c2->Sn_ == NULL) {
     FREE(c2->Pn);
+    FREE(c2);
     return NULL;
   }
   c2->w = (float *)MALLOC(m_pitch * sizeof(float));
   if (c2->w == NULL) {
     FREE(c2->Pn);
     FREE(c2->Sn_);
+    FREE(c2);
     return NULL;
   }
   c2->Sn = (float *)MALLOC(m_pitch * sizeof(float));
@@ -154,6 +157,7 @@ struct CODEC2 *codec2_create(int mode) {
     FREE(c2->Pn);
     FREE(c2->Sn_);
     FREE(c2->w);
+    FREE(c2);
     return NULL;
   }
 
@@ -181,6 +185,14 @@ struct CODEC2 *codec2_create(int mode) {
 
   c2->nlp = nlp_create(&c2->c2const);
   if (c2->nlp == NULL) {
+    codec2_fft_free(c2->fft_fwd_cfg);
+    codec2_fftr_free(c2->fftr_fwd_cfg);
+    codec2_fftr_free(c2->fftr_inv_cfg);
+    FREE(c2->Pn);
+    FREE(c2->Sn_);
+    FREE(c2->w);
+    FREE(c2->Sn);
+    FREE(c2);
     return NULL;
   }
 
@@ -283,6 +295,7 @@ struct CODEC2 *codec2_create(int mode) {
 void codec2_destroy(struct CODEC2 *c2) {
   assert(c2 != NULL);
   FREE(c2->bpf_buf);
+  FREE(c2->user_rate_K_vec_no_mean_);
   nlp_destroy(c2->nlp);
   codec2_fft_free(c2->fft_fwd_cfg);
   codec2_fftr_free(c2->fftr_fwd_cfg);
@@ -1920,8 +1933,10 @@ float codec2_get_var(struct CODEC2 *codec2_state) {
 }
 
 float *codec2_enable_user_ratek(struct CODEC2 *codec2_state, int *K) {
-  codec2_state->user_rate_K_vec_no_mean_ =
-      (float *)malloc(sizeof(float) * NEWAMP1_K);
+  if (codec2_state->user_rate_K_vec_no_mean_ == NULL) {
+    codec2_state->user_rate_K_vec_no_mean_ =
+        (float *)MALLOC(sizeof(float) * NEWAMP1_K);
+  }
   *K = NEWAMP1_K;
   return codec2_state->user_rate_K_vec_no_mean_;
 }
