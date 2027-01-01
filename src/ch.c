@@ -288,6 +288,11 @@ int main(int argc, char *argv[]) {
       nhfdelay = floor(MPD_DELAY_MS * Fs / 1000);
     }
 
+    /* optionally override delay from command line */
+    if (user_multipath_delay >= 0.0)
+      nhfdelay = floor(user_multipath_delay * Fs / 1000);
+    if (nhfdelay < 0) nhfdelay = 0;
+
     ch_fdm_delay = (COMP *)MALLOC((nhfdelay + COHPSK_NOM_SAMPLES_PER_FRAME) *
                                   sizeof(COMP));
     assert(ch_fdm_delay != NULL);
@@ -295,10 +300,6 @@ int main(int argc, char *argv[]) {
       ch_fdm_delay[i].real = 0.0;
       ch_fdm_delay[i].imag = 0.0;
     }
-
-    /* optionally override delay from command line */
-    if (user_multipath_delay >= 0.0)
-      nhfdelay = floor(user_multipath_delay * Fs / 1000);
 
     /* first values in file are HF gains */
 
