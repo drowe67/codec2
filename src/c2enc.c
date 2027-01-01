@@ -139,11 +139,23 @@ int main(int argc, char *argv[]) {
     }
     if (strcmp(argv[i], "--mlfeat") == 0) {
       /* dump machine learning features (700C only) */
+      if (i + 2 >= argc) {
+        fprintf(stderr, "Error: --mlfeat requires f32File and modelFile\n");
+        exit(1);
+      }
       codec2_open_mlfeat(codec2, argv[i + 1], argv[i + 2]);
+      i += 2;
+      continue;
     }
     if (strcmp(argv[i], "--loadcb") == 0) {
       /* load VQ stage (700C only) */
+      if (i + 2 >= argc) {
+        fprintf(stderr, "Error: --loadcb requires stage and filename\n");
+        exit(1);
+      }
       codec2_load_codebook(codec2, atoi(argv[i + 1]) - 1, argv[i + 2]);
+      i += 2;
+      continue;
     }
     if (strcmp(argv[i], "--var") == 0) {
       report_var = 1;

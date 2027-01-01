@@ -136,17 +136,20 @@ struct CODEC2 *codec2_create(int mode) {
 
   c2->Pn = (float *)MALLOC(2 * n_samp * sizeof(float));
   if (c2->Pn == NULL) {
+    FREE(c2);
     return NULL;
   }
   c2->Sn_ = (float *)MALLOC(2 * n_samp * sizeof(float));
   if (c2->Sn_ == NULL) {
     FREE(c2->Pn);
+    FREE(c2);
     return NULL;
   }
   c2->w = (float *)MALLOC(m_pitch * sizeof(float));
   if (c2->w == NULL) {
     FREE(c2->Pn);
     FREE(c2->Sn_);
+    FREE(c2);
     return NULL;
   }
   c2->Sn = (float *)MALLOC(m_pitch * sizeof(float));
@@ -154,6 +157,7 @@ struct CODEC2 *codec2_create(int mode) {
     FREE(c2->Pn);
     FREE(c2->Sn_);
     FREE(c2->w);
+    FREE(c2);
     return NULL;
   }
 
@@ -182,6 +186,14 @@ struct CODEC2 *codec2_create(int mode) {
 
   c2->nlp = nlp_create(&c2->c2const);
   if (c2->nlp == NULL) {
+    codec2_fft_free(c2->fft_fwd_cfg);
+    codec2_fftr_free(c2->fftr_fwd_cfg);
+    codec2_fftr_free(c2->fftr_inv_cfg);
+    FREE(c2->Pn);
+    FREE(c2->Sn_);
+    FREE(c2->w);
+    FREE(c2->Sn);
+    FREE(c2);
     return NULL;
   }
 
@@ -284,6 +296,7 @@ struct CODEC2 *codec2_create(int mode) {
 void codec2_destroy(struct CODEC2 *c2) {
   assert(c2 != NULL);
   FREE(c2->bpf_buf);
+  FREE(c2->user_rate_K_vec_no_mean_);
   nlp_destroy(c2->nlp);
   codec2_fft_free(c2->fft_fwd_cfg);
   codec2_fftr_free(c2->fftr_fwd_cfg);
@@ -1885,21 +1898,32 @@ void codec2_load_codebook(struct CODEC2 *codec2_state, int num,
                           char *filename) {
   FILE *f;
 
+  if (num < 0 || num >= 2 || filename == NULL) {
+    fprintf(stderr, "error: invalid codebook index %d or filename\n", num);
+    exit(1);
+  }
   if ((f = fopen(filename, "rb")) == NULL) {
     fprintf(stderr, "error opening codebook file: %s\n", filename);
     exit(1);
   }
   // fprintf(stderr, "reading newamp1vq_cb[%d] k=%d m=%d\n", num,
   // newamp1vq_cb[num].k, newamp1vq_cb[num].m);
-  float tmp[newamp1vq_cb[num].k * newamp1vq_cb[num].m];
-  int nread =
-      fread(tmp, sizeof(float), newamp1vq_cb[num].k * newamp1vq_cb[num].m, f);
+  size_t count = (size_t)newamp1vq_cb[num].k * (size_t)newamp1vq_cb[num].m;
+  float *tmp = (float *)malloc(count * sizeof(float));
+  if (tmp == NULL) {
+    fprintf(stderr, "error allocating codebook buffer\n");
+    fclose(f);
+    exit(1);
+  }
+  if (fread(tmp, sizeof(float), count, f) != count) {
+    fprintf(stderr, "error reading codebook file: %s\n", filename);
+    free(tmp);
+    fclose(f);
+    exit(1);
+  }
   float *p = (float *)newamp1vq_cb[num].cb;
-  for (int i = 0; i < newamp1vq_cb[num].k * newamp1vq_cb[num].m; i++)
-    p[i] = tmp[i];
-  // fprintf(stderr, "nread = %d %f %f\n", nread, newamp1vq_cb[num].cb[0],
-  // newamp1vq_cb[num].cb[1]);
-  assert(nread == newamp1vq_cb[num].k * newamp1vq_cb[num].m);
+  for (size_t i = 0; i < count; i++) p[i] = tmp[i];
+  free(tmp);
   fclose(f);
 }
 #endif
@@ -1912,8 +1936,10 @@ float codec2_get_var(struct CODEC2 *codec2_state) {
 }
 
 float *codec2_enable_user_ratek(struct CODEC2 *codec2_state, int *K) {
-  codec2_state->user_rate_K_vec_no_mean_ =
-      (float *)malloc(sizeof(float) * NEWAMP1_K);
+  if (codec2_state->user_rate_K_vec_no_mean_ == NULL) {
+    codec2_state->user_rate_K_vec_no_mean_ =
+        (float *)MALLOC(sizeof(float) * NEWAMP1_K);
+  }
   *K = NEWAMP1_K;
   return codec2_state->user_rate_K_vec_no_mean_;
 }

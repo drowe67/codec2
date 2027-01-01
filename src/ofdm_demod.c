@@ -243,7 +243,7 @@ int main(int argc, char *argv[]) {
         phase_est_bandwidth_mode = atoi(options.optarg);
         break;
       case 'r':
-        strcpy(mode, options.optarg);
+        snprintf(mode, sizeof(mode), "%s", options.optarg);
         ofdm_init_mode(mode, ofdm_config);
         break;
       case 'v':
@@ -385,9 +385,9 @@ int main(int argc, char *argv[]) {
 
   short rx_scaled[Nmaxsamperframe];
   int rx_bits[Nbitsperframe];
-  uint8_t rx_bits_char[Nbitsperframe];
+  uint8_t rx_bits_char[Npayloadbitsperpacket > 0 ? Npayloadbitsperpacket : 1];
   uint8_t rx_uw[ofdm_nuwbits];
-  short txt_bits[ofdm_ntxtbits];
+  short txt_bits[ofdm_ntxtbits > 0 ? ofdm_ntxtbits : 1];
 
   /* error counting */
   int Terrs, Tbits, Terrs2, Tbits2, Terrs_coded, Tbits_coded, frame_count,
@@ -434,8 +434,9 @@ int main(int argc, char *argv[]) {
     fseek(fin, offset, SEEK_SET);
   }
 
-  while ((fread(rx_scaled, sizeof(short), nin_frame, fin) == nin_frame) &&
-         !finish) {
+  while (!finish && nin_frame >= 0 && nin_frame <= Nmaxsamperframe &&
+         (fread(rx_scaled, sizeof(short), nin_frame, fin) ==
+          (size_t)nin_frame)) {
     if (verbose >= 2)
       fprintf(stderr, "%3d nin: %4d st: %-6s ", f, nin_frame,
               statemode[ofdm->sync_state]);
@@ -543,8 +544,8 @@ int main(int argc, char *argv[]) {
            */
 
           uint8_t payload_bits[Npayloadbitsperpacket];
-          uint8_t txt_bits[ofdm_ntxtbits];
-          memset(txt_bits, 0, ofdm_ntxtbits);
+          uint8_t txt_bits[ofdm_ntxtbits > 0 ? ofdm_ntxtbits : 1];
+          if (ofdm_ntxtbits > 0) memset(txt_bits, 0, ofdm_ntxtbits);
           uint8_t tx_bits[Nbitsperpacket];
           ofdm_generate_payload_data_bits(payload_bits, Npayloadbitsperpacket);
           ofdm_assemble_qpsk_modem_packet(ofdm, tx_bits, payload_bits,
@@ -665,8 +666,9 @@ int main(int argc, char *argv[]) {
       /* big nasty timing error */
       float secs = (float)f * ofdm_get_samples_per_frame(ofdm) / FS;
       if (secs >= skip_secs) {
-        assert(fread(rx_scaled, sizeof(short), nin_frame / 2, fin) ==
-               nin_frame / 2);
+        if (fread(rx_scaled, sizeof(short), nin_frame / 2, fin) !=
+            (size_t)(nin_frame / 2))
+          finish = 1;
         fprintf(stderr, "  Skip!  Just introduced a nasty big timing slip\n");
         skip_secs = 0.0; /* make sure we just introduce one error */
       }

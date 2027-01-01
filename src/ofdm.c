@@ -173,7 +173,12 @@ struct OFDM *ofdm_create(const struct OFDM_CONFIG *config) {
   } else {
     /* Use the users values */
 
-    strcpy(ofdm->mode, config->mode);
+    if (config->nuwbits < 0 || config->nuwbits > MAX_UW_BITS) {
+      FREE(ofdm);
+      return NULL;
+    }
+
+    snprintf(ofdm->mode, sizeof(ofdm->mode), "%s", config->mode);
     ofdm->nc = config->nc;   /* Number of carriers */
     ofdm->np = config->np;   /* Number of modem Frames per Packet */
     ofdm->ns = config->ns;   /* Number of Symbol frames */
@@ -223,7 +228,7 @@ struct OFDM *ofdm_create(const struct OFDM_CONFIG *config) {
 
   /* Copy constants into states */
 
-  strcpy(ofdm->config.mode, ofdm->mode);
+  snprintf(ofdm->config.mode, sizeof(ofdm->config.mode), "%s", ofdm->mode);
   ofdm->config.tx_centre = ofdm->tx_centre;
   ofdm->config.rx_centre = ofdm->rx_centre;
   ofdm->config.fs = ofdm->fs;
@@ -1321,6 +1326,10 @@ static int ofdm_sync_search_burst(struct OFDM *ofdm) {
     }
   } else
     ofdm->nin = ofdm->samplesperframe;
+
+  if (ofdm->nin < 0) ofdm->nin = 0;
+  if (ofdm->nin > ofdm->max_samplesperframe)
+    ofdm->nin = ofdm->max_samplesperframe;
 
   ofdm->ct_est = ct_est;
   ofdm->foff_est_hz = foff_est;

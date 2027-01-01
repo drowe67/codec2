@@ -109,8 +109,10 @@ int main(int argc, char *argv[]) {
   struct c2_header in_hdr;
   char *ext = strrchr(argv[2], '.');
   if ((ext != NULL) && (strcmp(ext, ".c2") == 0)) {
-    int nread = fread(&in_hdr, sizeof(in_hdr), 1, fin);
-    assert(nread == 1);
+    if (fread(&in_hdr, sizeof(in_hdr), 1, fin) != 1) {
+      fprintf(stderr, "Error reading .c2 header\n");
+      exit(1);
+    }
 
     if (memcmp(in_hdr.magic, c2_file_magic, sizeof(c2_file_magic)) == 0) {
       fprintf(stderr, "Detected Codec2 file version %d.%d in mode %d\n",
@@ -160,7 +162,10 @@ int main(int argc, char *argv[]) {
 #endif
 
   codec2 = codec2_create(mode);
-  assert(codec2 != NULL);
+  if (codec2 == NULL) {
+    fprintf(stderr, "Error: invalid mode %d\n", mode);
+    exit(1);
+  }
   nsam = codec2_samples_per_frame(codec2);
   nbit = codec2_bits_per_frame(codec2);
   buf = (short *)malloc(nsam * sizeof(short));
@@ -168,6 +173,11 @@ int main(int argc, char *argv[]) {
   bits = (unsigned char *)malloc(nbyte * sizeof(char));
   softdec_bits = (float *)malloc(nbit * sizeof(float));
   bitperchar_bits = (char *)malloc(nbit * sizeof(char));
+  if (buf == NULL || bits == NULL || softdec_bits == NULL ||
+      bitperchar_bits == NULL) {
+    fprintf(stderr, "Error: out of memory\n");
+    exit(1);
+  }
   bit_errors = bits_proc = 0;
   nstart_bit = 0;
   nend_bit = nbit - 1;
@@ -204,7 +214,11 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(long_options[option_index].name, "loadcb") == 0) {
           /* load VQ stage (700C only) */
           // fprintf(stderr, "%s\n", optarg+1);
-          codec2_load_codebook(codec2, atoi(optarg) - 1, argv[optind]);
+          if (optind >= argc) {
+            fprintf(stderr, "Error: --loadcb requires stage and filename\n");
+            exit(1);
+          }
+          codec2_load_codebook(codec2, atoi(optarg) - 1, argv[optind++]);
         } else if (strcmp(long_options[option_index].name, "loadratek") == 0) {
           /* load rate K vectors (by passing quantisation) for 700C VQ tests */
           fprintf(stderr, "%s\n", optarg);
@@ -228,7 +242,11 @@ int main(int argc, char *argv[]) {
         break;
     }
   }
-  assert(nend_bit <= nbit);
+  if (nstart_bit < 0 || nend_bit < nstart_bit || nend_bit >= nbit) {
+    fprintf(stderr, "Error: invalid bit range [%d, %d] for nbit=%d\n",
+            nstart_bit, nend_bit, nbit);
+    exit(1);
+  }
   codec2_set_natural_or_gray(codec2, !natural);
   // printf("%d %d\n", nstart_bit, nend_bit);
 

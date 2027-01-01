@@ -91,8 +91,17 @@ int main(int argc, char *argv[]) {
   /* set up LDPC code */
 
   int code_index = 0;
-  if ((codename = opt_exists(argv, argc, "--code")) != 0)
+  if ((codename = opt_exists(argv, argc, "--code")) != 0) {
+    if (codename + 1 >= argc) {
+      fprintf(stderr, "Error: --code requires an argument\n");
+      exit(1);
+    }
     code_index = ldpc_codes_find(argv[codename + 1]);
+    if (code_index < 0) {
+      fprintf(stderr, "Error: unknown LDPC code %s\n", argv[codename + 1]);
+      exit(1);
+    }
+  }
   memcpy(&ldpc, &ldpc_codes[code_index], sizeof(struct LDPC));
   fprintf(stderr, "Using: %s\n", ldpc.name);
 
@@ -140,7 +149,16 @@ int main(int argc, char *argv[]) {
   unused_data_bits = 0;
   int arg;
   if ((arg = opt_exists(argv, argc, "--unused"))) {
+    if (arg + 1 >= argc) {
+      fprintf(stderr, "Error: --unused requires an argument\n");
+      exit(1);
+    }
     unused_data_bits = atoi(argv[arg + 1]);
+    if (unused_data_bits < 0 || unused_data_bits > data_bits_per_frame) {
+      fprintf(stderr, "Error: --unused %d out of range [0, %d]\n",
+              unused_data_bits, data_bits_per_frame);
+      exit(1);
+    }
   }
   if (opt_exists(argv, argc, "--testframes")) {
     testframes = 1;
@@ -158,6 +176,10 @@ int main(int argc, char *argv[]) {
   }
 
   float *input_float = calloc(CodeLength, sizeof(float));
+  if (input_float == NULL) {
+    fprintf(stderr, "Error: out of memory\n");
+    exit(1);
+  }
 
   nread = CodeLength - unused_data_bits;
   fprintf(stderr, "CodeLength: %d offset: %d\n", CodeLength, offset);

@@ -302,21 +302,21 @@ int main(int argc, char *argv[]) {
 
           phase0 = declick = amread = hmread = Woread = 1;
           char file_name[MAX_STR];
-          sprintf(file_name, "%s_am.out", optarg);
+          snprintf(file_name, sizeof(file_name), "%s_am.out", optarg);
           fprintf(stderr, "reading %s", file_name);
           if ((fam = fopen(file_name, "rb")) == NULL) {
             fprintf(stderr, "Error opening float Am file: %s: %s.\n", file_name,
                     strerror(errno));
             exit(1);
           }
-          sprintf(file_name, "%s_hm.out", optarg);
+          snprintf(file_name, sizeof(file_name), "%s_hm.out", optarg);
           fprintf(stderr, " %s", file_name);
           if ((fhm = fopen(file_name, "rb")) == NULL) {
             fprintf(stderr, "Error opening float Hm file: %s: %s.\n", file_name,
                     strerror(errno));
             exit(1);
           }
-          sprintf(file_name, "%s_Wo.out", optarg);
+          snprintf(file_name, sizeof(file_name), "%s_Wo.out", optarg);
           fprintf(stderr, " %s\n", file_name);
           if ((fWo = fopen(file_name, "rb")) == NULL) {
             fprintf(stderr, "Error opening float Wo file: %s: %s.\n", file_name,
@@ -437,7 +437,7 @@ int main(int argc, char *argv[]) {
                   strerror(errno));
           exit(1);
         }
-        strcpy(out_file, optarg);
+        snprintf(out_file, sizeof(out_file), "%s", optarg);
         break;
 
       default:

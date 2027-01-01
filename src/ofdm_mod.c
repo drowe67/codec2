@@ -189,7 +189,7 @@ int main(int argc, char *argv[]) {
         Nsec = atoi(options.optarg);
         break;
       case 'g':
-        strcpy(mode, options.optarg);
+        snprintf(mode, sizeof(mode), "%s", options.optarg);
         ofdm_init_mode(mode, ofdm_config);
         break;
       case 'n':
@@ -301,8 +301,8 @@ int main(int argc, char *argv[]) {
     ofdm_set_tx_bpf(ofdm, 1);
   }
 
-  uint8_t txt_bits[ofdm->ntxtbits];
-  memset(txt_bits, 0, ofdm->ntxtbits);
+  uint8_t txt_bits[ofdm->ntxtbits > 0 ? ofdm->ntxtbits : 1];
+  if (ofdm->ntxtbits > 0) memset(txt_bits, 0, ofdm->ntxtbits);
 
   complex float tx_sams[Nsamperpacket];
   short tx_real[Nsamperpacket];
